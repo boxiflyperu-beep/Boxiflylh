@@ -27,6 +27,10 @@ export default {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
         },
+        navy: {
+          DEFAULT: "hsl(var(--navy))",
+          foreground: "hsl(var(--navy-foreground))",
+        },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
@@ -57,6 +61,18 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        status: {
+          info: "hsl(var(--status-info))",
+          processing: "hsl(var(--status-processing))",
+          transit: "hsl(var(--status-transit))",
+          delivered: "hsl(var(--status-delivered))",
+          error: "hsl(var(--status-error))",
+          warning: "hsl(var(--status-warning))",
+        },
+        action: {
+          primary: "hsl(var(--action-primary))",
+        },
+        success: "hsl(var(--success))",
       },
       borderRadius: {
         lg: "var(--radius)",
