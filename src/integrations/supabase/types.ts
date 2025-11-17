@@ -158,6 +158,9 @@ export type Database = {
           consolidation_group: string | null
           created_at: string | null
           current_status: Database["public"]["Enums"]["package_status"] | null
+          customs_cost: number | null
+          delivery_cost: number | null
+          delivery_type: string | null
           dimensions: string | null
           estimated_value: number | null
           estimated_weight: number | null
@@ -171,12 +174,17 @@ export type Database = {
           tracking_number: string
           updated_at: string | null
           user_id: string
+          volumetric_weight: number | null
+          weight_cost: number | null
         }
         Insert: {
           actual_weight?: number | null
           consolidation_group?: string | null
           created_at?: string | null
           current_status?: Database["public"]["Enums"]["package_status"] | null
+          customs_cost?: number | null
+          delivery_cost?: number | null
+          delivery_type?: string | null
           dimensions?: string | null
           estimated_value?: number | null
           estimated_weight?: number | null
@@ -190,12 +198,17 @@ export type Database = {
           tracking_number: string
           updated_at?: string | null
           user_id: string
+          volumetric_weight?: number | null
+          weight_cost?: number | null
         }
         Update: {
           actual_weight?: number | null
           consolidation_group?: string | null
           created_at?: string | null
           current_status?: Database["public"]["Enums"]["package_status"] | null
+          customs_cost?: number | null
+          delivery_cost?: number | null
+          delivery_type?: string | null
           dimensions?: string | null
           estimated_value?: number | null
           estimated_weight?: number | null
@@ -209,6 +222,8 @@ export type Database = {
           tracking_number?: string
           updated_at?: string | null
           user_id?: string
+          volumetric_weight?: number | null
+          weight_cost?: number | null
         }
         Relationships: []
       }
@@ -298,6 +313,39 @@ export type Database = {
         }
         Relationships: []
       }
+      tariffs: {
+        Row: {
+          base_rate_per_kg: number
+          created_at: string | null
+          customs_percentage: number | null
+          delivery_fee: number | null
+          id: string
+          is_active: boolean | null
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          base_rate_per_kg: number
+          created_at?: string | null
+          customs_percentage?: number | null
+          delivery_fee?: number | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          base_rate_per_kg?: number
+          created_at?: string | null
+          customs_percentage?: number | null
+          delivery_fee?: number | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string | null
@@ -359,6 +407,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calculate_volumetric_weight: {
+        Args: { dimensions_str: string }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["user_role"]
