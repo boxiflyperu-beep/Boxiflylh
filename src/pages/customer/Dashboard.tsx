@@ -115,7 +115,11 @@ const CustomerDashboard = () => {
 
       {/* Actions */}
       <div className="mb-6 flex gap-4">
-        <Button className="bg-action-primary hover:bg-primary" size="lg">
+        <Button 
+          className="bg-action-primary hover:bg-primary" 
+          size="lg"
+          onClick={() => navigate('/new-prealert')}
+        >
           <Plus className="mr-2 h-5 w-5" />
           Nueva Prealerta
         </Button>
@@ -132,7 +136,10 @@ const CustomerDashboard = () => {
             <div className="text-center py-12">
               <Package className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-50" />
               <p className="text-muted-foreground mb-4">No tienes paquetes aún</p>
-              <Button className="bg-action-primary hover:bg-primary">
+              <Button 
+                className="bg-action-primary hover:bg-primary"
+                onClick={() => navigate('/new-prealert')}
+              >
                 <Plus className="mr-2 h-4 w-4" />
                 Crear primera prealerta
               </Button>

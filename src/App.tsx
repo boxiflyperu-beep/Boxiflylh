@@ -7,6 +7,9 @@ import { AuthProvider } from "@/lib/auth";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import NewPrealert from "./pages/customer/NewPrealert";
+import PackageDetail from "./pages/customer/PackageDetail";
+import Consolidation from "./pages/warehouse/Consolidation";
 
 const queryClient = new QueryClient();
 
@@ -20,6 +23,9 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/new-prealert" element={<NewPrealert />} />
+            <Route path="/package/:id" element={<PackageDetail />} />
+            <Route path="/warehouse/consolidation" element={<Consolidation />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
