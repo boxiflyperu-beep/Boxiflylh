@@ -4,6 +4,7 @@ import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Package, CheckCircle, AlertCircle, Archive } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 
@@ -18,6 +19,7 @@ interface PackageData {
 }
 
 const WarehouseDashboard = () => {
+  const navigate = useNavigate();
   const [packages, setPackages] = useState<PackageData[]>([]);
   const [stats, setStats] = useState({
     pending: 0,
@@ -99,7 +101,11 @@ const WarehouseDashboard = () => {
           <CheckCircle className="mr-2 h-5 w-5" />
           Confirmar Llegada
         </Button>
-        <Button variant="outline" size="lg">
+        <Button 
+          variant="outline" 
+          size="lg"
+          onClick={() => navigate('/warehouse/consolidation')}
+        >
           <Archive className="mr-2 h-5 w-5" />
           Consolidar Paquetes
         </Button>
