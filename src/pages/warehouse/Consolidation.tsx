@@ -125,6 +125,32 @@ const Consolidation = () => {
 
       if (motherError) throw motherError;
 
+      // Calcular costos del paquete consolidado
+      const { updatePackageCosts } = await import('@/lib/tariffCalculator');
+      
+      // Obtener el valor total estimado sumando los paquetes hijos
+      const childPackagesData = await supabase
+        .from('packages')
+        .select('estimated_value')
+        .in('id', selectedPackages);
+      
+      const totalEstimatedValue = childPackagesData.data?.reduce(
+        (sum, pkg) => sum + (pkg.estimated_value || 0), 
+        0
+      ) || 0;
+
+      const costResult = await updatePackageCosts(
+        motherPackage.id,
+        parseFloat(consolidationData.actualWeight),
+        consolidationData.dimensions || null,
+        totalEstimatedValue,
+        'pickup'
+      );
+
+      if (!costResult.success) {
+        console.warn('No se pudo calcular costos automáticamente:', costResult.error);
+      }
+
       // Update child packages
       const { error: updateError } = await supabase
         .from('packages')

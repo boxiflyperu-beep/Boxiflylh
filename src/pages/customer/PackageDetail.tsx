@@ -17,6 +17,7 @@ interface PackageData {
   estimated_value: number;
   estimated_weight: number | null;
   actual_weight: number | null;
+  volumetric_weight: number | null;
   dimensions: string | null;
   delivery_type: string | null;
   notes: string | null;
@@ -201,17 +202,40 @@ const PackageDetail = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="space-y-2">
+                  <div className="space-y-3">
+                    <div className="text-xs text-muted-foreground mb-2">Desglose de Costos</div>
+                    
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Peso</span>
+                      <div className="flex flex-col">
+                        <span className="text-muted-foreground">Peso Facturado</span>
+                        <span className="text-xs text-muted-foreground">
+                          {packageData.actual_weight && packageData.volumetric_weight
+                            ? `Real: ${packageData.actual_weight}kg / Vol: ${packageData.volumetric_weight}kg`
+                            : packageData.actual_weight
+                            ? `${packageData.actual_weight}kg`
+                            : 'Pendiente'}
+                        </span>
+                      </div>
                       <span className="font-medium">${packageData.weight_cost?.toFixed(2) || '0.00'}</span>
                     </div>
+
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Aduanas</span>
+                      <div className="flex flex-col">
+                        <span className="text-muted-foreground">Aduanas</span>
+                        <span className="text-xs text-muted-foreground">
+                          Sobre ${packageData.estimated_value}
+                        </span>
+                      </div>
                       <span className="font-medium">${packageData.customs_cost?.toFixed(2) || '0.00'}</span>
                     </div>
+
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Delivery</span>
+                      <div className="flex flex-col">
+                        <span className="text-muted-foreground">Delivery</span>
+                        <span className="text-xs text-muted-foreground capitalize">
+                          Tipo: {packageData.delivery_type || 'pickup'}
+                        </span>
+                      </div>
                       <span className="font-medium">${packageData.delivery_cost?.toFixed(2) || '0.00'}</span>
                     </div>
                   </div>
