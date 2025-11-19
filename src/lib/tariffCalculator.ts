@@ -105,11 +105,24 @@ export const updatePackageCosts = async (
   estimatedValue: number,
   deliveryType: string = 'pickup'
 ): Promise<{ success: boolean; calculation?: TariffCalculation; error?: string }> => {
+  // Si el valor estimado es 0, obtenerlo del paquete existente
+  let finalEstimatedValue = estimatedValue;
+  
+  if (estimatedValue === 0) {
+    const { data: packageData } = await supabase
+      .from('packages')
+      .select('estimated_value')
+      .eq('id', packageId)
+      .single();
+    
+    finalEstimatedValue = packageData?.estimated_value || 0;
+  }
+
   // Calcular tarifas
   const calculation = await calculatePackageTariff(
     actualWeight,
     dimensions,
-    estimatedValue,
+    finalEstimatedValue,
     deliveryType
   );
 
