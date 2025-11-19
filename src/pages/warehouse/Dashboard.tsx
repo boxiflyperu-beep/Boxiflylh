@@ -7,6 +7,10 @@ import { Package, CheckCircle, AlertCircle, Archive } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 interface PackageData {
   id: string;
@@ -20,12 +24,18 @@ interface PackageData {
 
 const WarehouseDashboard = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [packages, setPackages] = useState<PackageData[]>([]);
   const [stats, setStats] = useState({
     pending: 0,
     processing: 0,
     ready: 0,
   });
+  
+  const [receiveDialogOpen, setReceiveDialogOpen] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState<PackageData | null>(null);
+  const [actualWeight, setActualWeight] = useState('');
+  const [dimensions, setDimensions] = useState('');
 
   useEffect(() => {
     fetchPackages();
@@ -58,6 +68,75 @@ const WarehouseDashboard = () => {
 
     const config = statusMap[status] || { label: status, className: 'bg-muted' };
     return <Badge className={config.className}>{config.label}</Badge>;
+  };
+
+  const handleReceivePackage = (pkg: PackageData) => {
+    setSelectedPackage(pkg);
+    setActualWeight(pkg.estimated_weight?.toString() || '');
+    setDimensions('');
+    setReceiveDialogOpen(true);
+  };
+
+  const confirmReceive = async () => {
+    if (!selectedPackage || !actualWeight) {
+      toast({
+        title: "Error",
+        description: "Debes ingresar el peso real del paquete",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      // Importar calculadora de tarifas
+      const { updatePackageCosts } = await import('@/lib/tariffCalculator');
+
+      // Calcular costos automáticamente
+      const result = await updatePackageCosts(
+        selectedPackage.id,
+        parseFloat(actualWeight),
+        dimensions || null,
+        0, // estimated_value se obtiene del paquete existente
+        'pickup'
+      );
+
+      if (!result.success) {
+        toast({
+          title: "Advertencia",
+          description: result.error || "No se pudo calcular la tarifa automáticamente",
+          variant: "destructive"
+        });
+      }
+
+      // Actualizar estado a recibido
+      const { error } = await supabase
+        .from('packages')
+        .update({
+          current_status: 'received_warehouse',
+        })
+        .eq('id', selectedPackage.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Paquete Recibido",
+        description: result.calculation 
+          ? `${selectedPackage.tracking_number} - Costo calculado: $${result.calculation.final_cost.toFixed(2)}`
+          : `${selectedPackage.tracking_number} marcado como recibido`
+      });
+
+      setReceiveDialogOpen(false);
+      setSelectedPackage(null);
+      setActualWeight('');
+      setDimensions('');
+      fetchPackages();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
   };
 
   return (
@@ -97,7 +176,21 @@ const WarehouseDashboard = () => {
 
       {/* Quick Actions */}
       <div className="mb-6 flex gap-4">
-        <Button className="bg-action-primary hover:bg-primary" size="lg">
+        <Button 
+          className="bg-action-primary hover:bg-primary" 
+          size="lg"
+          onClick={() => {
+            const prealertedPackage = packages.find(p => p.current_status === 'prealerted');
+            if (prealertedPackage) {
+              handleReceivePackage(prealertedPackage);
+            } else {
+              toast({
+                title: "Sin paquetes",
+                description: "No hay paquetes prealertados pendientes",
+              });
+            }
+          }}
+        >
           <CheckCircle className="mr-2 h-5 w-5" />
           Confirmar Llegada
         </Button>
@@ -145,8 +238,13 @@ const WarehouseDashboard = () => {
                   </div>
                   <div className="flex items-center gap-3">
                     {getStatusBadge(pkg.current_status)}
-                    <Button size="sm" className="bg-action-primary hover:bg-primary">
-                      Procesar
+                    <Button 
+                      size="sm" 
+                      className="bg-action-primary hover:bg-primary"
+                      onClick={() => handleReceivePackage(pkg)}
+                      disabled={pkg.current_status !== 'prealerted'}
+                    >
+                      {pkg.current_status === 'prealerted' ? 'Recibir' : 'Procesar'}
                     </Button>
                   </div>
                 </div>
@@ -155,6 +253,67 @@ const WarehouseDashboard = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Receive Package Dialog */}
+      <Dialog open={receiveDialogOpen} onOpenChange={setReceiveDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmar Recepción de Paquete</DialogTitle>
+          </DialogHeader>
+          
+          {selectedPackage && (
+            <div className="space-y-4">
+              <div className="p-3 bg-muted rounded-lg">
+                <p className="font-semibold">{selectedPackage.tracking_number}</p>
+                <p className="text-sm text-muted-foreground">{selectedPackage.store_name}</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="actualWeight">Peso Real (kg) *</Label>
+                <Input
+                  id="actualWeight"
+                  type="number"
+                  step="0.01"
+                  value={actualWeight}
+                  onChange={(e) => setActualWeight(e.target.value)}
+                  placeholder="Ej: 2.5"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="dimensions">Dimensiones (LxWxH en cm)</Label>
+                <Input
+                  id="dimensions"
+                  value={dimensions}
+                  onChange={(e) => setDimensions(e.target.value)}
+                  placeholder="Ej: 30x20x15"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Opcional - Se calculará el peso volumétrico automáticamente
+                </p>
+              </div>
+
+              <div className="p-3 bg-blue-50 dark:bg-blue-950 rounded-lg text-sm">
+                <p className="text-blue-900 dark:text-blue-100">
+                  💡 Los costos se calcularán automáticamente al confirmar
+                </p>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReceiveDialogOpen(false)}>
+              Cancelar
+            </Button>
+            <Button 
+              className="bg-action-primary hover:bg-primary"
+              onClick={confirmReceive}
+            >
+              Confirmar Recepción
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 };
