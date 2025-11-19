@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, Users, DollarSign, TrendingUp, Settings } from 'lucide-react';
+import { Package, Users, DollarSign, TrendingUp, Settings, TrendingDown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 
@@ -123,17 +123,25 @@ const AdminDashboard = () => {
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <Button className="h-24 bg-action-primary hover:bg-primary" size="lg">
-          <Users className="mr-3 h-6 w-6" />
-          Gestionar Usuarios
+        <Button 
+          className="h-24 bg-action-primary hover:bg-primary" 
+          size="lg"
+          onClick={() => window.location.href = '/admin/b2b-rates'}
+        >
+          <TrendingDown className="mr-3 h-6 w-6" />
+          Tarifas B2B
         </Button>
         <Button className="h-24 bg-primary hover:bg-secondary" size="lg">
           <Package className="mr-3 h-6 w-6" />
           Ver Todos los Paquetes
         </Button>
-        <Button className="h-24 bg-navy hover:bg-navy/90" size="lg">
-          <Settings className="mr-3 h-6 w-6" />
-          Configuración
+        <Button 
+          className="h-24 bg-navy hover:bg-navy/90" 
+          size="lg"
+          onClick={() => window.location.href = '/admin/tariffs'}
+        >
+          <DollarSign className="mr-3 h-6 w-6" />
+          Gestionar Tarifas
         </Button>
       </div>
 
