@@ -9,7 +9,10 @@ import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import NewPrealert from "./pages/customer/NewPrealert";
 import PackageDetail from "./pages/customer/PackageDetail";
+import Payment from "./pages/customer/Payment";
 import Consolidation from "./pages/warehouse/Consolidation";
+import TariffManagement from "./pages/admin/TariffManagement";
+import B2BRatesManagement from "./pages/admin/B2BRatesManagement";
 
 const queryClient = new QueryClient();
 
@@ -25,7 +28,10 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/new-prealert" element={<NewPrealert />} />
             <Route path="/package/:id" element={<PackageDetail />} />
+            <Route path="/payment/:id" element={<Payment />} />
             <Route path="/warehouse/consolidation" element={<Consolidation />} />
+            <Route path="/admin/tariffs" element={<TariffManagement />} />
+            <Route path="/admin/b2b-rates" element={<B2BRatesManagement />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

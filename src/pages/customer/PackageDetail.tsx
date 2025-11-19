@@ -250,7 +250,10 @@ const PackageDetail = () => {
                   </div>
 
                   {packageData.current_status === 'ready_delivery' && (
-                    <Button className="w-full bg-action-primary hover:bg-primary">
+                    <Button 
+                      className="w-full bg-action-primary hover:bg-primary"
+                      onClick={() => navigate(`/payment/${packageData.id}`)}
+                    >
                       Proceder al Pago
                     </Button>
                   )}
