@@ -12,7 +12,7 @@ const Index = () => {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate('/auth');
+      navigate('/landing');
     }
   }, [user, loading, navigate]);
 
