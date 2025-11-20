@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/auth';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, Plus, Clock, CheckCircle, Truck } from 'lucide-react';
+import { Package, Plus, Clock, CheckCircle, Truck, AlertCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
@@ -122,6 +122,14 @@ const CustomerDashboard = () => {
         >
           <Plus className="mr-2 h-5 w-5" />
           Nueva Prealerta
+        </Button>
+        <Button 
+          variant="outline" 
+          size="lg"
+          onClick={() => navigate('/customer/disputes')}
+        >
+          <AlertCircle className="mr-2 h-5 w-5" />
+          Mis Disputas
         </Button>
       </div>
 
