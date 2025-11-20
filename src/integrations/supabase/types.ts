@@ -413,6 +413,101 @@ export type Database = {
         }
         Relationships: []
       }
+      shopping_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          request_id: string
+          sender_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          request_id: string
+          sender_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          request_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopping_messages_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "shopping_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shopping_requests: {
+        Row: {
+          actual_cost: number | null
+          approximate_price: number | null
+          created_at: string
+          customer_id: string
+          id: string
+          payment_status: string | null
+          product_description: string | null
+          product_name: string
+          product_url: string | null
+          purchased_at: string | null
+          quantity: number
+          shipped_at: string | null
+          shopper_commission: number | null
+          shopper_id: string | null
+          special_notes: string | null
+          status: string
+          tracking_number: string | null
+          updated_at: string
+        }
+        Insert: {
+          actual_cost?: number | null
+          approximate_price?: number | null
+          created_at?: string
+          customer_id: string
+          id?: string
+          payment_status?: string | null
+          product_description?: string | null
+          product_name: string
+          product_url?: string | null
+          purchased_at?: string | null
+          quantity?: number
+          shipped_at?: string | null
+          shopper_commission?: number | null
+          shopper_id?: string | null
+          special_notes?: string | null
+          status?: string
+          tracking_number?: string | null
+          updated_at?: string
+        }
+        Update: {
+          actual_cost?: number | null
+          approximate_price?: number | null
+          created_at?: string
+          customer_id?: string
+          id?: string
+          payment_status?: string | null
+          product_description?: string | null
+          product_name?: string
+          product_url?: string | null
+          purchased_at?: string | null
+          quantity?: number
+          shipped_at?: string | null
+          shopper_commission?: number | null
+          shopper_id?: string | null
+          special_notes?: string | null
+          status?: string
+          tracking_number?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tariffs: {
         Row: {
           base_rate_per_kg: number
