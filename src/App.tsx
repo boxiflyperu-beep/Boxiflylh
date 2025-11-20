@@ -149,6 +149,11 @@ const App = () => (
                 <TravelerDashboard />
               </ProtectedRoute>
             } />
+            <Route path="/traveler/dashboard" element={
+              <ProtectedRoute>
+                <TravelerDashboard />
+              </ProtectedRoute>
+            } />
             <Route path="/traveler/available" element={
               <ProtectedRoute>
                 <AvailablePackages />
