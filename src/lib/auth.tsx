@@ -83,43 +83,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signUp = async (email: string, password: string, fullName: string, role: UserRole) => {
     const redirectUrl = `${window.location.origin}/`;
     
-    const { data, error } = await supabase.auth.signUp({
+    // The database trigger will automatically create the profile and assign the role
+    const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: redirectUrl,
         data: {
           full_name: fullName,
+          role: role, // Pass role in metadata for the trigger
         }
       }
     });
 
-    if (error) return { error };
-    
-    if (data.user) {
-      // Create profile
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .insert({
-          id: data.user.id,
-          full_name: fullName,
-          email: email,
-        });
-      
-      if (profileError) return { error: profileError };
-
-      // Assign role
-      const { error: roleError } = await supabase
-        .from('user_roles')
-        .insert({
-          user_id: data.user.id,
-          role: role,
-        });
-      
-      if (roleError) return { error: roleError };
-    }
-
-    return { error: null };
+    return { error };
   };
 
   const signOut = async () => {
