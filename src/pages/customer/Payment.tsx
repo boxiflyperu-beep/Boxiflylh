@@ -9,7 +9,7 @@ import { ArrowLeft, CheckCircle2, Package, Smartphone, Building2, Copy, Clock, C
 import { Input } from '@/components/ui/input';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useToast } from '@/hooks/use-toast';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { usePaymentGateway, PaymentMethod } from '@/hooks/usePaymentGateway';
@@ -112,13 +112,11 @@ const Payment = () => {
     setLoading(false);
   };
 
-  const processPayment = async () => {
+  const handlePaymentMethod = async () => {
     if (!packageData) return;
 
-    setProcessing(true);
-
     try {
-      // 1. Crear registro de pago
+      // Crear registro de pago pendiente
       const { data: payment, error: paymentError } = await supabase
         .from('payments')
         .insert({
@@ -126,45 +124,27 @@ const Payment = () => {
           user_id: packageData.user_id,
           amount: packageData.final_cost!,
           payment_method: paymentMethod,
-          payment_status: 'paid',
-          paid_at: new Date().toISOString(),
-          transaction_id: `TXN-${Date.now()}`
+          payment_status: 'pending',
         })
         .select()
         .single();
 
       if (paymentError) throw paymentError;
 
-      // 2. Actualizar estado del paquete a "delivered"
-      const { error: updateError } = await supabase
-        .from('packages')
-        .update({
-          current_status: 'delivered',
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', packageData.id);
+      setPaymentId(payment.id);
 
-      if (updateError) throw updateError;
-
-      // 3. Crear notificación
-      await supabase
-        .from('notifications')
-        .insert({
-          user_id: packageData.user_id,
-          package_id: packageData.id,
-          title: 'Pago Confirmado',
-          message: `Tu pago de $${packageData.final_cost!.toFixed(2)} ha sido procesado exitosamente. Tu paquete ${packageData.tracking_number} está listo para entrega.`,
-          is_read: false
-        });
-
-      setShowConfirmation(true);
+      // Iniciar proceso de pago con edge function
+      const result = await initiatePayment(payment.id, paymentMethod, packageData.final_cost!);
+      
+      if (result.success) {
+        setShowPaymentDialog(true);
+      }
     } catch (error: any) {
       toast({
-        title: "Error al procesar pago",
+        title: "Error",
         description: error.message,
         variant: "destructive"
       });
-      setProcessing(false);
     }
   };
 
@@ -348,18 +328,18 @@ const Payment = () => {
                 <Button 
                   className="w-full bg-action-primary hover:bg-primary text-lg py-6"
                   size="lg"
-                  onClick={processPayment}
-                  disabled={processing}
+                  onClick={handlePaymentMethod}
+                  disabled={paymentLoading}
                 >
-                  {processing ? (
+                  {paymentLoading ? (
                     <>
                       <div className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
                       Procesando...
                     </>
                   ) : (
                     <>
-                      <CreditCard className="mr-2 h-5 w-5" />
-                      Pagar Ahora
+                      <Smartphone className="mr-2 h-5 w-5" />
+                      Continuar al Pago
                     </>
                   )}
                 </Button>
@@ -372,6 +352,188 @@ const Payment = () => {
           </div>
         </div>
       </div>
+
+      {/* Payment Dialog - Yape/Plin/Bank */}
+      <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {paymentMethod === 'yape' && <Smartphone className="h-5 w-5 text-primary" />}
+              {paymentMethod === 'plin' && <Smartphone className="h-5 w-5 text-primary" />}
+              {paymentMethod === 'bank_transfer' && <Building2 className="h-5 w-5 text-primary" />}
+              Pago con {paymentMethod === 'yape' ? 'Yape' : paymentMethod === 'plin' ? 'Plin' : 'Transferencia Bancaria'}
+            </DialogTitle>
+            <DialogDescription>
+              {checkingStatus ? 'Verificando pago...' : 'Sigue las instrucciones para completar tu pago'}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            {/* Yape/Plin - QR Code */}
+            {(paymentMethod === 'yape' || paymentMethod === 'plin') && paymentData && (
+              <div className="space-y-4">
+                <div className="flex justify-center">
+                  <div className="p-4 bg-white rounded-lg border-2 border-primary">
+                    {paymentData.qrCode ? (
+                      <img src={paymentData.qrCode} alt="QR Code" className="w-64 h-64" />
+                    ) : (
+                      <div className="w-64 h-64 bg-muted flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-6xl mb-2">📱</div>
+                          <p className="text-sm text-muted-foreground">Escanea con {paymentMethod === 'yape' ? 'Yape' : 'Plin'}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-primary/10 p-4 rounded-lg space-y-2">
+                  <p className="font-semibold text-center text-2xl text-primary">
+                    ${packageData?.final_cost?.toFixed(2)}
+                  </p>
+                  <p className="text-sm text-center text-muted-foreground">
+                    Referencia: {paymentData.reference}
+                  </p>
+                </div>
+
+                <div className="space-y-2 text-sm">
+                  <p className="font-medium">📲 Instrucciones:</p>
+                  <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                    <li>Abre tu app de {paymentMethod === 'yape' ? 'Yape' : 'Plin'}</li>
+                    <li>Escanea el código QR</li>
+                    <li>Confirma el monto de ${packageData?.final_cost?.toFixed(2)}</li>
+                    <li>Completa el pago</li>
+                  </ol>
+                </div>
+
+                {checkingStatus && (
+                  <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <Clock className="h-4 w-4 animate-spin" />
+                    Esperando confirmación...
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Bank Transfer */}
+            {paymentMethod === 'bank_transfer' && paymentData?.bankDetails && (
+              <div className="space-y-4">
+                <div className="bg-muted p-4 rounded-lg space-y-3">
+                  <div>
+                    <Label className="text-xs text-muted-foreground">Banco</Label>
+                    <div className="flex items-center justify-between">
+                      <p className="font-semibold">{paymentData.bankDetails.bankName}</p>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          navigator.clipboard.writeText(paymentData.bankDetails!.bankName);
+                          toast({ title: "Copiado" });
+                        }}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div>
+                    <Label className="text-xs text-muted-foreground">Número de Cuenta</Label>
+                    <div className="flex items-center justify-between">
+                      <p className="font-mono font-semibold">{paymentData.bankDetails.accountNumber}</p>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          navigator.clipboard.writeText(paymentData.bankDetails!.accountNumber);
+                          toast({ title: "Copiado" });
+                        }}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label className="text-xs text-muted-foreground">CCI</Label>
+                    <div className="flex items-center justify-between">
+                      <p className="font-mono font-semibold">{paymentData.bankDetails.cci}</p>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          navigator.clipboard.writeText(paymentData.bankDetails!.cci);
+                          toast({ title: "Copiado" });
+                        }}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Titular</Label>
+                      <p className="font-semibold">{paymentData.bankDetails.holderName}</p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">RUC</Label>
+                      <p className="font-mono font-semibold">{paymentData.bankDetails.ruc}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label className="text-xs text-muted-foreground">Tipo de Cuenta</Label>
+                    <p className="font-semibold capitalize">{paymentData.bankDetails.accountType}</p>
+                  </div>
+                </div>
+
+                <div className="bg-primary/10 p-4 rounded-lg">
+                  <p className="text-sm font-medium mb-2">Monto a Transferir:</p>
+                  <p className="text-3xl font-bold text-primary text-center">
+                    ${packageData?.final_cost?.toFixed(2)}
+                  </p>
+                  <p className="text-xs text-center text-muted-foreground mt-2">
+                    Referencia: {paymentData.reference}
+                  </p>
+                </div>
+
+                <div className="space-y-2 text-sm">
+                  <p className="font-medium">📋 Instrucciones:</p>
+                  <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                    <li>Realiza la transferencia desde tu banco</li>
+                    <li>Usa los datos bancarios mostrados arriba</li>
+                    <li>Incluye la referencia en el concepto</li>
+                    <li>Guarda el comprobante de pago</li>
+                  </ol>
+                </div>
+
+                {checkingStatus && (
+                  <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <Clock className="h-4 w-4 animate-spin" />
+                    Verificando transferencia...
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowPaymentDialog(false);
+                setPaymentId(null);
+              }}
+            >
+              Cancelar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Success Dialog */}
       <Dialog open={showConfirmation} onOpenChange={(open) => {
@@ -386,8 +548,8 @@ const Payment = () => {
             </div>
             <DialogTitle className="text-center text-2xl">¡Pago Exitoso!</DialogTitle>
             <DialogDescription className="text-center space-y-2">
-              <p>Tu pago de <span className="font-bold">${packageData.final_cost?.toFixed(2)}</span> ha sido procesado</p>
-              <p className="text-sm">Tracking: <span className="font-semibold">{packageData.tracking_number}</span></p>
+              <p>Tu pago de <span className="font-bold">${packageData?.final_cost?.toFixed(2)}</span> ha sido procesado</p>
+              <p className="text-sm">Tracking: <span className="font-semibold">{packageData?.tracking_number}</span></p>
             </DialogDescription>
           </DialogHeader>
 
