@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, Users, DollarSign, TrendingUp, Settings, TrendingDown, History } from 'lucide-react';
+import { Package, Users, DollarSign, TrendingUp, Settings, TrendingDown, History, MessageSquare } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 
@@ -154,6 +154,26 @@ const AdminDashboard = () => {
         >
           <DollarSign className="mr-3 h-6 w-6" />
           Gestionar Tarifas
+        </Button>
+      </div>
+
+      {/* Additional Quick Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <Button 
+          className="h-20 bg-success hover:bg-success/90" 
+          size="lg"
+          onClick={() => window.location.href = '/admin/whatsapp'}
+        >
+          <MessageSquare className="mr-3 h-6 w-6" />
+          Simulador WhatsApp
+        </Button>
+        <Button 
+          className="h-20 bg-secondary hover:bg-secondary/90" 
+          size="lg"
+          onClick={() => window.location.href = '/admin/packages'}
+        >
+          <History className="mr-3 h-6 w-6" />
+          Historial Completo
         </Button>
       </div>
 
