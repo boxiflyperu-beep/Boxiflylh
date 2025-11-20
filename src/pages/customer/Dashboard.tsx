@@ -114,7 +114,7 @@ const CustomerDashboard = () => {
       </div>
 
       {/* Actions */}
-      <div className="mb-6 flex gap-4">
+      <div className="mb-6 flex flex-wrap gap-4">
         <Button 
           className="bg-action-primary hover:bg-primary" 
           size="lg"
@@ -122,6 +122,14 @@ const CustomerDashboard = () => {
         >
           <Plus className="mr-2 h-5 w-5" />
           Nueva Prealerta
+        </Button>
+        <Button 
+          variant="outline" 
+          size="lg"
+          onClick={() => navigate('/customer/shopping-requests')}
+        >
+          <Package className="mr-2 h-5 w-5" />
+          Compras por Encargo
         </Button>
         <Button 
           variant="outline" 
