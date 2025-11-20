@@ -33,6 +33,13 @@ import TripHistory from "./pages/traveler/TripHistory";
 import ShopperDashboard from "./pages/shopper/Dashboard";
 import AvailableRequests from "./pages/shopper/AvailableRequests";
 import MyRequests from "./pages/shopper/MyRequests";
+import Shop from "./pages/Shop";
+import ProductDetail from "./pages/ProductDetail";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import MyOrders from "./pages/MyOrders";
+import ProductsManagement from "./pages/admin/ProductsManagement";
+import OrdersManagement from "./pages/admin/OrdersManagement";
 
 const queryClient = new QueryClient();
 
@@ -188,6 +195,37 @@ const App = () => (
                 <MyRequests />
               </ProtectedRoute>
             } />
+            
+            {/* E-commerce Routes */}
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/cart" element={
+              <ProtectedRoute>
+                <Cart />
+              </ProtectedRoute>
+            } />
+            <Route path="/checkout" element={
+              <ProtectedRoute>
+                <Checkout />
+              </ProtectedRoute>
+            } />
+            <Route path="/my-orders" element={
+              <ProtectedRoute>
+                <MyOrders />
+              </ProtectedRoute>
+            } />
+            
+            <Route path="/admin/products" element={
+              <ProtectedRoute allowedRoles={['admin', 'warehouse']}>
+                <ProductsManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/orders" element={
+              <ProtectedRoute allowedRoles={['admin', 'warehouse']}>
+                <OrdersManagement />
+              </ProtectedRoute>
+            } />
+            
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

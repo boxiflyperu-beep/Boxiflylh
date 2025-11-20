@@ -59,6 +59,7 @@ const Landing = () => {
             <a href="#beneficios" className="text-sm hover:text-primary transition-colors">Beneficios</a>
             <a href="#testimonios" className="text-sm hover:text-primary transition-colors">Testimonios</a>
             <a href="#faq" className="text-sm hover:text-primary transition-colors">FAQ</a>
+            <Button variant="ghost" onClick={() => navigate('/shop')}>Tienda</Button>
             <Button variant="outline" onClick={() => navigate('/auth')}>Iniciar Sesión</Button>
             <Button onClick={() => navigate('/auth')}>Registrarse</Button>
           </div>
