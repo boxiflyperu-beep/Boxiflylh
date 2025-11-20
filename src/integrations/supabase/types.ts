@@ -617,6 +617,9 @@ export type Database = {
           id: string
           is_active: boolean
           phone: string | null
+          shopper_verified: boolean | null
+          shopper_verified_at: string | null
+          shopper_verified_by: string | null
           updated_at: string | null
           warehouse_code: string | null
         }
@@ -631,6 +634,9 @@ export type Database = {
           id: string
           is_active?: boolean
           phone?: string | null
+          shopper_verified?: boolean | null
+          shopper_verified_at?: string | null
+          shopper_verified_by?: string | null
           updated_at?: string | null
           warehouse_code?: string | null
         }
@@ -645,6 +651,9 @@ export type Database = {
           id?: string
           is_active?: boolean
           phone?: string | null
+          shopper_verified?: boolean | null
+          shopper_verified_at?: string | null
+          shopper_verified_by?: string | null
           updated_at?: string | null
           warehouse_code?: string | null
         }

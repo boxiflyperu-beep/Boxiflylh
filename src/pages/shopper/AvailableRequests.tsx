@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { ShoppingCart, DollarSign, Package, ExternalLink, Search, AlertCircle } from 'lucide-react';
+import { ShoppingCart, DollarSign, Package, ExternalLink, Search, AlertCircle, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -18,6 +18,7 @@ const AvailableRequests = () => {
   const [requests, setRequests] = useState<any[]>([]);
   const [filteredRequests, setFilteredRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isVerified, setIsVerified] = useState<boolean | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
   const [proposedCommission, setProposedCommission] = useState('');
@@ -42,6 +43,23 @@ const AvailableRequests = () => {
 
   const loadAvailableRequests = async () => {
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Check verification status
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('shopper_verified')
+        .eq('id', user.id)
+        .single();
+
+      setIsVerified(profile?.shopper_verified || false);
+
+      if (!profile?.shopper_verified) {
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase
         .from('shopping_requests')
         .select('*, profiles!shopping_requests_customer_id_fkey(full_name, email)')
@@ -121,6 +139,26 @@ const AvailableRequests = () => {
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
         </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (isVerified === false) {
+    return (
+      <DashboardLayout title="Solicitudes Disponibles">
+        <Card className="border-l-4 border-l-warning">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-warning">
+              <Clock className="h-6 w-6" />
+              Cuenta No Verificada
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              Tu cuenta debe ser verificada por un administrador antes de poder ver solicitudes disponibles.
+            </p>
+          </CardContent>
+        </Card>
       </DashboardLayout>
     );
   }
