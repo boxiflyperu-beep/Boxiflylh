@@ -675,7 +675,7 @@ export type Database = {
         | "arrived_peru"
         | "ready_delivery"
         | "delivered"
-      user_role: "customer" | "warehouse" | "admin" | "b2b"
+      user_role: "customer" | "warehouse" | "admin" | "b2b" | "traveler"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -814,7 +814,7 @@ export const Constants = {
         "ready_delivery",
         "delivered",
       ],
-      user_role: ["customer", "warehouse", "admin", "b2b"],
+      user_role: ["customer", "warehouse", "admin", "b2b", "traveler"],
     },
   },
 } as const
