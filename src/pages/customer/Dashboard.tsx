@@ -131,6 +131,14 @@ const CustomerDashboard = () => {
           <AlertCircle className="mr-2 h-5 w-5" />
           Mis Disputas
         </Button>
+        <Button 
+          variant="outline" 
+          size="lg"
+          onClick={() => navigate('/customer/referrals')}
+        >
+          <Package className="mr-2 h-5 w-5" />
+          Programa de Referidos
+        </Button>
       </div>
 
       {/* Packages List */}
