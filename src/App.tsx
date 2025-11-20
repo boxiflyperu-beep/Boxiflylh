@@ -15,6 +15,7 @@ import TariffManagement from "./pages/admin/TariffManagement";
 import B2BRatesManagement from "./pages/admin/B2BRatesManagement";
 import UserManagement from "./pages/admin/UserManagement";
 import PackageHistory from "./pages/admin/PackageHistory";
+import WhatsAppSimulator from "./pages/admin/WhatsAppSimulator";
 
 const queryClient = new QueryClient();
 
@@ -36,6 +37,7 @@ const App = () => (
             <Route path="/admin/b2b-rates" element={<B2BRatesManagement />} />
             <Route path="/admin/users" element={<UserManagement />} />
             <Route path="/admin/packages" element={<PackageHistory />} />
+            <Route path="/admin/whatsapp" element={<WhatsAppSimulator />} />
             <Route path="/warehouse/packages" element={<PackageHistory />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
