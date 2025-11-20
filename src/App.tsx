@@ -30,6 +30,9 @@ import AdminAuditLogs from "./pages/admin/AuditLogs";
 import TravelerDashboard from "./pages/traveler/Dashboard";
 import AvailablePackages from "./pages/traveler/AvailablePackages";
 import TripHistory from "./pages/traveler/TripHistory";
+import ShopperDashboard from "./pages/shopper/Dashboard";
+import AvailableRequests from "./pages/shopper/AvailableRequests";
+import MyRequests from "./pages/shopper/MyRequests";
 
 const queryClient = new QueryClient();
 
@@ -162,6 +165,27 @@ const App = () => (
             <Route path="/traveler/history" element={
               <ProtectedRoute>
                 <TripHistory />
+              </ProtectedRoute>
+            } />
+            
+            <Route path="/shopper" element={
+              <ProtectedRoute>
+                <ShopperDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/shopper/dashboard" element={
+              <ProtectedRoute>
+                <ShopperDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/shopper/available" element={
+              <ProtectedRoute>
+                <AvailableRequests />
+              </ProtectedRoute>
+            } />
+            <Route path="/shopper/my-requests" element={
+              <ProtectedRoute>
+                <MyRequests />
               </ProtectedRoute>
             } />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
