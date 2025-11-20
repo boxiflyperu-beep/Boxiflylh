@@ -21,6 +21,11 @@ import DisputeManagement from "./pages/admin/DisputeManagement";
 import InternationalTracking from "./pages/warehouse/InternationalTracking";
 import Disputes from "./pages/customer/Disputes";
 import WhatsAppHistory from "./pages/admin/WhatsAppHistory";
+import WarehouseInventory from "./pages/warehouse/Inventory";
+import WarehouseIncidents from "./pages/warehouse/Incidents";
+import B2BBulkUpload from "./pages/b2b/BulkUpload";
+import AdminReports from "./pages/admin/Reports";
+import AdminAuditLogs from "./pages/admin/AuditLogs";
 
 const queryClient = new QueryClient();
 
@@ -104,6 +109,33 @@ const App = () => (
             <Route path="/admin/disputes" element={
               <ProtectedRoute requiredRole="admin">
                 <DisputeManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/reports" element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminReports />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/audit-logs" element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminAuditLogs />
+              </ProtectedRoute>
+            } />
+            
+            <Route path="/warehouse/inventory" element={
+              <ProtectedRoute allowedRoles={['warehouse', 'admin']}>
+                <WarehouseInventory />
+              </ProtectedRoute>
+            } />
+            <Route path="/warehouse/incidents" element={
+              <ProtectedRoute allowedRoles={['warehouse', 'admin']}>
+                <WarehouseIncidents />
+              </ProtectedRoute>
+            } />
+            
+            <Route path="/b2b/bulk-upload" element={
+              <ProtectedRoute requiredRole="b2b">
+                <B2BBulkUpload />
               </ProtectedRoute>
             } />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

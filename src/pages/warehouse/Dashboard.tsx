@@ -220,6 +220,54 @@ const WarehouseDashboard = () => {
         </Button>
       </div>
 
+      {/* New Operations Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <Card
+          onClick={() => navigate('/warehouse/inventory')}
+          className="cursor-pointer hover:shadow-lg transition-shadow border-l-4 border-l-primary"
+        >
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <Package className="h-8 w-8 text-primary" />
+              <div>
+                <h3 className="font-semibold">Gestión de Inventario</h3>
+                <p className="text-sm text-muted-foreground">Capacidad y alertas del warehouse</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card
+          onClick={() => navigate('/warehouse/incidents')}
+          className="cursor-pointer hover:shadow-lg transition-shadow border-l-4 border-l-status-error"
+        >
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-8 w-8 text-status-error" />
+              <div>
+                <h3 className="font-semibold">Registro de Incidencias</h3>
+                <p className="text-sm text-muted-foreground">Daños, faltantes y retrasos</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card
+          onClick={() => navigate('/warehouse/consolidation')}
+          className="cursor-pointer hover:shadow-lg transition-shadow border-l-4 border-l-secondary"
+        >
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <Archive className="h-8 w-8 text-secondary" />
+              <div>
+                <h3 className="font-semibold">Consolidación Avanzada</h3>
+                <p className="text-sm text-muted-foreground">Agrupar múltiples paquetes</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Packages to Process */}
       <Card>
         <CardHeader>
