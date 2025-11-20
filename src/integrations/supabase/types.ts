@@ -496,6 +496,57 @@ export type Database = {
           },
         ]
       }
+      traveler_trips: {
+        Row: {
+          accepted_at: string | null
+          commission: number
+          completed_at: string | null
+          created_at: string
+          destination: string
+          id: string
+          notes: string | null
+          origin: string
+          package_id: string
+          status: string
+          travel_date: string | null
+          traveler_id: string
+          updated_at: string
+          weight: number | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          commission?: number
+          completed_at?: string | null
+          created_at?: string
+          destination?: string
+          id?: string
+          notes?: string | null
+          origin?: string
+          package_id: string
+          status?: string
+          travel_date?: string | null
+          traveler_id: string
+          updated_at?: string
+          weight?: number | null
+        }
+        Update: {
+          accepted_at?: string | null
+          commission?: number
+          completed_at?: string | null
+          created_at?: string
+          destination?: string
+          id?: string
+          notes?: string | null
+          origin?: string
+          package_id?: string
+          status?: string
+          travel_date?: string | null
+          traveler_id?: string
+          updated_at?: string
+          weight?: number | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string | null
