@@ -105,10 +105,18 @@ const B2BDashboard = () => {
       </div>
 
       {/* Actions */}
-      <div className="mb-6">
+      <div className="mb-6 flex gap-4">
         <Button className="bg-action-primary hover:bg-primary" size="lg">
           <Plus className="mr-2 h-5 w-5" />
           Nueva Prealerta B2B
+        </Button>
+        <Button 
+          variant="outline" 
+          size="lg"
+          onClick={() => window.location.href = '/b2b/bulk-upload'}
+        >
+          <Package className="mr-2 h-5 w-5" />
+          Carga Masiva
         </Button>
       </div>
 
