@@ -12,8 +12,11 @@ import {
   Package,
   CheckCircle,
   Clock,
-  TrendingUp
+  TrendingUp,
+  BarChart3,
+  Star
 } from 'lucide-react';
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 const ShopperDashboard = () => {
   const navigate = useNavigate();
@@ -23,9 +26,13 @@ const ShopperDashboard = () => {
     activeRequests: 0,
     completedRequests: 0,
     totalEarnings: 0,
-    pendingPayment: 0
+    pendingPayment: 0,
+    averageCommission: 0,
+    successRate: 0
   });
   const [recentRequests, setRecentRequests] = useState<any[]>([]);
+  const [monthlyData, setMonthlyData] = useState<any[]>([]);
+  const [statusDistribution, setStatusDistribution] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -64,13 +71,27 @@ const ShopperDashboard = () => {
         r.status === 'completed' && r.payment_status === 'pending'
       ).reduce((sum, r) => sum + Number(r.shopper_commission || 0), 0) || 0;
 
+      const averageCommission = completedRequests > 0 ? totalEarnings / completedRequests : 0;
+      const totalRequests = myRequests?.length || 0;
+      const successRate = totalRequests > 0 ? (completedRequests / totalRequests) * 100 : 0;
+
       setStats({
         availableRequests: availableCount || 0,
         activeRequests,
         completedRequests,
         totalEarnings,
-        pendingPayment
+        pendingPayment,
+        averageCommission,
+        successRate
       });
+
+      // Calculate monthly data for charts
+      const monthlyStats = calculateMonthlyData(myRequests || []);
+      setMonthlyData(monthlyStats);
+
+      // Calculate status distribution
+      const statusDist = calculateStatusDistribution(myRequests || []);
+      setStatusDistribution(statusDist);
 
       // Get recent requests
       const { data: recent } = await supabase
@@ -115,6 +136,41 @@ const ShopperDashboard = () => {
     };
     return labels[status] || status;
   };
+
+  const calculateMonthlyData = (requests: any[]) => {
+    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'];
+    const monthlyStats = months.map((month, index) => {
+      const monthRequests = requests.filter(r => {
+        const date = new Date(r.created_at);
+        return date.getMonth() === index;
+      });
+      
+      return {
+        month,
+        solicitudes: monthRequests.length,
+        completadas: monthRequests.filter(r => r.status === 'completed').length,
+        comisiones: monthRequests
+          .filter(r => r.status === 'completed')
+          .reduce((sum, r) => sum + Number(r.shopper_commission || 0), 0)
+      };
+    });
+    
+    return monthlyStats;
+  };
+
+  const calculateStatusDistribution = (requests: any[]) => {
+    const statusCount: Record<string, number> = {};
+    requests.forEach(r => {
+      statusCount[r.status] = (statusCount[r.status] || 0) + 1;
+    });
+
+    return Object.entries(statusCount).map(([status, count]) => ({
+      name: getStatusLabel(status),
+      value: count
+    }));
+  };
+
+  const COLORS = ['hsl(var(--primary))', 'hsl(var(--secondary))', 'hsl(var(--accent))', 'hsl(var(--muted))', 'hsl(var(--success))', 'hsl(var(--warning))'];
 
   if (loading) {
     return (
@@ -201,11 +257,162 @@ const ShopperDashboard = () => {
             <CardContent>
               <p className="text-3xl font-bold text-secondary">${stats.pendingPayment.toFixed(2)}</p>
               <p className="text-xs text-muted-foreground mt-1">Por cobrar</p>
-            </CardContent>
-          </Card>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* Quick Actions */}
+        <Card className="border-l-4 border-l-accent">
+          <CardHeader className="pb-3">
+            <CardDescription>Comisión Promedio</CardDescription>
+            <CardTitle className="text-3xl font-bold text-accent">
+              ${stats.averageCommission.toFixed(2)}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <BarChart3 className="h-8 w-8 text-accent opacity-50" />
+          </CardContent>
+        </Card>
+
+        <Card className="border-l-4 border-l-success">
+          <CardHeader className="pb-3">
+            <CardDescription>Tasa de Éxito</CardDescription>
+            <CardTitle className="text-3xl font-bold text-success">
+              {stats.successRate.toFixed(1)}%
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Star className="h-8 w-8 text-success opacity-50" />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Charts Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Comisiones Mensuales</CardTitle>
+            <CardDescription>Evolución de tus ganancias</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={monthlyData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" />
+                <YAxis stroke="hsl(var(--muted-foreground))" />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="comisiones" 
+                  stroke="hsl(var(--primary))" 
+                  strokeWidth={2}
+                  name="Comisiones ($)"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Solicitudes por Mes</CardTitle>
+            <CardDescription>Completadas vs Total</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={monthlyData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" />
+                <YAxis stroke="hsl(var(--muted-foreground))" />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Bar dataKey="solicitudes" fill="hsl(var(--primary))" name="Total" />
+                <Bar dataKey="completadas" fill="hsl(var(--success))" name="Completadas" />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Distribución por Estado</CardTitle>
+            <CardDescription>Estado actual de tus solicitudes</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={statusDistribution}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                  outerRadius={100}
+                  fill="hsl(var(--primary))"
+                  dataKey="value"
+                >
+                  {statusDistribution.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Rendimiento Global</CardTitle>
+            <CardDescription>Resumen de tu actividad</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                <span className="text-sm font-medium">Total Solicitudes</span>
+                <span className="text-2xl font-bold text-primary">
+                  {stats.activeRequests + stats.completedRequests}
+                </span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                <span className="text-sm font-medium">Tasa de Completado</span>
+                <span className="text-2xl font-bold text-success">
+                  {stats.successRate.toFixed(1)}%
+                </span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                <span className="text-sm font-medium">Ganancia Promedio</span>
+                <span className="text-2xl font-bold text-accent">
+                  ${stats.averageCommission.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                <span className="text-sm font-medium">Pendiente de Pago</span>
+                <span className="text-2xl font-bold text-warning">
+                  ${stats.pendingPayment.toFixed(2)}
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Quick Actions */}
         <div className="grid md:grid-cols-2 gap-6">
           <Card className="bg-primary/5 border-primary/20">
             <CardHeader>
