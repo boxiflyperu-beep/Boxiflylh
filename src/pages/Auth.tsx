@@ -101,6 +101,7 @@ const Auth = () => {
                       <SelectItem value="customer">Cliente B2C</SelectItem>
                       <SelectItem value="b2b">Aliado Comercial B2B</SelectItem>
                       <SelectItem value="traveler">Viajero</SelectItem>
+                      <SelectItem value="shopper">Personal Shopper</SelectItem>
                       <SelectItem value="warehouse">Personal de Warehouse</SelectItem>
                       <SelectItem value="admin">Administrador</SelectItem>
                     </SelectContent>
