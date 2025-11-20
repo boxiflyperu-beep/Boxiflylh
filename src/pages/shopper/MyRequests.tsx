@@ -9,9 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { ShoppingCart, DollarSign, Package, CheckCircle, ExternalLink, Calendar } from 'lucide-react';
+import { ShoppingCart, DollarSign, Package, CheckCircle, ExternalLink, Calendar, MessageCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { ShoppingRequestChat } from '@/components/ShoppingRequestChat';
 
 const MyRequests = () => {
   const { toast } = useToast();
@@ -22,10 +23,18 @@ const MyRequests = () => {
   const [actualCost, setActualCost] = useState('');
   const [trackingNumber, setTrackingNumber] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState('');
+  const [chatRequest, setChatRequest] = useState<any>(null);
 
   useEffect(() => {
     loadMyRequests();
+    getCurrentUser();
   }, []);
+
+  const getCurrentUser = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) setCurrentUserId(user.id);
+  };
 
   const loadMyRequests = async () => {
     try {
@@ -288,6 +297,34 @@ const MyRequests = () => {
 
                         {/* Action Buttons */}
                         <div className="flex gap-2 pt-3 border-t">
+                          {request.tracking_number && (
+                            <div className="text-sm">
+                              <strong>Tracking:</strong> {request.tracking_number}
+                            </div>
+                          )}
+
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button size="sm" variant="outline" onClick={() => setChatRequest(request)}>
+                                <MessageCircle className="h-4 w-4 mr-2" />
+                                Chat con Cliente
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-2xl max-h-[90vh]">
+                              <DialogHeader>
+                                <DialogTitle>{request.product_name}</DialogTitle>
+                                <DialogDescription>
+                                  Chat con {request.profiles?.full_name}
+                                </DialogDescription>
+                              </DialogHeader>
+                              <ShoppingRequestChat
+                                requestId={request.id}
+                                currentUserId={currentUserId}
+                                otherUserName={request.profiles?.full_name}
+                              />
+                            </DialogContent>
+                          </Dialog>
+
                           {request.status === 'in_purchase' && (
                             <Dialog>
                               <DialogTrigger asChild>

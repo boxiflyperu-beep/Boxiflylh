@@ -42,6 +42,7 @@ import ProductsManagement from "./pages/admin/ProductsManagement";
 import OrdersManagement from "./pages/admin/OrdersManagement";
 import CustomerReferrals from "./pages/customer/Referrals";
 import B2BReferrals from "./pages/b2b/Referrals";
+import CustomerShoppingRequests from "./pages/customer/ShoppingRequests";
 
 const queryClient = new QueryClient();
 
@@ -237,6 +238,13 @@ const App = () => (
             <Route path="/b2b/referrals" element={
               <ProtectedRoute requiredRole="b2b">
                 <B2BReferrals />
+              </ProtectedRoute>
+            } />
+
+            {/* Shopping Requests Routes */}
+            <Route path="/customer/shopping-requests" element={
+              <ProtectedRoute requiredRole="customer">
+                <CustomerShoppingRequests />
               </ProtectedRoute>
             } />
             
