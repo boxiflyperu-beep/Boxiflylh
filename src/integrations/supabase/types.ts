@@ -281,6 +281,7 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          is_active: boolean
           phone: string | null
           updated_at: string | null
           warehouse_code: string | null
@@ -294,6 +295,7 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          is_active?: boolean
           phone?: string | null
           updated_at?: string | null
           warehouse_code?: string | null
@@ -307,6 +309,7 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
+          is_active?: boolean
           phone?: string | null
           updated_at?: string | null
           warehouse_code?: string | null

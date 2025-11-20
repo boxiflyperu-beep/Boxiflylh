@@ -13,6 +13,7 @@ import Payment from "./pages/customer/Payment";
 import Consolidation from "./pages/warehouse/Consolidation";
 import TariffManagement from "./pages/admin/TariffManagement";
 import B2BRatesManagement from "./pages/admin/B2BRatesManagement";
+import UserManagement from "./pages/admin/UserManagement";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
             <Route path="/warehouse/consolidation" element={<Consolidation />} />
             <Route path="/admin/tariffs" element={<TariffManagement />} />
             <Route path="/admin/b2b-rates" element={<B2BRatesManagement />} />
+            <Route path="/admin/users" element={<UserManagement />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -122,7 +122,15 @@ const AdminDashboard = () => {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <Button 
+          className="h-24 bg-action-primary hover:bg-primary" 
+          size="lg"
+          onClick={() => window.location.href = '/admin/users'}
+        >
+          <Users className="mr-3 h-6 w-6" />
+          Gestionar Usuarios
+        </Button>
         <Button 
           className="h-24 bg-action-primary hover:bg-primary" 
           size="lg"
