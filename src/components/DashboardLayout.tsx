@@ -1,9 +1,10 @@
 import { ReactNode } from 'react';
 import { useAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
-import { Package, LogOut, Bell } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import logoIcon from '@/assets/logo-boxifly-icon.png';
 import { Badge } from '@/components/ui/badge';
+import NotificationBell from './NotificationBell';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -41,10 +42,9 @@ const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
             </div>
 
             <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-1 right-1 h-2 w-2 bg-status-error rounded-full"></span>
-              </Button>
+              <div className="[&_button]:text-white [&_button]:hover:bg-white/10">
+                <NotificationBell />
+              </div>
               <Button
                 variant="ghost"
                 onClick={signOut}
