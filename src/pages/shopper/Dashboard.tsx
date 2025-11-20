@@ -21,6 +21,7 @@ import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, R
 const ShopperDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [isVerified, setIsVerified] = useState<boolean | null>(null);
   const [stats, setStats] = useState({
     availableRequests: 0,
     activeRequests: 0,
@@ -43,6 +44,20 @@ const ShopperDashboard = () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
+
+      // Check verification status
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('shopper_verified')
+        .eq('id', user.id)
+        .single();
+
+      setIsVerified(profile?.shopper_verified || false);
+
+      if (!profile?.shopper_verified) {
+        setLoading(false);
+        return;
+      }
 
       // Get shopper's requests
       const { data: myRequests } = await supabase
@@ -178,6 +193,40 @@ const ShopperDashboard = () => {
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
         </div>
+      </DashboardLayout>
+    );
+  }
+
+  // Show verification pending message
+  if (isVerified === false) {
+    return (
+      <DashboardLayout title="Dashboard - Personal Shopper">
+        <Card className="border-l-4 border-l-warning">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-warning">
+              <Clock className="h-6 w-6" />
+              Verificación Pendiente
+            </CardTitle>
+            <CardDescription>
+              Tu cuenta de Personal Shopper está en proceso de verificación
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">
+              Un administrador debe verificar tu cuenta antes de que puedas comenzar a aceptar
+              solicitudes de compra. Te notificaremos una vez que tu cuenta sea verificada.
+            </p>
+            <div className="bg-muted/50 p-4 rounded-lg">
+              <h4 className="font-semibold mb-2">¿Qué sigue?</h4>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>• Un administrador revisará tu solicitud pronto</li>
+                <li>• Asegúrate de tener tu información de contacto actualizada</li>
+                <li>• Una vez verificado, podrás ver y aceptar solicitudes de compra</li>
+                <li>• Recibirás una notificación cuando tu cuenta sea aprobada</li>
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
       </DashboardLayout>
     );
   }

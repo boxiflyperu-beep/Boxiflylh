@@ -186,7 +186,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* New Admin Tools */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <Button 
           className="h-20 bg-primary hover:bg-primary/90" 
           size="lg"
@@ -202,6 +202,14 @@ const AdminDashboard = () => {
         >
           <History className="mr-3 h-6 w-6" />
           Auditoría y Logs
+        </Button>
+        <Button 
+          className="h-20 bg-accent hover:bg-accent/90" 
+          size="lg"
+          onClick={() => window.location.href = '/admin/shopper-verification'}
+        >
+          <Users className="mr-3 h-6 w-6" />
+          Verificación Shoppers
         </Button>
       </div>
 
