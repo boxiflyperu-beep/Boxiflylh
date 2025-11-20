@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, CreditCard, CheckCircle2, Package } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Package, Smartphone, Building2, Copy, Clock } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { usePaymentGateway, PaymentMethod } from '@/hooks/usePaymentGateway';
+import { useAuth } from '@/lib/auth';
 
 interface PackageData {
   id: string;
@@ -33,17 +34,50 @@ const Payment = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
+  const { loading: paymentLoading, paymentData, initiatePayment, checkPaymentStatus } = usePaymentGateway();
+  
   const [packageData, setPackageData] = useState<PackageData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [processing, setProcessing] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('yape');
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [paymentId, setPaymentId] = useState<string | null>(null);
+  const [checkingStatus, setCheckingStatus] = useState(false);
 
   useEffect(() => {
     if (id) {
       fetchPackageDetails();
     }
   }, [id]);
+
+  // Poll payment status when payment dialog is open
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    
+    if (showPaymentDialog && paymentId) {
+      interval = setInterval(async () => {
+        setCheckingStatus(true);
+        const result = await checkPaymentStatus(paymentId);
+        setCheckingStatus(false);
+        
+        if (result.success && result.data?.payment_status === 'paid') {
+          clearInterval(interval);
+          setShowPaymentDialog(false);
+          setShowConfirmation(true);
+          
+          toast({
+            title: "¡Pago Confirmado!",
+            description: "Tu pago ha sido procesado exitosamente",
+          });
+        }
+      }, 2000); // Check every 2 seconds
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [showPaymentDialog, paymentId]);
 
   const fetchPackageDetails = async () => {
     const { data, error } = await supabase
