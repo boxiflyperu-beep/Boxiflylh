@@ -19,6 +19,7 @@ import WhatsAppSimulator from "./pages/admin/WhatsAppSimulator";
 import DisputeManagement from "./pages/admin/DisputeManagement";
 import InternationalTracking from "./pages/warehouse/InternationalTracking";
 import Disputes from "./pages/customer/Disputes";
+import WhatsAppHistory from "./pages/admin/WhatsAppHistory";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
             <Route path="/admin/users" element={<UserManagement />} />
             <Route path="/admin/packages" element={<PackageHistory />} />
             <Route path="/admin/whatsapp" element={<WhatsAppSimulator />} />
+            <Route path="/admin/whatsapp-history" element={<WhatsAppHistory />} />
             <Route path="/admin/disputes" element={<DisputeManagement />} />
             <Route path="/warehouse/packages" element={<PackageHistory />} />
             <Route path="/warehouse/international-tracking" element={<InternationalTracking />} />
