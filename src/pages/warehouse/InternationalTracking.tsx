@@ -7,8 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Package, Plane, Search, Upload, CheckCircle2 } from 'lucide-react';
+import { Package, Plane, Search, Upload, CheckCircle2, RefreshCw } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface PackageData {
   id: string;
@@ -27,8 +28,10 @@ const InternationalTracking = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPackage, setSelectedPackage] = useState<PackageData | null>(null);
   const [internationalTracking, setInternationalTracking] = useState('');
+  const [carrier, setCarrier] = useState<string>('auto');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     fetchPackages();
@@ -63,7 +66,49 @@ const InternationalTracking = () => {
   const handleOpenDialog = (pkg: PackageData) => {
     setSelectedPackage(pkg);
     setInternationalTracking(pkg.international_tracking || '');
+    setCarrier('auto');
     setDialogOpen(true);
+  };
+
+  const handleSyncWithAfterShip = async () => {
+    if (!selectedPackage || !internationalTracking.trim()) {
+      toast({
+        title: "Error",
+        description: "Debes ingresar un número de tracking internacional",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setSyncing(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('aftership-tracking', {
+        body: {
+          packageId: selectedPackage.id,
+          trackingNumber: internationalTracking.trim(),
+          carrier: carrier !== 'auto' ? carrier : undefined,
+        }
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Sincronización Exitosa",
+        description: `Se han registrado ${data.tracking?.events || 0} eventos de tracking desde Aftership`,
+      });
+
+      setDialogOpen(false);
+      fetchPackages();
+    } catch (error: any) {
+      toast({
+        title: "Error al Sincronizar",
+        description: error.message || "No se pudo conectar con Aftership",
+        variant: "destructive"
+      });
+    } finally {
+      setSyncing(false);
+    }
   };
 
   const handleUploadTracking = async () => {
@@ -287,7 +332,27 @@ const InternationalTracking = () => {
                 className="font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                Ingresa el tracking proporcionado por el courier internacional (DHL, FedEx, etc.)
+                Ingresa el tracking proporcionado por el courier internacional
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="carrier">Transportista (Opcional)</Label>
+              <Select value={carrier} onValueChange={setCarrier}>
+                <SelectTrigger id="carrier">
+                  <SelectValue placeholder="Auto-detectar" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="auto">Auto-detectar</SelectItem>
+                  <SelectItem value="dhl">DHL Express</SelectItem>
+                  <SelectItem value="fedex">FedEx</SelectItem>
+                  <SelectItem value="usps">USPS</SelectItem>
+                  <SelectItem value="ups">UPS</SelectItem>
+                  <SelectItem value="olva-courier">Olva Courier</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Aftership puede auto-detectar el transportista
               </p>
             </div>
 
@@ -299,18 +364,37 @@ const InternationalTracking = () => {
             )}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button
               variant="outline"
               onClick={() => setDialogOpen(false)}
-              disabled={loading}
+              disabled={loading || syncing}
+              className="w-full sm:w-auto"
             >
               Cancelar
             </Button>
             <Button
+              onClick={handleSyncWithAfterShip}
+              disabled={syncing || loading || !internationalTracking.trim()}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
+              {syncing ? (
+                <>
+                  <div className="h-4 w-4 border-2 border-primary border-t-transparent rounded-full animate-spin mr-2" />
+                  Sincronizando...
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                  Sincronizar con Aftership
+                </>
+              )}
+            </Button>
+            <Button
               onClick={handleUploadTracking}
-              disabled={loading || !internationalTracking.trim()}
-              className="bg-action-primary hover:bg-primary"
+              disabled={loading || syncing || !internationalTracking.trim()}
+              className="bg-action-primary hover:bg-primary w-full sm:w-auto"
             >
               {loading ? (
                 <>
