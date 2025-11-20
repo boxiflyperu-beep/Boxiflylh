@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, Users, DollarSign, TrendingUp, Settings, TrendingDown } from 'lucide-react';
+import { Package, Users, DollarSign, TrendingUp, Settings, TrendingDown, History } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 
@@ -139,9 +139,13 @@ const AdminDashboard = () => {
           <TrendingDown className="mr-3 h-6 w-6" />
           Tarifas B2B
         </Button>
-        <Button className="h-24 bg-primary hover:bg-secondary" size="lg">
-          <Package className="mr-3 h-6 w-6" />
-          Ver Todos los Paquetes
+        <Button 
+          className="h-24 bg-primary hover:bg-secondary" 
+          size="lg"
+          onClick={() => window.location.href = '/admin/packages'}
+        >
+          <History className="mr-3 h-6 w-6" />
+          Historial de Paquetes
         </Button>
         <Button 
           className="h-24 bg-navy hover:bg-navy/90" 

@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/auth';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, CheckCircle, AlertCircle, Archive } from 'lucide-react';
+import { Package, CheckCircle, AlertCircle, Archive, History } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
@@ -201,6 +201,14 @@ const WarehouseDashboard = () => {
         >
           <Archive className="mr-2 h-5 w-5" />
           Consolidar Paquetes
+        </Button>
+        <Button 
+          variant="outline" 
+          size="lg"
+          onClick={() => navigate('/warehouse/packages')}
+        >
+          <History className="mr-2 h-5 w-5" />
+          Historial Completo
         </Button>
       </div>
 
