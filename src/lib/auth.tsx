@@ -3,7 +3,7 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 
-export type UserRole = 'customer' | 'warehouse' | 'admin' | 'b2b';
+export type UserRole = 'customer' | 'warehouse' | 'admin' | 'b2b' | 'traveler';
 
 interface AuthContextType {
   user: User | null;
