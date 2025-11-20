@@ -5,6 +5,7 @@ import CustomerDashboard from './customer/Dashboard';
 import WarehouseDashboard from './warehouse/Dashboard';
 import AdminDashboard from './admin/Dashboard';
 import B2BDashboard from './b2b/Dashboard';
+import TravelerDashboard from './traveler/Dashboard';
 
 const Index = () => {
   const { user, userRole, loading } = useAuth();
@@ -41,6 +42,8 @@ const Index = () => {
       return <AdminDashboard />;
     case 'b2b':
       return <B2BDashboard />;
+    case 'traveler':
+      return <TravelerDashboard />;
     default:
       return <CustomerDashboard />;
   }

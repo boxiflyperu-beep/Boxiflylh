@@ -20,6 +20,7 @@ const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
       b2b: 'Aliado B2B',
       warehouse: 'Warehouse',
       admin: 'Administrador',
+      traveler: 'Viajero'
     };
 
     return roleLabels[userRole as keyof typeof roleLabels] || '';

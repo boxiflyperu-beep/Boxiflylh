@@ -27,6 +27,9 @@ import WarehouseIncidents from "./pages/warehouse/Incidents";
 import B2BBulkUpload from "./pages/b2b/BulkUpload";
 import AdminReports from "./pages/admin/Reports";
 import AdminAuditLogs from "./pages/admin/AuditLogs";
+import TravelerDashboard from "./pages/traveler/Dashboard";
+import AvailablePackages from "./pages/traveler/AvailablePackages";
+import TripHistory from "./pages/traveler/TripHistory";
 
 const queryClient = new QueryClient();
 
@@ -138,6 +141,22 @@ const App = () => (
             <Route path="/b2b/bulk-upload" element={
               <ProtectedRoute requiredRole="b2b">
                 <B2BBulkUpload />
+              </ProtectedRoute>
+            } />
+            
+            <Route path="/traveler" element={
+              <ProtectedRoute>
+                <TravelerDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/traveler/available" element={
+              <ProtectedRoute>
+                <AvailablePackages />
+              </ProtectedRoute>
+            } />
+            <Route path="/traveler/history" element={
+              <ProtectedRoute>
+                <TripHistory />
               </ProtectedRoute>
             } />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
