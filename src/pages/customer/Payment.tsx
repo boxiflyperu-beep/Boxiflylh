@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, CheckCircle2, Package, Smartphone, Building2, Copy, Clock } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Package, Smartphone, Building2, Copy, Clock, CreditCard } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -44,6 +45,7 @@ const Payment = () => {
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [paymentId, setPaymentId] = useState<string | null>(null);
   const [checkingStatus, setCheckingStatus] = useState(false);
+  const [processing, setProcessing] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -270,55 +272,48 @@ const Payment = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
+                <RadioGroup value={paymentMethod} onValueChange={(v: string) => setPaymentMethod(v as PaymentMethod)}>
                   <div className="space-y-3">
                     <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-muted/50 cursor-pointer">
-                      <RadioGroupItem value="card" id="card" />
-                      <Label htmlFor="card" className="flex-1 cursor-pointer">
+                      <RadioGroupItem value="yape" id="yape" />
+                      <Label htmlFor="yape" className="flex-1 cursor-pointer">
                         <div className="flex items-center gap-3">
-                          <CreditCard className="h-5 w-5 text-primary" />
+                          <Smartphone className="h-5 w-5 text-primary" />
                           <div>
-                            <p className="font-medium">Tarjeta de Crédito/Débito</p>
-                            <p className="text-xs text-muted-foreground">Visa, Mastercard, Amex</p>
+                            <p className="font-medium">Yape</p>
+                            <p className="text-xs text-muted-foreground">Pago instantáneo con QR</p>
                           </div>
                         </div>
                       </Label>
                     </div>
 
                     <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-muted/50 cursor-pointer">
-                      <RadioGroupItem value="transfer" id="transfer" />
-                      <Label htmlFor="transfer" className="flex-1 cursor-pointer">
-                        <div>
-                          <p className="font-medium">Transferencia Bancaria</p>
-                          <p className="text-xs text-muted-foreground">BCP, Interbank, BBVA</p>
+                      <RadioGroupItem value="plin" id="plin" />
+                      <Label htmlFor="plin" className="flex-1 cursor-pointer">
+                        <div className="flex items-center gap-3">
+                          <Smartphone className="h-5 w-5 text-primary" />
+                          <div>
+                            <p className="font-medium">Plin</p>
+                            <p className="text-xs text-muted-foreground">Pago instantáneo con QR</p>
+                          </div>
                         </div>
                       </Label>
                     </div>
 
                     <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-muted/50 cursor-pointer">
-                      <RadioGroupItem value="wallet" id="wallet" />
-                      <Label htmlFor="wallet" className="flex-1 cursor-pointer">
-                        <div>
-                          <p className="font-medium">Billetera Digital</p>
-                          <p className="text-xs text-muted-foreground">Yape, Plin, Tunki</p>
+                      <RadioGroupItem value="bank_transfer" id="bank_transfer" />
+                      <Label htmlFor="bank_transfer" className="flex-1 cursor-pointer">
+                        <div className="flex items-center gap-3">
+                          <Building2 className="h-5 w-5 text-primary" />
+                          <div>
+                            <p className="font-medium">Transferencia Bancaria</p>
+                            <p className="text-xs text-muted-foreground">BCP, Interbank, BBVA</p>
+                          </div>
                         </div>
                       </Label>
                     </div>
                   </div>
                 </RadioGroup>
-
-                {paymentMethod === 'card' && (
-                  <div className="mt-4 space-y-3 p-4 bg-muted/30 rounded-lg">
-                    <p className="text-sm font-medium">Información de Tarjeta (Mock)</p>
-                    <div className="space-y-2">
-                      <Input placeholder="Número de tarjeta" value="**** **** **** 4242" disabled />
-                      <div className="grid grid-cols-2 gap-2">
-                        <Input placeholder="MM/AA" value="12/25" disabled />
-                        <Input placeholder="CVV" value="***" disabled />
-                      </div>
-                    </div>
-                  </div>
-                )}
               </CardContent>
             </Card>
           </div>
