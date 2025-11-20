@@ -69,51 +69,58 @@ const Landing = () => {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-secondary py-24 md:py-32">
-        <div className="absolute inset-0 bg-grid-white/10 bg-[size:20px_20px]" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/95 to-primary py-32 md:py-40">
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(245,166,35,0.15),transparent_50%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.1),transparent_50%)]" />
+        </div>
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-3xl mx-auto text-center text-white">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
-              Tu casillero global fácil y rápido
+          <div className="max-w-4xl mx-auto text-center text-white">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 mb-8">
+              <span className="w-2 h-2 bg-success rounded-full animate-pulse" />
+              <span className="text-sm font-medium">Más de 10,000 envíos exitosos</span>
+            </div>
+            
+            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight tracking-tight">
+              Tu casillero en Miami
+              <span className="block text-secondary mt-2">directo a Perú</span>
             </h1>
-            <p className="text-lg md:text-xl mb-8 text-white/90 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-150">
-              Compra en USA y recibe en Perú. Consolidamos tus paquetes, reducimos costos y entregamos directo a tu puerta.
+            
+            <p className="text-xl md:text-2xl mb-12 text-white/90 max-w-2xl mx-auto leading-relaxed">
+              Compra lo que quieras en USA. Nosotros consolidamos, gestionamos aduanas y entregamos en tu puerta.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-300">
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button 
                 size="lg" 
-                className="bg-white text-primary hover:bg-white/90 text-lg px-8"
+                className="bg-white text-primary hover:bg-white/95 hover:scale-105 transition-all text-lg px-10 py-6 h-auto shadow-2xl font-semibold"
                 onClick={() => navigate('/auth')}
               >
-                Obtén tu casillero gratis
+                Empezar ahora - Es gratis
               </Button>
               <Button 
                 size="lg" 
-                variant="outline" 
-                className="bg-transparent border-2 border-white text-white hover:bg-white/10 text-lg px-8"
+                variant="ghost"
+                className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white text-lg px-10 py-6 h-auto backdrop-blur-sm"
                 onClick={() => document.getElementById('calculadora')?.scrollIntoView({ behavior: 'smooth' })}
               >
-                Calcular envío
+                Ver tarifas
               </Button>
             </div>
 
-            {/* Quick Tracking */}
-            <div className="mt-12 bg-white/10 backdrop-blur-sm rounded-lg p-6 max-w-md mx-auto">
-              <p className="text-sm text-white/80 mb-3">¿Ya tienes un paquete? Rastréalo aquí:</p>
-              <div className="flex gap-2">
-                <Input 
-                  placeholder="Ingresa tu código de tracking" 
-                  className="bg-white/20 border-white/30 text-white placeholder:text-white/50"
-                  value={trackingCode}
-                  onChange={(e) => setTrackingCode(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleTrackPackage()}
-                />
-                <Button 
-                  variant="secondary" 
-                  onClick={handleTrackPackage}
-                >
-                  Rastrear
-                </Button>
+            {/* Trust indicators */}
+            <div className="grid grid-cols-3 gap-8 mt-16 max-w-2xl mx-auto">
+              <div className="text-center">
+                <div className="text-3xl font-bold mb-1">7-10</div>
+                <div className="text-sm text-white/70">días de entrega</div>
+              </div>
+              <div className="text-center border-x border-white/20">
+                <div className="text-3xl font-bold mb-1">60%</div>
+                <div className="text-sm text-white/70">de ahorro promedio</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold mb-1">24/7</div>
+                <div className="text-sm text-white/70">atención al cliente</div>
               </div>
             </div>
           </div>
@@ -121,216 +128,259 @@ const Landing = () => {
       </section>
 
       {/* How It Works Section */}
-      <section id="como-funciona" className="py-20 bg-muted/30">
+      <section id="como-funciona" className="py-24 bg-white">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Cómo funciona Boxifly</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              En 4 simples pasos, tus compras de USA llegan a tu puerta en Perú
+          <div className="text-center mb-20">
+            <span className="text-secondary font-semibold text-sm uppercase tracking-wider mb-3 block">Proceso simple</span>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Cómo funciona</h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Solo 4 pasos para recibir tus compras de USA en tu casa
             </p>
           </div>
 
-          <div className="grid md:grid-cols-4 gap-8 max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-4 gap-6 max-w-6xl mx-auto">
             {[
               {
                 icon: Package,
-                step: '1',
-                title: 'Regístrate gratis',
-                description: 'Obtén tu casillero único en Miami para recibir tus compras de cualquier tienda online'
+                step: '01',
+                title: 'Regístrate',
+                description: 'Crea tu cuenta gratis y obtén tu casillero exclusivo en Miami'
               },
               {
                 icon: Plane,
-                step: '2',
-                title: 'Compra y envía',
-                description: 'Usa tu dirección Boxifly al comprar. Nosotros recibimos y almacenamos tus paquetes'
+                step: '02',
+                title: 'Compra',
+                description: 'Usa tu dirección Boxifly en cualquier tienda online de USA'
               },
               {
                 icon: Truck,
-                step: '3',
+                step: '03',
                 title: 'Consolidamos',
-                description: 'Agrupamos tus paquetes en uno solo para reducir costos de envío internacional'
+                description: 'Agrupamos tus paquetes para maximizar el ahorro'
               },
               {
                 icon: CheckCircle,
-                step: '4',
-                title: 'Recibe en casa',
-                description: 'Entregamos directo a tu puerta en Perú. Rápido, seguro y con tracking completo'
+                step: '04',
+                title: 'Recibe',
+                description: 'Entrega rápida y segura directo a tu puerta'
               }
             ].map((item, index) => (
-              <Card key={index} className="border-2 hover:border-primary transition-all duration-300 hover:shadow-lg">
-                <CardHeader>
-                  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 mx-auto">
-                    <item.icon className="w-8 h-8 text-primary" />
+              <div key={index} className="relative group">
+                <div className="bg-gradient-to-br from-primary/5 to-secondary/5 rounded-2xl p-8 h-full border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                    <item.icon className="w-8 h-8 text-white" />
                   </div>
-                  <div className="absolute top-4 right-4 w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center font-bold">
-                    {item.step}
-                  </div>
-                  <CardTitle className="text-center text-lg">{item.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-center text-sm text-muted-foreground">{item.description}</p>
-                </CardContent>
-              </Card>
+                  <div className="text-6xl font-bold text-secondary/10 mb-3">{item.step}</div>
+                  <h3 className="text-xl font-bold mb-3">{item.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{item.description}</p>
+                </div>
+                {index < 3 && (
+                  <div className="hidden md:block absolute top-1/2 -right-3 w-6 h-0.5 bg-gradient-to-r from-primary/30 to-transparent" />
+                )}
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* Tariff Calculator */}
-      <section id="calculadora" className="py-20">
+      <section id="calculadora" className="py-24 bg-gradient-to-br from-muted/50 to-muted/30">
         <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
+          <div className="max-w-4xl mx-auto">
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">Calculadora de tarifas</h2>
-              <p className="text-lg text-muted-foreground">
-                Estima el costo de tu envío en segundos
+              <span className="text-secondary font-semibold text-sm uppercase tracking-wider mb-3 block">Sin sorpresas</span>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">Calcula tu envío</h2>
+              <p className="text-xl text-muted-foreground">
+                Transparencia total desde el inicio
               </p>
             </div>
 
-            <Card className="border-2">
-              <CardHeader>
-                <CardTitle>Calcula tu envío</CardTitle>
-                <CardDescription>Ingresa los datos de tu paquete para obtener una cotización aproximada</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="weight">Peso aproximado (kg)</Label>
-                  <Input 
-                    id="weight" 
-                    type="number" 
-                    placeholder="Ej: 2.5"
-                    value={calcWeight}
-                    onChange={(e) => setCalcWeight(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="value">Valor declarado (USD)</Label>
-                  <Input 
-                    id="value" 
-                    type="number" 
-                    placeholder="Ej: 100"
-                    value={calcValue}
-                    onChange={(e) => setCalcValue(e.target.value)}
-                  />
-                </div>
-                <Button className="w-full" size="lg" onClick={calculateCost}>
-                  Calcular costo
-                </Button>
-
-                {estimatedCost !== null && (
-                  <div className="mt-6 p-6 bg-primary/5 rounded-lg border-2 border-primary/20 animate-in fade-in slide-in-from-bottom-2">
-                    <div className="text-center">
-                      <p className="text-sm text-muted-foreground mb-2">Costo estimado total:</p>
-                      <p className="text-4xl font-bold text-primary">${estimatedCost.toFixed(2)}</p>
-                      <p className="text-xs text-muted-foreground mt-4">
-                        * Incluye envío internacional, aduanas y entrega a domicilio
-                      </p>
+            <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+              <div className="grid md:grid-cols-2 gap-0">
+                <div className="p-8 md:p-12 bg-gradient-to-br from-primary/5 to-secondary/5">
+                  <h3 className="text-2xl font-bold mb-6">Cotiza ahora</h3>
+                  <div className="space-y-6">
+                    <div className="space-y-3">
+                      <Label htmlFor="weight" className="text-base font-semibold">Peso aproximado</Label>
+                      <div className="relative">
+                        <Input 
+                          id="weight" 
+                          type="number" 
+                          placeholder="0.0"
+                          className="text-lg h-14 pr-12"
+                          value={calcWeight}
+                          onChange={(e) => setCalcWeight(e.target.value)}
+                        />
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">kg</span>
+                      </div>
                     </div>
+                    <div className="space-y-3">
+                      <Label htmlFor="value" className="text-base font-semibold">Valor declarado</Label>
+                      <div className="relative">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">$</span>
+                        <Input 
+                          id="value" 
+                          type="number" 
+                          placeholder="0.00"
+                          className="text-lg h-14 pl-8"
+                          value={calcValue}
+                          onChange={(e) => setCalcValue(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <Button className="w-full h-14 text-lg font-semibold shadow-lg hover:shadow-xl transition-all" size="lg" onClick={calculateCost}>
+                      Calcular ahora
+                    </Button>
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                </div>
+
+                <div className="p-8 md:p-12 bg-white flex flex-col justify-center">
+                  {estimatedCost !== null ? (
+                    <div className="text-center animate-in fade-in zoom-in duration-500">
+                      <div className="mb-6">
+                        <div className="inline-flex items-center gap-2 bg-success/10 text-success rounded-full px-4 py-2 mb-4">
+                          <CheckCircle className="w-5 h-5" />
+                          <span className="font-semibold">Costo calculado</span>
+                        </div>
+                      </div>
+                      <div className="mb-8">
+                        <p className="text-sm text-muted-foreground mb-2">Total estimado</p>
+                        <p className="text-6xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                          ${estimatedCost.toFixed(2)}
+                        </p>
+                      </div>
+                      <div className="space-y-3 text-left bg-muted/30 rounded-xl p-6">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Envío internacional</span>
+                          <span className="font-semibold">${(parseFloat(calcWeight || '0') * 8.5).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Aduanas (15%)</span>
+                          <span className="font-semibold">${(parseFloat(calcValue || '0') * 0.15).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm border-t pt-3">
+                          <span className="text-muted-foreground">Entrega a domicilio</span>
+                          <span className="font-semibold">$15.00</span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center text-muted-foreground">
+                      <Package className="w-16 h-16 mx-auto mb-4 opacity-20" />
+                      <p className="text-lg">Ingresa los datos de tu paquete para obtener una cotización instantánea</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Benefits Section */}
-      <section id="beneficios" className="py-20 bg-muted/30">
+      <section id="beneficios" className="py-24 bg-white">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">¿Por qué elegir Boxifly?</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              La plataforma logística más confiable para tus envíos internacionales
+          <div className="text-center mb-20">
+            <span className="text-secondary font-semibold text-sm uppercase tracking-wider mb-3 block">Ventajas únicas</span>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">¿Por qué Boxifly?</h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              La mejor opción para tus envíos internacionales
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {[
               {
                 icon: DollarSign,
                 title: 'Ahorra hasta 60%',
-                description: 'Consolidamos tus paquetes para reducir costos. Sin tarifas ocultas, todo transparente.',
-                color: 'text-success'
+                description: 'Consolidación inteligente de paquetes. Transparencia total en costos, sin cargos ocultos.',
+                gradient: 'from-success/10 to-success/5',
+                iconBg: 'bg-success/10',
+                iconColor: 'text-success'
               },
               {
                 icon: Clock,
-                title: 'Rapidez garantizada',
-                description: '7-10 días desde Miami hasta tu puerta. Tracking en tiempo real de todo el proceso.',
-                color: 'text-primary'
+                title: 'Entrega en 7-10 días',
+                description: 'Proceso optimizado y tracking en tiempo real. Sabrás dónde está tu paquete en todo momento.',
+                gradient: 'from-primary/10 to-primary/5',
+                iconBg: 'bg-primary/10',
+                iconColor: 'text-primary'
               },
               {
                 icon: Shield,
-                title: 'Total seguridad',
-                description: 'Warehouse certificado, seguro incluido y atención 24/7. Tu tranquilidad es nuestra prioridad.',
-                color: 'text-secondary'
+                title: '100% Seguro',
+                description: 'Warehouse certificado, seguro incluido y soporte 24/7. Tu tranquilidad es nuestra prioridad.',
+                gradient: 'from-secondary/10 to-secondary/5',
+                iconBg: 'bg-secondary/10',
+                iconColor: 'text-secondary'
               }
             ].map((benefit, index) => (
-              <Card key={index} className="border-2 hover:shadow-xl transition-all duration-300">
-                <CardHeader>
-                  <div className={`w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 mx-auto`}>
-                    <benefit.icon className={`w-8 h-8 ${benefit.color}`} />
+              <div key={index} className="group">
+                <div className={`bg-gradient-to-br ${benefit.gradient} rounded-3xl p-8 h-full border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover:shadow-2xl hover:-translate-y-2`}>
+                  <div className={`w-20 h-20 rounded-2xl ${benefit.iconBg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                    <benefit.icon className={`w-10 h-10 ${benefit.iconColor}`} />
                   </div>
-                  <CardTitle className="text-center">{benefit.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-center text-muted-foreground">{benefit.description}</p>
-                </CardContent>
-              </Card>
+                  <h3 className="text-2xl font-bold mb-4">{benefit.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed text-lg">{benefit.description}</p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* Testimonials */}
-      <section id="testimonios" className="py-20">
+      <section id="testimonios" className="py-24 bg-gradient-to-br from-muted/30 to-white">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Lo que dicen nuestros clientes</h2>
-            <p className="text-lg text-muted-foreground">Miles de envíos exitosos respaldan nuestro servicio</p>
+          <div className="text-center mb-20">
+            <span className="text-secondary font-semibold text-sm uppercase tracking-wider mb-3 block">Testimonios</span>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Clientes satisfechos</h2>
+            <p className="text-xl text-muted-foreground">Más de 10,000 peruanos confían en nosotros</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {[
               {
                 name: 'María González',
-                role: 'Cliente frecuente',
-                text: 'Excelente servicio. He enviado más de 15 paquetes y siempre llegaron perfectos. El ahorro es real.',
-                rating: 5
+                role: 'Cliente frecuente • Lima',
+                text: 'Increíble servicio. He enviado más de 15 paquetes y todos llegaron perfectos. La consolidación me ayudó a ahorrar muchísimo dinero.',
+                rating: 5,
+                color: 'bg-purple-500'
               },
               {
                 name: 'Carlos Mendoza',
-                role: 'Emprendedor',
-                text: 'Para mi negocio es fundamental. La consolidación me permite traer inventario a precios competitivos.',
-                rating: 5
+                role: 'Emprendedor • Arequipa',
+                text: 'Para mi negocio es indispensable. Puedo importar productos a precios competitivos y el tracking me da total control de mis envíos.',
+                rating: 5,
+                color: 'bg-blue-500'
               },
               {
                 name: 'Ana Torres',
-                role: 'Compradora online',
-                text: 'El tracking en tiempo real y las notificaciones me dan total tranquilidad. ¡100% recomendado!',
-                rating: 5
+                role: 'Compradora online • Cusco',
+                text: 'Lo mejor es el tracking en tiempo real. Siempre sé dónde está mi paquete. Las notificaciones son súper útiles. ¡100% recomendado!',
+                rating: 5,
+                color: 'bg-pink-500'
               }
             ].map((testimonial, index) => (
-              <Card key={index} className="border-2">
-                <CardHeader>
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">
+              <div key={index} className="group">
+                <div className="bg-white rounded-3xl p-8 border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover:shadow-2xl h-full flex flex-col">
+                  <div className="flex gap-1 mb-6">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 fill-secondary text-secondary" />
+                    ))}
+                  </div>
+                  <p className="text-lg text-foreground mb-6 flex-grow leading-relaxed">"{testimonial.text}"</p>
+                  <div className="flex items-center gap-4 pt-6 border-t">
+                    <div className={`w-14 h-14 rounded-full ${testimonial.color} flex items-center justify-center text-white font-bold text-xl shadow-lg`}>
                       {testimonial.name[0]}
                     </div>
                     <div>
-                      <p className="font-semibold">{testimonial.name}</p>
+                      <p className="font-bold text-lg">{testimonial.name}</p>
                       <p className="text-sm text-muted-foreground">{testimonial.role}</p>
                     </div>
                   </div>
-                  <div className="flex gap-1">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-secondary text-secondary" />
-                    ))}
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground italic">"{testimonial.text}"</p>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             ))}
           </div>
         </div>
@@ -396,21 +446,28 @@ const Landing = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-br from-primary to-secondary">
-        <div className="container mx-auto px-4 text-center text-white">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            ¿Listo para empezar a ahorrar?
+      <section className="py-24 relative overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/90">
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(245,166,35,0.2),transparent_50%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_30%,rgba(255,255,255,0.1),transparent_50%)]" />
+        </div>
+        <div className="container mx-auto px-4 text-center text-white relative z-10">
+          <h2 className="text-4xl md:text-6xl font-bold mb-6">
+            Empieza a ahorrar hoy
           </h2>
-          <p className="text-lg mb-8 text-white/90 max-w-2xl mx-auto">
-            Únete a miles de peruanos que ya confían en Boxifly para sus compras internacionales
+          <p className="text-xl md:text-2xl mb-12 text-white/90 max-w-3xl mx-auto leading-relaxed">
+            Únete a más de 10,000 peruanos que ya están comprando en USA con Boxifly
           </p>
-          <Button 
-            size="lg" 
-            className="bg-white text-primary hover:bg-white/90 text-lg px-12"
-            onClick={() => navigate('/auth')}
-          >
-            Crear cuenta gratis
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <Button 
+              size="lg" 
+              className="bg-white text-primary hover:bg-white/95 hover:scale-105 transition-all text-lg px-12 py-6 h-auto shadow-2xl font-semibold"
+              onClick={() => navigate('/auth')}
+            >
+              Crear mi cuenta gratis
+            </Button>
+            <p className="text-sm text-white/70">No requiere tarjeta de crédito</p>
+          </div>
         </div>
       </section>
 
