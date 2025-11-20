@@ -10,23 +10,23 @@ All colors MUST be HSL.
   :root {
     /* Boxifly Brand Colors - Official Palette */
     --background: 0 0% 100%;
-    --foreground: 210 17% 7%;
+    --foreground: 0 0% 29%; /* #4A4A4A */
     
     /* Boxifly Blue (#1A73E8) - Primary brand color */
-    --primary: 215 89% 51%;
+    --primary: 215 80% 51%;
     --primary-foreground: 0 0% 100%;
     
-    /* Boxifly Cyan (#4FC3F7) - Secondary interactive */
-    --secondary: 197 92% 64%;
-    --secondary-foreground: 210 17% 7%;
+    /* Boxifly Orange (#F5A623) - Secondary highlights */
+    --secondary: 37 90% 55%;
+    --secondary-foreground: 0 0% 100%;
     
     /* Navy Deep (#0D1B2A) - Headers, menus */
     --navy: 212 51% 11%;
     --navy-foreground: 0 0% 100%;
     
-    /* Gray Neutral (#F4F6FA) - Backgrounds, cards */
-    --muted: 220 23% 97%;
-    --muted-foreground: 220 9% 46%;
+    /* Gray Neutral - Backgrounds, cards */
+    --muted: 0 0% 94%; /* #F0F0F0 */
+    --muted-foreground: 0 0% 69%; /* #B0B0B0 */
     
     /* Text Gray (#6B7280) */
     --text-secondary: 220 9% 46%;
@@ -40,8 +40,8 @@ All colors MUST be HSL.
     --status-warning: 36 100% 50%;     /* #FFA000 - Warning */
     
     /* Action Colors */
-    --action-primary: 199 89% 40%;     /* #0284C7 - CTA */
-    --success: 142 71% 38%;            /* #16A34A - Success/Paid */
+    --action-primary: 215 80% 51%;     /* Primary blue for CTAs */
+    --success: 136 52% 43%;            /* #34A853 - Success/Paid */
     
     --card: 0 0% 100%;
     --card-foreground: 210 17% 7%;
@@ -49,10 +49,10 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 210 17% 7%;
     
-    --accent: 197 92% 64%;
-    --accent-foreground: 210 17% 7%;
+    --accent: 37 90% 55%; /* Orange for highlights */
+    --accent-foreground: 0 0% 100%;
     
-    --destructive: 4 90% 50%;
+    --destructive: 5 81% 56%; /* #EA4335 */
     --destructive-foreground: 0 0% 100%;
     
     --border: 220 13% 91%;
@@ -75,11 +75,11 @@ All colors MUST be HSL.
     --background: 212 51% 11%;
     --foreground: 0 0% 100%;
     
-    --primary: 215 89% 51%;
+    --primary: 215 80% 51%;
     --primary-foreground: 0 0% 100%;
     
-    --secondary: 197 92% 64%;
-    --secondary-foreground: 212 51% 11%;
+    --secondary: 37 90% 55%;
+    --secondary-foreground: 0 0% 100%;
     
     --navy: 212 45% 15%;
     --navy-foreground: 0 0% 100%;
@@ -93,10 +93,10 @@ All colors MUST be HSL.
     --popover: 212 45% 15%;
     --popover-foreground: 0 0% 100%;
     
-    --accent: 197 92% 64%;
-    --accent-foreground: 212 51% 11%;
+    --accent: 37 90% 55%;
+    --accent-foreground: 0 0% 100%;
     
-    --destructive: 4 90% 58%;
+    --destructive: 5 81% 56%;
     --destructive-foreground: 0 0% 100%;
     
     --border: 212 45% 25%;
