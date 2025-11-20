@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 
 const B2BDashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [packages, setPackages] = useState<any[]>([]);
   const [profile, setProfile] = useState<any>(null);
   const [stats, setStats] = useState({
@@ -106,17 +108,25 @@ const B2BDashboard = () => {
 
       {/* Actions */}
       <div className="mb-6 flex gap-4">
-        <Button className="bg-action-primary hover:bg-primary" size="lg">
+        <Button className="bg-action-primary hover:bg-primary" size="lg" onClick={() => navigate('/new-prealert')}>
           <Plus className="mr-2 h-5 w-5" />
           Nueva Prealerta B2B
         </Button>
         <Button 
           variant="outline" 
           size="lg"
-          onClick={() => window.location.href = '/b2b/bulk-upload'}
+          onClick={() => navigate('/b2b/bulk-upload')}
         >
           <Package className="mr-2 h-5 w-5" />
           Carga Masiva
+        </Button>
+        <Button 
+          variant="outline" 
+          size="lg"
+          onClick={() => navigate('/b2b/referrals')}
+        >
+          <Package className="mr-2 h-5 w-5" />
+          Programa de Aliados
         </Button>
       </div>
 
