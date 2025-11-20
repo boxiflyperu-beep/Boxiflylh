@@ -446,6 +446,56 @@ export type Database = {
         }
         Relationships: []
       }
+      tracking_events: {
+        Row: {
+          carrier: string
+          created_at: string | null
+          description: string | null
+          event_timestamp: string
+          id: string
+          location: string | null
+          package_id: string
+          raw_data: Json | null
+          status: string
+          tracking_number: string
+          updated_at: string | null
+        }
+        Insert: {
+          carrier: string
+          created_at?: string | null
+          description?: string | null
+          event_timestamp: string
+          id?: string
+          location?: string | null
+          package_id: string
+          raw_data?: Json | null
+          status: string
+          tracking_number: string
+          updated_at?: string | null
+        }
+        Update: {
+          carrier?: string
+          created_at?: string | null
+          description?: string | null
+          event_timestamp?: string
+          id?: string
+          location?: string | null
+          package_id?: string
+          raw_data?: Json | null
+          status?: string
+          tracking_number?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracking_events_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string | null
