@@ -13,11 +13,13 @@ import { ProductVariantSelector } from "@/components/ProductVariantSelector";
 import { ChatWidget } from "@/components/ChatWidget";
 import { ProductReviewForm } from "@/components/ProductReviewForm";
 import { ProductReviews } from "@/components/ProductReviews";
+import { useGuestCart } from "@/hooks/useGuestCart";
 
 export default function ProductDetail() {
   const { id } = useParams();
   const { user } = useAuth();
   const { toast } = useToast();
+  const { addToGuestCart } = useGuestCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedVariant, setSelectedVariant] = useState<string | null>(null);
@@ -83,14 +85,17 @@ export default function ProductDetail() {
 
   const addToCart = async () => {
     if (!user) {
+      // Guest checkout - add to localStorage
+      addToGuestCart(id!, quantity);
       toast({
-        title: "Inicia sesión",
-        description: "Debes iniciar sesión para agregar productos al carrito",
-        variant: "destructive",
+        title: "¡Agregado al carrito!",
+        description: `${quantity} unidad(es) de ${product?.name}`,
       });
+      setQuantity(1);
       return;
     }
 
+    // Authenticated user - add to database
     const { error } = await supabase
       .from("cart_items")
       .upsert({
