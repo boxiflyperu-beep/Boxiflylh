@@ -15,12 +15,17 @@ import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { CouponInput } from "@/components/CouponInput";
 import { TrustBadges } from "@/components/TrustBadges";
+import { useGuestCart } from "@/hooks/useGuestCart";
 
 export default function Checkout() {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { guestCart, clearGuestCart } = useGuestCart();
   
+  const [guestEmail, setGuestEmail] = useState("");
+  const [guestName, setGuestName] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
   const [shippingCity, setShippingCity] = useState("");
   const [notes, setNotes] = useState("");
@@ -28,7 +33,42 @@ export default function Checkout() {
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState("");
 
-  const { data: cartItems, isLoading } = useQuery({
+  // Guest cart items
+  const { data: guestCartItems, isLoading: isLoadingGuest } = useQuery({
+    queryKey: ["guest-cart-checkout", guestCart],
+    queryFn: async () => {
+      if (guestCart.length === 0) return [];
+      
+      const productIds = guestCart.map(item => item.productId);
+      const { data, error } = await supabase
+        .from("products")
+        .select(`
+          id,
+          name,
+          price,
+          stock,
+          product_images (
+            image_url,
+            is_primary
+          )
+        `)
+        .in("id", productIds)
+        .eq("is_active", true);
+
+      if (error) throw error;
+      
+      return guestCart.map(cartItem => ({
+        id: cartItem.productId,
+        product_id: cartItem.productId,
+        quantity: cartItem.quantity,
+        products: data?.find(p => p.id === cartItem.productId),
+      }));
+    },
+    enabled: !user && guestCart.length > 0,
+  });
+
+  // Authenticated cart items
+  const { data: authCartItems, isLoading: isLoadingAuth } = useQuery({
     queryKey: ["cart", user?.id],
     queryFn: async () => {
       if (!user) return [];
@@ -56,22 +96,34 @@ export default function Checkout() {
     enabled: !!user,
   });
 
+  const cartItems = user ? authCartItems : guestCartItems;
+  const isLoading = user ? isLoadingAuth : isLoadingGuest;
+
   const createOrder = useMutation({
     mutationFn: async () => {
-      if (!user || !cartItems || cartItems.length === 0) return;
+      if (!cartItems || cartItems.length === 0) return;
 
-      const total = cartItems.reduce((sum, item) => {
+      const orderTotal = cartItems.reduce((sum, item) => {
         return sum + (Number(item.products?.price || 0) * item.quantity);
       }, 0);
+
+      const finalTotal = orderTotal - couponDiscount;
+
+      // For guest checkout, store order with guest info in notes
+      const guestInfo = !user ? `\nPedido de invitado:\nNombre: ${guestName}\nEmail: ${guestEmail}\nTeléfono: ${guestPhone}` : "";
+      const orderNotes = notes + guestInfo;
+
+      // Create a guest user ID if no user (temporary solution)
+      const userId = user?.id || `guest_${Date.now()}`;
 
       const { data: order, error: orderError } = await supabase
         .from("orders")
         .insert({
-          user_id: user.id,
-          total_amount: total,
+          user_id: userId,
+          total_amount: finalTotal,
           shipping_address: shippingAddress,
           shipping_city: shippingCity,
-          notes: notes,
+          notes: orderNotes,
           payment_method: paymentMethod,
         })
         .select()
@@ -81,7 +133,7 @@ export default function Checkout() {
 
       const orderItems = cartItems.map(item => ({
         order_id: order.id,
-        product_id: item.product_id,
+        product_id: item.products?.id || item.product_id,
         quantity: item.quantity,
         price: item.products?.price || 0,
       }));
@@ -92,21 +144,27 @@ export default function Checkout() {
 
       if (itemsError) throw itemsError;
 
-      const { error: clearError } = await supabase
-        .from("cart_items")
-        .delete()
-        .eq("user_id", user.id);
-
-      if (clearError) throw clearError;
+      // Clear cart
+      if (user) {
+        const { error: clearError } = await supabase
+          .from("cart_items")
+          .delete()
+          .eq("user_id", user.id);
+        if (clearError) throw clearError;
+      } else {
+        clearGuestCart();
+      }
 
       return order;
     },
     onSuccess: () => {
       toast({
         title: "¡Pedido creado exitosamente!",
-        description: "Tu pedido ha sido procesado y está en camino",
+        description: user 
+          ? "Tu pedido ha sido procesado y está en camino" 
+          : "Recibirás un email de confirmación con los detalles de tu pedido",
       });
-      navigate("/my-orders");
+      navigate(user ? "/my-orders" : "/shop");
     },
     onError: () => {
       toast({
@@ -129,7 +187,7 @@ export default function Checkout() {
     setAppliedCoupon(code);
   };
 
-  if (!user || !cartItems || cartItems.length === 0) {
+  if (!cartItems || cartItems.length === 0) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="max-w-md">
@@ -186,6 +244,66 @@ export default function Checkout() {
 
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
+            {/* Guest Information */}
+            {!user && (
+              <Card className="shadow-lg">
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Package className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-2xl">Información personal</CardTitle>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Compra como invitado sin crear una cuenta
+                      </p>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="guest-name" className="text-base">Nombre completo *</Label>
+                      <Input
+                        id="guest-name"
+                        value={guestName}
+                        onChange={(e) => setGuestName(e.target.value)}
+                        placeholder="Juan Pérez"
+                        required
+                        className="mt-2"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="guest-email" className="text-base">Email *</Label>
+                      <Input
+                        id="guest-email"
+                        type="email"
+                        value={guestEmail}
+                        onChange={(e) => setGuestEmail(e.target.value)}
+                        placeholder="tu@email.com"
+                        required
+                        className="mt-2"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="guest-phone" className="text-base">Teléfono *</Label>
+                      <Input
+                        id="guest-phone"
+                        type="tel"
+                        value={guestPhone}
+                        onChange={(e) => setGuestPhone(e.target.value)}
+                        placeholder="+51 999 999 999"
+                        required
+                        className="mt-2"
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Shipping Information */}
             <Card className="shadow-lg">
               <CardHeader>
@@ -407,7 +525,12 @@ export default function Checkout() {
                   size="lg"
                   className="w-full shadow-lg hover:shadow-xl h-14 text-lg"
                   onClick={() => createOrder.mutate()}
-                  disabled={!shippingAddress || !shippingCity || createOrder.isPending}
+                  disabled={
+                    !shippingAddress || 
+                    !shippingCity || 
+                    (!user && (!guestName || !guestEmail || !guestPhone)) ||
+                    createOrder.isPending
+                  }
                 >
                   <CreditCard className="h-5 w-5 mr-2" />
                   {createOrder.isPending ? "Procesando..." : `Confirmar pedido - S/ ${total.toFixed(2)}`}

@@ -8,14 +8,51 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, ShoppingCart, Trash2, Plus, Minus, Package, ShoppingBag, Truck } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
+import { useGuestCart } from "@/hooks/useGuestCart";
 
 export default function Cart() {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { guestCart, updateGuestCartQuantity, removeFromGuestCart } = useGuestCart();
 
-  const { data: cartItems, isLoading } = useQuery({
+  // Guest cart items from localStorage
+  const { data: guestCartItems, isLoading: isLoadingGuest } = useQuery({
+    queryKey: ["guest-cart", guestCart],
+    queryFn: async () => {
+      if (guestCart.length === 0) return [];
+      
+      const productIds = guestCart.map(item => item.productId);
+      const { data, error } = await supabase
+        .from("products")
+        .select(`
+          id,
+          name,
+          price,
+          stock,
+          product_images (
+            image_url,
+            is_primary
+          )
+        `)
+        .in("id", productIds)
+        .eq("is_active", true);
+
+      if (error) throw error;
+      
+      return guestCart.map(cartItem => ({
+        id: cartItem.productId,
+        product_id: cartItem.productId,
+        quantity: cartItem.quantity,
+        products: data?.find(p => p.id === cartItem.productId),
+      }));
+    },
+    enabled: !user && guestCart.length > 0,
+  });
+
+  // Authenticated cart items from database
+  const { data: authCartItems, isLoading: isLoadingAuth } = useQuery({
     queryKey: ["cart", user?.id],
     queryFn: async () => {
       if (!user) return [];
@@ -44,8 +81,18 @@ export default function Cart() {
     enabled: !!user,
   });
 
+  const cartItems = user ? authCartItems : guestCartItems;
+  const isLoading = user ? isLoadingAuth : isLoadingGuest;
+
   const updateQuantity = useMutation({
     mutationFn: async ({ id, quantity }: { id: string; quantity: number }) => {
+      if (!user) {
+        // Guest cart update
+        updateGuestCartQuantity(id, quantity);
+        return;
+      }
+      
+      // Authenticated cart update
       const { error } = await supabase
         .from("cart_items")
         .update({ quantity })
@@ -53,12 +100,23 @@ export default function Cart() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      if (user) {
+        queryClient.invalidateQueries({ queryKey: ["cart"] });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["guest-cart"] });
+      }
     },
   });
 
   const removeItem = useMutation({
     mutationFn: async (id: string) => {
+      if (!user) {
+        // Guest cart removal
+        removeFromGuestCart(id);
+        return;
+      }
+      
+      // Authenticated cart removal
       const { error } = await supabase
         .from("cart_items")
         .delete()
@@ -66,7 +124,11 @@ export default function Cart() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      if (user) {
+        queryClient.invalidateQueries({ queryKey: ["cart"] });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["guest-cart"] });
+      }
       toast({
         title: "Producto eliminado",
         description: "El producto se eliminó del carrito exitosamente",
@@ -79,25 +141,6 @@ export default function Cart() {
   }, 0) || 0;
 
   const itemCount = cartItems?.reduce((sum, item) => sum + item.quantity, 0) || 0;
-
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Card className="max-w-md">
-          <CardContent className="p-16 text-center">
-            <ShoppingCart className="h-16 w-16 text-muted-foreground mx-auto mb-6" />
-            <h2 className="text-3xl font-bold mb-3">Carrito vacío</h2>
-            <p className="text-muted-foreground mb-8">
-              Debes iniciar sesión para ver tu carrito de compras
-            </p>
-            <Link to="/auth">
-              <Button size="lg" className="w-full">Iniciar Sesión</Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   if (isLoading) {
     return (
@@ -215,32 +258,32 @@ export default function Cart() {
                         
                         <div className="flex items-center gap-4 mt-4">
                           <div className="flex items-center gap-2">
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              className="h-9 w-9"
-                              onClick={() => updateQuantity.mutate({
-                                id: item.id,
-                                quantity: Math.max(1, item.quantity - 1)
-                              })}
-                            >
-                              <Minus className="h-4 w-4" />
-                            </Button>
-                            <span className="w-12 text-center font-bold text-lg">
-                              {item.quantity}
-                            </span>
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              className="h-9 w-9"
-                              onClick={() => updateQuantity.mutate({
-                                id: item.id,
-                                quantity: Math.min(product?.stock || 0, item.quantity + 1)
-                              })}
-                              disabled={item.quantity >= (product?.stock || 0)}
-                            >
-                              <Plus className="h-4 w-4" />
-                            </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-9 w-9"
+                          onClick={() => updateQuantity.mutate({
+                            id: user ? item.id : item.product_id,
+                            quantity: Math.max(1, item.quantity - 1)
+                          })}
+                        >
+                          <Minus className="h-4 w-4" />
+                        </Button>
+                        <span className="w-12 text-center font-bold text-lg">
+                          {item.quantity}
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-9 w-9"
+                          onClick={() => updateQuantity.mutate({
+                            id: user ? item.id : item.product_id,
+                            quantity: Math.min(product?.stock || 0, item.quantity + 1)
+                          })}
+                          disabled={item.quantity >= (product?.stock || 0)}
+                        >
+                          <Plus className="h-4 w-4" />
+                        </Button>
                           </div>
                           
                           {item.quantity >= (product?.stock || 0) && (
@@ -271,7 +314,7 @@ export default function Cart() {
                             variant="ghost"
                             size="sm"
                             className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                            onClick={() => removeItem.mutate(item.id)}
+                            onClick={() => removeItem.mutate(user ? item.id : item.product_id)}
                           >
                             <Trash2 className="h-4 w-4 mr-1" />
                             Eliminar
