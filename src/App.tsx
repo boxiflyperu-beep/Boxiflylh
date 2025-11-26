@@ -44,6 +44,7 @@ import CustomerReferrals from "./pages/customer/Referrals";
 import B2BReferrals from "./pages/b2b/Referrals";
 import CustomerShoppingRequests from "./pages/customer/ShoppingRequests";
 import ShopperVerification from "./pages/admin/ShopperVerification";
+import KYCVerification from "./pages/admin/KYCVerification";
 
 const queryClient = new QueryClient();
 
@@ -143,6 +144,11 @@ const App = () => (
             <Route path="/admin/shopper-verification" element={
               <ProtectedRoute requiredRole="admin">
                 <ShopperVerification />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/kyc-verification" element={
+              <ProtectedRoute requiredRole="admin">
+                <KYCVerification />
               </ProtectedRoute>
             } />
             

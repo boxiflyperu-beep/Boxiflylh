@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { KYCUpload } from '@/components/KYCUpload';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { 
   Package, 
   Plane, 
@@ -13,12 +15,14 @@ import {
   Calendar,
   TrendingUp,
   CheckCircle,
-  Clock
+  Clock,
+  AlertCircle
 } from 'lucide-react';
 
 const TravelerDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [isVerified, setIsVerified] = useState<boolean | null>(null);
   const [stats, setStats] = useState({
     availableTrips: 0,
     activeTrips: 0,
@@ -37,6 +41,22 @@ const TravelerDashboard = () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
+
+      // Check verification status
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('traveler_verified')
+        .eq('id', user.id)
+        .single();
+
+      setIsVerified(profile?.traveler_verified || false);
+
+      setIsVerified(profile?.traveler_verified || false);
+
+      if (!profile?.traveler_verified) {
+        setLoading(false);
+        return;
+      }
 
       // Get traveler's trips stats
       const { data: trips } = await supabase
@@ -128,13 +148,30 @@ const TravelerDashboard = () => {
   return (
     <DashboardLayout title="Dashboard - Viajero">
       <div className="space-y-8">
-        {/* Welcome Header */}
-        <div className="bg-gradient-to-r from-primary to-navy rounded-lg p-8 text-white">
-          <h1 className="text-3xl font-bold mb-2">Bienvenido, Viajero</h1>
-          <p className="text-white/90">
-            Gana dinero extra transportando paquetes de manera segura
-          </p>
-        </div>
+        {/* Verification Alert */}
+        {isVerified === false && (
+          <Alert className="bg-warning/10 border-warning">
+            <AlertCircle className="h-4 w-4 text-warning" />
+            <AlertDescription className="text-warning">
+              Debes completar tu verificación KYC para comenzar a aceptar viajes.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* KYC Upload Section for Unverified Users */}
+        {isVerified === false && (
+          <KYCUpload userRole="traveler" />
+        )}
+
+        {/* Welcome Header - Only show if verified */}
+        {isVerified && (
+          <>
+            <div className="bg-gradient-to-r from-primary to-navy rounded-lg p-8 text-white">
+              <h1 className="text-3xl font-bold mb-2">Bienvenido, Viajero</h1>
+              <p className="text-white/90">
+                Gana dinero extra transportando paquetes de manera segura
+              </p>
+            </div>
 
         {/* Quick Stats */}
         <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-6">
@@ -307,6 +344,8 @@ const TravelerDashboard = () => {
             )}
           </CardContent>
         </Card>
+          </>
+        )}
       </div>
     </DashboardLayout>
   );
