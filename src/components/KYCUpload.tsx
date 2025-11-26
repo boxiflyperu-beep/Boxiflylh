@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { Upload, CheckCircle, XCircle, Clock, FileText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { FacialBiometry } from './FacialBiometry';
 
 interface KYCUploadProps {
   userRole: 'traveler' | 'shopper';
@@ -27,7 +28,6 @@ const documentTypes = {
   dni: { label: 'DNI / Cédula', required: true },
   passport: { label: 'Pasaporte', required: false },
   license: { label: 'Licencia de Conducir', required: false },
-  selfie: { label: 'Selfie con DNI', required: true },
   proof_address: { label: 'Comprobante de Domicilio', required: true },
 };
 
@@ -37,6 +37,7 @@ export function KYCUpload({ userRole }: KYCUploadProps) {
   const [documents, setDocuments] = useState<KYCDocument[]>([]);
   const [uploading, setUploading] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showBiometry, setShowBiometry] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -143,19 +144,57 @@ export function KYCUpload({ userRole }: KYCUploadProps) {
       });
   };
 
+  const allDocumentsUploaded = () => {
+    return Object.entries(documentTypes)
+      .filter(([_, config]) => config.required)
+      .every(([type]) => {
+        const doc = getDocumentStatus(type);
+        return doc !== undefined;
+      });
+  };
+
+  const hasBiometryDocument = () => {
+    return documents.some(doc => doc.document_type === 'selfie');
+  };
+
   if (loading) {
     return <div className="text-center py-8">Cargando...</div>;
   }
 
   return (
     <div className="space-y-6">
-      {allRequiredApproved() && (
+      {allRequiredApproved() && hasBiometryDocument() && (
         <Alert className="bg-success/10 border-success">
           <CheckCircle className="h-4 w-4 text-success" />
           <AlertDescription className="text-success">
             ¡Felicitaciones! Tu verificación KYC está completa y aprobada.
           </AlertDescription>
         </Alert>
+      )}
+
+      {allDocumentsUploaded() && !hasBiometryDocument() && !showBiometry && (
+        <Alert>
+          <AlertDescription>
+            Has completado la carga de documentos. Ahora debes completar la verificación biométrica facial.
+            <Button 
+              onClick={() => setShowBiometry(true)} 
+              className="mt-2 w-full"
+            >
+              Iniciar Verificación Facial
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {showBiometry && !hasBiometryDocument() && (
+        <FacialBiometry
+          userId={user?.id || ''}
+          userRole={userRole}
+          onComplete={() => {
+            setShowBiometry(false);
+            fetchDocuments();
+          }}
+        />
       )}
 
       <Card>
