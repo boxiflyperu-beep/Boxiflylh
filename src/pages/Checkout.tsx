@@ -20,6 +20,7 @@ import { ShippingCoverageModal } from "@/components/ShippingCoverageModal";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AddressMapPicker } from "@/components/AddressMapPicker";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function Checkout() {
   const { user } = useAuth();
@@ -31,6 +32,7 @@ export default function Checkout() {
   const [guestEmail, setGuestEmail] = useState("");
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
+  const [createAccount, setCreateAccount] = useState(false);
   const [shippingAddress, setShippingAddress] = useState("");
   const [shippingCity, setShippingCity] = useState("");
   const [shippingCoordinates, setShippingCoordinates] = useState<{ lat: number; lng: number } | null>(null);
@@ -171,12 +173,37 @@ export default function Checkout() {
         clearGuestCart();
       }
 
-      return order;
+      // Create account if guest selected the option
+      if (!user && createAccount && guestEmail && guestName) {
+        try {
+          const { error: signUpError } = await supabase.auth.signUp({
+            email: guestEmail,
+            password: `Boxifly${Date.now()}`, // Generate temporary password
+            options: {
+              data: {
+                full_name: guestName,
+                role: 'customer',
+              },
+              emailRedirectTo: `${window.location.origin}/`,
+            }
+          });
+          
+          if (signUpError) {
+            console.error("Error creating account:", signUpError);
+          }
+        } catch (error) {
+          console.error("Error during account creation:", error);
+        }
+      }
+
+      return { order, accountCreated: !user && createAccount };
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: "¡Pedido creado exitosamente!",
-        description: user 
+        description: data?.accountCreated 
+          ? "Tu pedido ha sido procesado. Revisa tu email para activar tu cuenta y establecer tu contraseña."
+          : user 
           ? "Tu pedido ha sido procesado y está en camino" 
           : "Recibirás un email de confirmación con los detalles de tu pedido",
       });
@@ -314,6 +341,28 @@ export default function Checkout() {
                         required
                         className="mt-2"
                       />
+                    </div>
+                  </div>
+                  
+                  <Separator className="my-4" />
+                  
+                  <div className="flex items-start space-x-3 p-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <Checkbox 
+                      id="create-account" 
+                      checked={createAccount}
+                      onCheckedChange={(checked) => setCreateAccount(checked as boolean)}
+                      className="mt-1"
+                    />
+                    <div className="flex-1">
+                      <Label 
+                        htmlFor="create-account" 
+                        className="text-base font-semibold cursor-pointer"
+                      >
+                        Crear una cuenta con estos datos
+                      </Label>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Crea tu cuenta automáticamente para rastrear tus pedidos y futuras compras. Recibirás un email para establecer tu contraseña.
+                      </p>
                     </div>
                   </div>
                 </CardContent>
