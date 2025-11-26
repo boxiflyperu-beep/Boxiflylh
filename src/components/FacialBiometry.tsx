@@ -32,21 +32,48 @@ export function FacialBiometry({ userId, userRole, onComplete }: FacialBiometryP
 
   const startCamera = async () => {
     try {
+      // Check if getUserMedia is supported
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Tu navegador no soporta acceso a la cámara');
+      }
+
+      // More flexible constraints for mobile devices
       const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: 1280, height: 720 },
+        video: { 
+          facingMode: 'user',
+          width: { ideal: 1280, max: 1920 },
+          height: { ideal: 720, max: 1080 }
+        },
         audio: false
       });
       
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
+        // Wait for video to be ready before marking as active
+        await videoRef.current.play();
         setStream(mediaStream);
         setIsCameraActive(true);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error accessing camera:', error);
+      
+      let errorMessage = "No se pudo acceder a la cámara.";
+      
+      if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+        errorMessage = "Permiso de cámara denegado. Por favor, permite el acceso en la configuración de tu navegador.";
+      } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+        errorMessage = "No se encontró ninguna cámara en tu dispositivo.";
+      } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+        errorMessage = "La cámara está siendo usada por otra aplicación. Cierra otras apps y vuelve a intentar.";
+      } else if (error.name === 'OverconstrainedError') {
+        errorMessage = "Tu cámara no cumple con los requisitos. Intenta con otro dispositivo.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
-        title: "Error",
-        description: "No se pudo acceder a la cámara. Verifica los permisos.",
+        title: "Error de Cámara",
+        description: errorMessage,
         variant: "destructive"
       });
     }
@@ -194,6 +221,7 @@ export function FacialBiometry({ userId, userRole, onComplete }: FacialBiometryP
                 ref={videoRef}
                 autoPlay
                 playsInline
+                muted
                 className="w-full h-full object-cover"
               />
               {countdown !== null && (
