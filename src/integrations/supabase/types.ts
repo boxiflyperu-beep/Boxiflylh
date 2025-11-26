@@ -203,6 +203,48 @@ export type Database = {
           },
         ]
       }
+      kyc_documents: {
+        Row: {
+          created_at: string | null
+          document_type: string
+          document_url: string
+          id: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string | null
+          user_id: string
+          user_role: string
+        }
+        Insert: {
+          created_at?: string | null
+          document_type: string
+          document_url: string
+          id?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string | null
+          user_id: string
+          user_role: string
+        }
+        Update: {
+          created_at?: string | null
+          document_type?: string
+          document_url?: string
+          id?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string | null
+          user_id?: string
+          user_role?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string | null
@@ -620,6 +662,9 @@ export type Database = {
           shopper_verified: boolean | null
           shopper_verified_at: string | null
           shopper_verified_by: string | null
+          traveler_verified: boolean | null
+          traveler_verified_at: string | null
+          traveler_verified_by: string | null
           updated_at: string | null
           warehouse_code: string | null
         }
@@ -637,6 +682,9 @@ export type Database = {
           shopper_verified?: boolean | null
           shopper_verified_at?: string | null
           shopper_verified_by?: string | null
+          traveler_verified?: boolean | null
+          traveler_verified_at?: string | null
+          traveler_verified_by?: string | null
           updated_at?: string | null
           warehouse_code?: string | null
         }
@@ -654,6 +702,9 @@ export type Database = {
           shopper_verified?: boolean | null
           shopper_verified_at?: string | null
           shopper_verified_by?: string | null
+          traveler_verified?: boolean | null
+          traveler_verified_at?: string | null
+          traveler_verified_by?: string | null
           updated_at?: string | null
           warehouse_code?: string | null
         }

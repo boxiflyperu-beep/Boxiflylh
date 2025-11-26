@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { KYCUpload } from '@/components/KYCUpload';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { 
   ShoppingCart, 
   DollarSign, 
@@ -14,7 +16,8 @@ import {
   Clock,
   TrendingUp,
   BarChart3,
-  Star
+  Star,
+  AlertCircle
 } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
@@ -197,36 +200,45 @@ const ShopperDashboard = () => {
     );
   }
 
-  // Show verification pending message
+  // Show verification pending message and KYC upload
   if (isVerified === false) {
     return (
       <DashboardLayout title="Dashboard - Personal Shopper">
-        <Card className="border-l-4 border-l-warning">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-warning">
-              <Clock className="h-6 w-6" />
-              Verificación Pendiente
-            </CardTitle>
-            <CardDescription>
-              Tu cuenta de Personal Shopper está en proceso de verificación
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-muted-foreground">
-              Un administrador debe verificar tu cuenta antes de que puedas comenzar a aceptar
-              solicitudes de compra. Te notificaremos una vez que tu cuenta sea verificada.
-            </p>
-            <div className="bg-muted/50 p-4 rounded-lg">
-              <h4 className="font-semibold mb-2">¿Qué sigue?</h4>
+        <div className="space-y-6">
+          <Alert className="bg-warning/10 border-warning">
+            <AlertCircle className="h-4 w-4 text-warning" />
+            <AlertDescription className="text-warning">
+              Debes completar tu verificación KYC para comenzar a aceptar solicitudes de compra.
+            </AlertDescription>
+          </Alert>
+
+          <KYCUpload userRole="shopper" />
+
+          <Card>
+            <CardHeader>
+              <CardTitle>¿Qué sigue?</CardTitle>
+              <CardDescription>
+                Una vez que subas todos los documentos requeridos y sean aprobados
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>• Un administrador revisará tu solicitud pronto</li>
-                <li>• Asegúrate de tener tu información de contacto actualizada</li>
-                <li>• Una vez verificado, podrás ver y aceptar solicitudes de compra</li>
-                <li>• Recibirás una notificación cuando tu cuenta sea aprobada</li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
+                  <span>Podrás ver y aceptar solicitudes de compra</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
+                  <span>Ganarás comisiones por cada compra completada</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
+                  <span>Tendrás acceso al chat con clientes</span>
+                </li>
               </ul>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </DashboardLayout>
     );
   }

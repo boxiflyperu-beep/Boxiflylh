@@ -83,7 +83,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
           { title: "Historial WA", url: "/admin/whatsapp-history", icon: MessageSquare },
           { title: "Productos", url: "/admin/products", icon: ShoppingBag },
           { title: "Pedidos", url: "/admin/orders", icon: ShoppingCart },
-          { title: "Shoppers", url: "/admin/shopper-verification", icon: UserCheck },
+          { title: "Verificación KYC", url: "/admin/kyc-verification", icon: UserCheck },
           { title: "Reportes", url: "/admin/reports", icon: FileBarChart },
           { title: "Auditoría", url: "/admin/audit-logs", icon: ShieldAlert },
         ];
