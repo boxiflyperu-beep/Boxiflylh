@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Star, User } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -37,11 +39,16 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
       if (error) throw error;
       
       if (!data || data.length === 0) {
-        return { average: 0, count: 0 };
+        return { average: 0, count: 0, distribution: {} };
       }
 
       const average = data.reduce((acc, curr) => acc + curr.rating, 0) / data.length;
-      return { average, count: data.length };
+      const distribution = data.reduce((acc: Record<number, number>, curr) => {
+        acc[curr.rating] = (acc[curr.rating] || 0) + 1;
+        return acc;
+      }, {});
+      
+      return { average, count: data.length, distribution };
     },
   });
 
@@ -70,14 +77,17 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
     <div className="space-y-6">
       {/* Review Stats */}
       {stats && stats.count > 0 && (
-        <Card className="bg-gradient-to-br from-primary/5 to-secondary/5">
+        <Card className="bg-gradient-to-br from-primary/5 to-background">
           <CardContent className="p-6">
-            <div className="flex items-center gap-6">
-              <div className="text-center">
-                <div className="text-5xl font-bold text-primary mb-2">
-                  {stats.average.toFixed(1)}
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="flex flex-col items-center md:items-start gap-2">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-5xl font-bold text-primary">
+                    {stats.average.toFixed(1)}
+                  </span>
+                  <span className="text-muted-foreground">de 5</span>
                 </div>
-                <div className="flex gap-1 justify-center mb-2">
+                <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
@@ -93,15 +103,17 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
                   {stats.count} {stats.count === 1 ? "reseña" : "reseñas"}
                 </p>
               </div>
-              <div className="flex-1 space-y-2">
+              
+              <div className="space-y-2">
                 {[5, 4, 3, 2, 1].map((rating) => {
-                  const count = reviews.filter((r) => r.rating === rating).length;
+                  const count = stats.distribution[rating] || 0;
                   const percentage = (count / stats.count) * 100;
                   return (
                     <div key={rating} className="flex items-center gap-3">
-                      <span className="text-sm font-medium w-12">
-                        {rating} <Star className="inline h-3 w-3" />
-                      </span>
+                      <div className="flex items-center gap-1 w-16">
+                        <span className="text-sm font-medium">{rating}</span>
+                        <Star className="h-3 w-3 fill-secondary text-secondary" />
+                      </div>
                       <div className="flex-1 bg-muted rounded-full h-2 overflow-hidden">
                         <div
                           className="bg-secondary h-full transition-all"
@@ -124,52 +136,49 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
       <div className="space-y-4">
         {reviews.map((review) => (
           <Card key={review.id} className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex gap-4">
-                <div className="flex-shrink-0">
+            <CardHeader className="pb-3">
+              <div className="flex items-start gap-4">
+                <Avatar className="h-12 w-12 border-2 border-primary/20">
                   {review.avatar_url ? (
-                    <img
-                      src={review.avatar_url}
-                      alt={review.customer_name}
-                      className="h-12 w-12 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                      <User className="h-6 w-6 text-primary" />
-                    </div>
-                  )}
-                </div>
+                    <AvatarImage src={review.avatar_url} alt={review.customer_name} />
+                  ) : null}
+                  <AvatarFallback>
+                    <User className="h-6 w-6" />
+                  </AvatarFallback>
+                </Avatar>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-4 mb-2">
-                    <div>
-                      <h4 className="font-semibold text-lg">{review.customer_name}</h4>
-                      {review.customer_role && (
-                        <p className="text-sm text-muted-foreground">{review.customer_role}</p>
-                      )}
-                    </div>
-                    <div className="flex-shrink-0">
-                      <div className="flex gap-1 mb-1">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Star
-                            key={star}
-                            className={`h-4 w-4 ${
-                              star <= review.rating
-                                ? "fill-secondary text-secondary"
-                                : "text-muted-foreground"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <p className="text-xs text-muted-foreground text-right">
-                        {format(new Date(review.created_at), "dd 'de' MMMM, yyyy", { locale: es })}
-                      </p>
-                    </div>
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <h4 className="font-semibold text-base">{review.customer_name}</h4>
+                    {review.is_featured && (
+                      <Badge variant="secondary" className="text-xs">
+                        ⭐ Destacada
+                      </Badge>
+                    )}
                   </div>
-                  <p className="text-foreground leading-relaxed whitespace-pre-line">
-                    {review.comment}
-                  </p>
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <div className="flex gap-0.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          className={`h-4 w-4 ${
+                            star <= review.rating
+                              ? "fill-secondary text-secondary"
+                              : "text-muted-foreground"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {format(new Date(review.created_at), "d 'de' MMMM, yyyy", { locale: es })}
+                    </span>
+                  </div>
                 </div>
               </div>
+            </CardHeader>
+            <CardContent className="pb-4">
+              <p className="text-muted-foreground leading-relaxed">
+                {review.comment}
+              </p>
             </CardContent>
           </Card>
         ))}
