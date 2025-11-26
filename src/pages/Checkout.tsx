@@ -357,6 +357,13 @@ export default function Checkout() {
                     rows={3}
                   />
                 </div>
+
+                <div className="p-4 bg-muted/50 rounded-lg">
+                  <Link to="/shipping-coverage" target="_blank" className="text-sm text-primary hover:underline flex items-center gap-2">
+                    <Truck className="h-4 w-4" />
+                    Ver mapa de cobertura y almacenes disponibles
+                  </Link>
+                </div>
               </CardContent>
             </Card>
 
