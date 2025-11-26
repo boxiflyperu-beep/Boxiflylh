@@ -10,19 +10,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, CreditCard, Truck, Shield, CheckCircle, Package } from "lucide-react";
+import { ArrowLeft, CreditCard, Truck, Shield, CheckCircle, Package, MapPin, Clock } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { CouponInput } from "@/components/CouponInput";
 import { TrustBadges } from "@/components/TrustBadges";
 import { useGuestCart } from "@/hooks/useGuestCart";
 import { ShippingCoverageModal } from "@/components/ShippingCoverageModal";
+import { useGeolocation } from "@/hooks/useGeolocation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function Checkout() {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const { guestCart, clearGuestCart } = useGuestCart();
+  const { getCurrentLocation, getDeliveryEstimate, city, loading: locationLoading } = useGeolocation();
   
   const [guestEmail, setGuestEmail] = useState("");
   const [guestName, setGuestName] = useState("");
@@ -33,6 +36,16 @@ export default function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState("yape");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState("");
+
+  const deliveryEstimate = getDeliveryEstimate(shippingCity || city);
+
+  // Handle location detection
+  const handleDetectLocation = async () => {
+    const location = await getCurrentLocation();
+    if (location?.city) {
+      setShippingCity(location.city);
+    }
+  };
 
   // Guest cart items
   const { data: guestCartItems, isLoading: isLoadingGuest } = useQuery({
@@ -337,7 +350,20 @@ export default function Checkout() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="city" className="text-base">Ciudad *</Label>
+                    <Label htmlFor="city" className="text-base flex items-center justify-between">
+                      Ciudad *
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleDetectLocation}
+                        disabled={locationLoading}
+                        className="h-auto py-1 text-xs"
+                      >
+                        <MapPin className="h-3 w-3 mr-1" />
+                        {locationLoading ? "Detectando..." : "Detectar ubicación"}
+                      </Button>
+                    </Label>
                     <Input
                       id="city"
                       value={shippingCity}
@@ -353,6 +379,30 @@ export default function Checkout() {
                     <Input value="Perú" disabled className="mt-2" />
                   </div>
                 </div>
+
+                {/* Delivery Estimate Alert */}
+                {(shippingCity || city) && (
+                  <Alert className="bg-primary/5 border-primary/20">
+                    <Clock className="h-4 w-4 text-primary" />
+                    <AlertDescription className="ml-2">
+                      <div className="flex flex-col gap-1">
+                        <span className="font-semibold">Tiempo de entrega estimado: {deliveryEstimate.days}</span>
+                        <div className="flex flex-wrap gap-2 mt-1">
+                          {deliveryEstimate.expressAvailable && (
+                            <Badge variant="secondary" className="text-xs">
+                              Express disponible
+                            </Badge>
+                          )}
+                          {deliveryEstimate.pickupAvailable && deliveryEstimate.nearestStore && (
+                            <Badge variant="outline" className="text-xs">
+                              Retiro en {deliveryEstimate.nearestStore}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </AlertDescription>
+                  </Alert>
+                )}
 
                 <div>
                   <Label htmlFor="notes" className="text-base">Notas adicionales (opcional)</Label>
