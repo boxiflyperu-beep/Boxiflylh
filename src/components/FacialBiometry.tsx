@@ -32,27 +32,41 @@ export function FacialBiometry({ userId, userRole, onComplete }: FacialBiometryP
 
   const startCamera = async () => {
     try {
-      // Check if getUserMedia is supported
+      // Verificar soporte de getUserMedia
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Tu navegador no soporta acceso a la cámara');
       }
 
-      // More flexible constraints for mobile devices
+      // Constraints simples y compatibles para móviles
       const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { 
+        video: {
           facingMode: 'user',
-          width: { ideal: 1280, max: 1920 },
-          height: { ideal: 720, max: 1080 }
         },
-        audio: false
+        audio: false,
       });
-      
+
       if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream;
-        // Wait for video to be ready before marking as active
-        await videoRef.current.play();
+        const videoElement = videoRef.current;
+        videoElement.srcObject = mediaStream;
         setStream(mediaStream);
         setIsCameraActive(true);
+
+        // Intentar reproducir el video (algunos navegadores móviles lo requieren)
+        const playPromise = videoElement.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((err) => {
+            console.warn('No se pudo iniciar la reproducción del video automáticamente:', err);
+          });
+        }
+
+        // Fallback adicional cuando se cargan los metadatos
+        videoElement.onloadedmetadata = () => {
+          if (videoElement.paused) {
+            videoElement.play().catch((err) => {
+              console.warn('Error al reproducir el video después de metadata:', err);
+            });
+          }
+        };
       }
     } catch (error: any) {
       console.error('Error accessing camera:', error);
