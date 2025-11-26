@@ -3,7 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, ShoppingCart, Trash2, Plus, Minus, Package } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { ArrowLeft, ShoppingCart, Trash2, Plus, Minus, Package, ShoppingBag, Truck } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -67,7 +69,7 @@ export default function Cart() {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
       toast({
         title: "Producto eliminado",
-        description: "El producto se eliminó del carrito",
+        description: "El producto se eliminó del carrito exitosamente",
       });
     },
   });
@@ -76,21 +78,84 @@ export default function Cart() {
     return sum + (Number(item.products?.price || 0) * item.quantity);
   }, 0) || 0;
 
+  const itemCount = cartItems?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+
   if (!user) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <Card>
-          <CardContent className="p-12 text-center">
-            <ShoppingCart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-2">Carrito vacío</h2>
-            <p className="text-muted-foreground mb-4">
-              Debes iniciar sesión para ver tu carrito
+        <Card className="max-w-md">
+          <CardContent className="p-16 text-center">
+            <ShoppingCart className="h-16 w-16 text-muted-foreground mx-auto mb-6" />
+            <h2 className="text-3xl font-bold mb-3">Carrito vacío</h2>
+            <p className="text-muted-foreground mb-8">
+              Debes iniciar sesión para ver tu carrito de compras
             </p>
             <Link to="/auth">
-              <Button>Iniciar Sesión</Button>
+              <Button size="lg" className="w-full">Iniciar Sesión</Button>
             </Link>
           </CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="container mx-auto px-4 py-8">
+          <div className="animate-pulse space-y-6">
+            <div className="h-8 bg-muted rounded w-48" />
+            <div className="grid lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-4">
+                {[...Array(3)].map((_, i) => (
+                  <Card key={i}>
+                    <CardContent className="p-6">
+                      <div className="flex gap-4">
+                        <div className="h-24 w-24 bg-muted rounded" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-4 bg-muted rounded w-2/3" />
+                          <div className="h-4 bg-muted rounded w-1/3" />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+              <div className="h-64 bg-muted rounded" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cartItems?.length === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="container mx-auto px-4 py-8">
+          <Link to="/shop">
+            <Button variant="ghost" className="mb-6">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Continuar comprando
+            </Button>
+          </Link>
+          
+          <Card className="max-w-2xl mx-auto">
+            <CardContent className="p-16 text-center">
+              <ShoppingBag className="h-20 w-20 text-muted-foreground mx-auto mb-6" />
+              <h2 className="text-3xl font-bold mb-3">Tu carrito está vacío</h2>
+              <p className="text-muted-foreground mb-8">
+                Explora nuestra tienda y encuentra productos increíbles
+              </p>
+              <Link to="/shop">
+                <Button size="lg" className="shadow-lg">
+                  <ShoppingCart className="h-5 w-5 mr-2" />
+                  Explorar productos
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
@@ -99,162 +164,181 @@ export default function Cart() {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
         <Link to="/shop">
-          <Button variant="ghost" className="mb-6">
+          <Button variant="ghost" className="mb-6 hover:bg-primary/10">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Continuar comprando
           </Button>
         </Link>
 
-        <h1 className="text-4xl font-bold mb-8">Mi Carrito</h1>
-
-        {isLoading ? (
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <Card key={i} className="animate-pulse">
-                <CardContent className="p-6">
-                  <div className="flex gap-4">
-                    <div className="h-24 w-24 bg-muted rounded" />
-                    <div className="flex-1 space-y-2">
-                      <div className="h-4 bg-muted rounded w-2/3" />
-                      <div className="h-4 bg-muted rounded w-1/3" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-4xl font-bold mb-2">Mi Carrito</h1>
+            <p className="text-muted-foreground">
+              {itemCount} {itemCount === 1 ? "producto" : "productos"} en tu carrito
+            </p>
           </div>
-        ) : cartItems?.length === 0 ? (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <ShoppingCart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h2 className="text-2xl font-bold mb-2">Tu carrito está vacío</h2>
-              <p className="text-muted-foreground mb-4">
-                Agrega productos desde la tienda
-              </p>
-              <Link to="/shop">
-                <Button>Ir a la tienda</Button>
-              </Link>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-4">
-              {cartItems?.map((item) => {
-                const product = item.products;
-                const primaryImage = product?.product_images?.find((img: any) => img.is_primary);
-                
-                return (
-                  <Card key={item.id}>
-                    <CardContent className="p-6">
-                      <div className="flex gap-4">
-                        <Link to={`/product/${product?.id}`}>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-4">
+            {cartItems?.map((item) => {
+              const product = item.products;
+              const primaryImage = product?.product_images?.find((img: any) => img.is_primary);
+              const subtotal = Number(product?.price || 0) * item.quantity;
+              
+              return (
+                <Card key={item.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex gap-6">
+                      <Link to={`/product/${product?.id}`} className="shrink-0">
+                        <div className="relative w-28 h-28 rounded-lg overflow-hidden group">
                           {primaryImage ? (
                             <img
                               src={primaryImage.image_url}
                               alt={product?.name}
-                              className="h-24 w-24 object-cover rounded"
+                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                             />
                           ) : (
-                            <div className="h-24 w-24 bg-muted rounded flex items-center justify-center">
-                              <Package className="h-8 w-8 text-muted-foreground" />
+                            <div className="w-full h-full bg-muted flex items-center justify-center">
+                              <Package className="h-10 w-10 text-muted-foreground" />
                             </div>
                           )}
+                        </div>
+                      </Link>
+                      
+                      <div className="flex-1 min-w-0">
+                        <Link to={`/product/${product?.id}`}>
+                          <h3 className="font-bold text-lg hover:text-primary transition-colors line-clamp-2 mb-2">
+                            {product?.name}
+                          </h3>
                         </Link>
                         
-                        <div className="flex-1">
-                          <Link to={`/product/${product?.id}`}>
-                            <h3 className="font-semibold text-lg hover:text-primary transition-colors">
-                              {product?.name}
-                            </h3>
-                          </Link>
-                          <p className="text-xl font-bold text-primary mt-2">
-                            S/ {Number(product?.price || 0).toFixed(2)}
-                          </p>
-                          
-                          <div className="flex items-center gap-4 mt-4">
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={() => updateQuantity.mutate({
-                                  id: item.id,
-                                  quantity: Math.max(1, item.quantity - 1)
-                                })}
-                              >
-                                <Minus className="h-4 w-4" />
-                              </Button>
-                              <span className="w-12 text-center font-semibold">
-                                {item.quantity}
-                              </span>
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={() => updateQuantity.mutate({
-                                  id: item.id,
-                                  quantity: Math.min(product?.stock || 0, item.quantity + 1)
-                                })}
-                                disabled={item.quantity >= (product?.stock || 0)}
-                              >
-                                <Plus className="h-4 w-4" />
-                              </Button>
-                            </div>
-                            
+                        <div className="flex items-center gap-4 mt-4">
+                          <div className="flex items-center gap-2">
                             <Button
-                              variant="destructive"
+                              variant="outline"
                               size="icon"
-                              onClick={() => removeItem.mutate(item.id)}
+                              className="h-9 w-9"
+                              onClick={() => updateQuantity.mutate({
+                                id: item.id,
+                                quantity: Math.max(1, item.quantity - 1)
+                              })}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Minus className="h-4 w-4" />
+                            </Button>
+                            <span className="w-12 text-center font-bold text-lg">
+                              {item.quantity}
+                            </span>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-9 w-9"
+                              onClick={() => updateQuantity.mutate({
+                                id: item.id,
+                                quantity: Math.min(product?.stock || 0, item.quantity + 1)
+                              })}
+                              disabled={item.quantity >= (product?.stock || 0)}
+                            >
+                              <Plus className="h-4 w-4" />
                             </Button>
                           </div>
-                        </div>
-                        
-                        <div className="text-right">
-                          <p className="text-xl font-bold">
-                            S/ {(Number(product?.price || 0) * item.quantity).toFixed(2)}
-                          </p>
+                          
+                          {item.quantity >= (product?.stock || 0) && (
+                            <Badge variant="secondary" className="text-xs">
+                              Máximo disponible
+                            </Badge>
+                          )}
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+                      
+                      <div className="flex flex-col items-end justify-between">
+                        <div className="text-right">
+                          <p className="text-sm text-muted-foreground mb-1">Precio unitario</p>
+                          <p className="text-lg font-semibold text-primary">
+                            S/ {Number(product?.price || 0).toFixed(2)}
+                          </p>
+                        </div>
+                        
+                        <div className="flex flex-col items-end gap-2">
+                          <div className="text-right">
+                            <p className="text-xs text-muted-foreground">Subtotal</p>
+                            <p className="text-2xl font-bold">
+                              S/ {subtotal.toFixed(2)}
+                            </p>
+                          </div>
+                          
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => removeItem.mutate(item.id)}
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            Eliminar
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
 
-            <div>
-              <Card className="sticky top-4">
-                <CardHeader>
-                  <CardTitle>Resumen de compra</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Subtotal</span>
+          <div>
+            <Card className="sticky top-4 shadow-lg">
+              <CardHeader>
+                <CardTitle className="text-2xl">Resumen de compra</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-3">
+                  <div className="flex justify-between text-base">
+                    <span className="text-muted-foreground">Subtotal ({itemCount} {itemCount === 1 ? "producto" : "productos"})</span>
                     <span className="font-semibold">S/ {total.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between text-base">
                     <span className="text-muted-foreground">Envío</span>
-                    <span className="font-semibold">S/ 0.00</span>
+                    <Badge variant="secondary" className="text-sm">Gratis</Badge>
                   </div>
-                  <div className="border-t pt-4">
-                    <div className="flex justify-between text-lg">
-                      <span className="font-bold">Total</span>
-                      <span className="font-bold text-primary">S/ {total.toFixed(2)}</span>
+                  
+                  <Separator className="my-4" />
+                  
+                  <div className="flex justify-between text-xl">
+                    <span className="font-bold">Total</span>
+                    <span className="font-bold text-primary">S/ {total.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
+                  <div className="flex items-start gap-3">
+                    <Truck className="h-5 w-5 text-primary mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-sm mb-1">Envío internacional incluido</p>
+                      <p className="text-xs text-muted-foreground">
+                        Desde USA hasta tu puerta en Perú
+                      </p>
                     </div>
                   </div>
-                </CardContent>
-                <CardFooter>
-                  <Button 
-                    className="w-full" 
-                    size="lg"
-                    onClick={() => navigate("/checkout")}
-                  >
-                    Proceder al pago
+                </div>
+              </CardContent>
+              <CardFooter className="flex flex-col gap-3">
+                <Button 
+                  size="lg"
+                  className="w-full shadow-lg hover:shadow-xl h-14 text-lg"
+                  onClick={() => navigate("/checkout")}
+                >
+                  <ShoppingCart className="h-5 w-5 mr-2" />
+                  Proceder al pago
+                </Button>
+                <Link to="/shop" className="w-full">
+                  <Button variant="outline" size="lg" className="w-full">
+                    Seguir comprando
                   </Button>
-                </CardFooter>
-              </Card>
-            </div>
+                </Link>
+              </CardFooter>
+            </Card>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
