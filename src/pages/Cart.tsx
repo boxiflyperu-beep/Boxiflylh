@@ -356,9 +356,9 @@ export default function Cart() {
                   <div className="flex items-start gap-3">
                     <Truck className="h-5 w-5 text-primary mt-0.5" />
                     <div>
-                      <p className="font-semibold text-sm mb-1">Envío internacional incluido</p>
+                      <p className="font-semibold text-sm mb-1">Envío a todo el Perú</p>
                       <p className="text-xs text-muted-foreground">
-                        Desde USA hasta tu puerta en Perú
+                        Productos en stock listos para enviar
                       </p>
                     </div>
                   </div>
