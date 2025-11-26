@@ -650,6 +650,9 @@ export type Database = {
       profiles: {
         Row: {
           address: string | null
+          affidavit_signature_url: string | null
+          affidavit_signed: boolean | null
+          affidavit_signed_at: string | null
           b2b_discount: number | null
           city: string | null
           country: string | null
@@ -670,6 +673,9 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          affidavit_signature_url?: string | null
+          affidavit_signed?: boolean | null
+          affidavit_signed_at?: string | null
           b2b_discount?: number | null
           city?: string | null
           country?: string | null
@@ -690,6 +696,9 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          affidavit_signature_url?: string | null
+          affidavit_signed?: boolean | null
+          affidavit_signed_at?: string | null
           b2b_discount?: number | null
           city?: string | null
           country?: string | null
@@ -982,6 +991,53 @@ export type Database = {
             columns: ["package_id"]
             isOneToOne: false
             referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      traveler_affidavits: {
+        Row: {
+          client_address: string
+          client_dni: string
+          client_name: string
+          created_at: string
+          id: string
+          signature_data: string
+          signed_at: string
+          traveler_dni: string
+          traveler_name: string
+          user_id: string
+        }
+        Insert: {
+          client_address: string
+          client_dni: string
+          client_name: string
+          created_at?: string
+          id?: string
+          signature_data: string
+          signed_at?: string
+          traveler_dni: string
+          traveler_name: string
+          user_id: string
+        }
+        Update: {
+          client_address?: string
+          client_dni?: string
+          client_name?: string
+          created_at?: string
+          id?: string
+          signature_data?: string
+          signed_at?: string
+          traveler_dni?: string
+          traveler_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "traveler_affidavits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

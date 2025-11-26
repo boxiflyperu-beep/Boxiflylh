@@ -8,9 +8,13 @@ import SignatureCanvas from "react-signature-canvas";
 import { Download, RotateCcw } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import logoFull from "@/assets/logo-boxifly-full.png";
+import logoFull from "@/assets/logo-boxifly-affidavit.png";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 export default function TravelerAffidavit() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     clientName: "",
     clientDNI: "",
@@ -28,6 +32,60 @@ export default function TravelerAffidavit() {
 
   const clearSignature = () => {
     signatureRef.current?.clear();
+  };
+
+  const handleSubmit = async () => {
+    // Validate form
+    if (!formData.clientName || !formData.clientDNI || !formData.clientAddress || 
+        !formData.travelerName || !formData.travelerDNI) {
+      toast.error("Por favor completa todos los campos");
+      return;
+    }
+
+    if (!signatureRef.current || signatureRef.current.isEmpty()) {
+      toast.error("Por favor firma el documento");
+      return;
+    }
+
+    try {
+      const signatureData = signatureRef.current.toDataURL();
+      
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Usuario no autenticado");
+
+      // Save affidavit
+      const { error: affidavitError } = await supabase
+        .from("traveler_affidavits")
+        .insert({
+          user_id: user.id,
+          client_name: formData.clientName,
+          client_dni: formData.clientDNI,
+          client_address: formData.clientAddress,
+          traveler_name: formData.travelerName,
+          traveler_dni: formData.travelerDNI,
+          signature_data: signatureData,
+        });
+
+      if (affidavitError) throw affidavitError;
+
+      // Update profile to mark affidavit as signed
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          affidavit_signed: true,
+          affidavit_signed_at: new Date().toISOString(),
+        })
+        .eq("id", user.id);
+
+      if (profileError) throw profileError;
+
+      toast.success("Declaración jurada firmada exitosamente");
+      navigate("/traveler/dashboard");
+    } catch (error) {
+      console.error("Error al guardar la declaración:", error);
+      toast.error("Error al guardar la declaración jurada");
+    }
   };
 
   const handleDownload = () => {
@@ -172,7 +230,10 @@ export default function TravelerAffidavit() {
 
           {/* Action Buttons */}
           <div className="flex gap-4 mt-8 print:hidden">
-            <Button onClick={handleDownload} className="flex-1">
+            <Button onClick={handleSubmit} className="flex-1">
+              Firmar y Completar
+            </Button>
+            <Button onClick={handleDownload} variant="outline" className="flex-1">
               <Download className="w-4 h-4 mr-2" />
               Descargar PDF
             </Button>

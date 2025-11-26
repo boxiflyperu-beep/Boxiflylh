@@ -23,6 +23,7 @@ const TravelerDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isVerified, setIsVerified] = useState<boolean | null>(null);
+  const [affidavitSigned, setAffidavitSigned] = useState<boolean | null>(null);
   const [stats, setStats] = useState({
     availableTrips: 0,
     activeTrips: 0,
@@ -45,15 +46,20 @@ const TravelerDashboard = () => {
       // Check verification status
       const { data: profile } = await supabase
         .from('profiles')
-        .select('traveler_verified')
+        .select('traveler_verified, affidavit_signed')
         .eq('id', user.id)
         .single();
 
       setIsVerified(profile?.traveler_verified || false);
-
-      setIsVerified(profile?.traveler_verified || false);
+      setAffidavitSigned(profile?.affidavit_signed || false);
 
       if (!profile?.traveler_verified) {
+        setLoading(false);
+        return;
+      }
+
+      // If verified but affidavit not signed, stop here
+      if (!profile?.affidavit_signed) {
         setLoading(false);
         return;
       }
@@ -158,13 +164,28 @@ const TravelerDashboard = () => {
           </Alert>
         )}
 
+        {/* Affidavit Required Alert */}
+        {isVerified === true && affidavitSigned === false && (
+          <Alert className="bg-primary/10 border-primary">
+            <AlertCircle className="h-4 w-4 text-primary" />
+            <AlertDescription className="text-primary">
+              <div className="flex items-center justify-between">
+                <span>Has completado tu verificación KYC. Ahora debes firmar la declaración jurada para comenzar a recibir cotizaciones.</span>
+                <Button onClick={() => navigate('/traveler/affidavit')} size="sm" className="ml-4">
+                  Firmar Ahora
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
+        )}
+
         {/* KYC Upload Section for Unverified Users */}
         {isVerified === false && (
           <KYCUpload userRole="traveler" />
         )}
 
-        {/* Welcome Header - Only show if verified */}
-        {isVerified && (
+        {/* Welcome Header - Only show if verified and affidavit signed */}
+        {isVerified && affidavitSigned && (
           <>
             <div className="bg-gradient-to-r from-primary to-navy rounded-lg p-8 text-white">
               <h1 className="text-3xl font-bold mb-2">Bienvenido, Viajero</h1>
