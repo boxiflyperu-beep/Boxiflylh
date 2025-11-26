@@ -22,6 +22,9 @@ import {
 } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import logoFull from '@/assets/logo-boxifly-full.png';
+import { TestimonialsSection } from '@/components/TestimonialsSection';
+import { GuaranteeSection } from '@/components/GuaranteeSection';
+import { ChatWidget } from '@/components/ChatWidget';
 
 const Landing = () => {
   const navigate = useNavigate();
@@ -48,7 +51,9 @@ const Landing = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <>
+      <ChatWidget />
+      <div className="min-h-screen bg-background">
       {/* Navbar */}
       <nav className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
@@ -339,62 +344,11 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section id="testimonios" className="py-24 bg-gradient-to-br from-muted/30 to-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-20">
-            <span className="text-secondary font-semibold text-sm uppercase tracking-wider mb-3 block">Testimonios</span>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Clientes satisfechos</h2>
-            <p className="text-xl text-muted-foreground">Más de 10,000 peruanos confían en nosotros</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {[
-              {
-                name: 'María González',
-                role: 'Cliente frecuente • Lima',
-                text: 'Increíble servicio. He enviado más de 15 paquetes y todos llegaron perfectos. La consolidación me ayudó a ahorrar muchísimo dinero.',
-                rating: 5,
-                color: 'bg-purple-500'
-              },
-              {
-                name: 'Carlos Mendoza',
-                role: 'Emprendedor • Arequipa',
-                text: 'Para mi negocio es indispensable. Puedo importar productos a precios competitivos y el tracking me da total control de mis envíos.',
-                rating: 5,
-                color: 'bg-blue-500'
-              },
-              {
-                name: 'Ana Torres',
-                role: 'Compradora online • Cusco',
-                text: 'Lo mejor es el tracking en tiempo real. Siempre sé dónde está mi paquete. Las notificaciones son súper útiles. ¡100% recomendado!',
-                rating: 5,
-                color: 'bg-pink-500'
-              }
-            ].map((testimonial, index) => (
-              <div key={index} className="group">
-                <div className="bg-white rounded-3xl p-8 border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover:shadow-2xl h-full flex flex-col">
-                  <div className="flex gap-1 mb-6">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 fill-secondary text-secondary" />
-                    ))}
-                  </div>
-                  <p className="text-lg text-foreground mb-6 flex-grow leading-relaxed">"{testimonial.text}"</p>
-                  <div className="flex items-center gap-4 pt-6 border-t">
-                    <div className={`w-14 h-14 rounded-full ${testimonial.color} flex items-center justify-center text-white font-bold text-xl shadow-lg`}>
-                      {testimonial.name[0]}
-                    </div>
-                    <div>
-                      <p className="font-bold text-lg">{testimonial.name}</p>
-                      <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Testimonials - Using DB data */}
+      <TestimonialsSection />
+      
+      {/* Guarantee Section */}
+      <GuaranteeSection />
 
       {/* FAQ Section */}
       <section id="faq" className="py-20 bg-muted/30">
@@ -548,6 +502,7 @@ const Landing = () => {
         </div>
       </footer>
     </div>
+    </>
   );
 };
 
