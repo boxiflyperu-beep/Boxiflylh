@@ -92,6 +92,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
           { title: "Dashboard", url: "/traveler/dashboard", icon: LayoutDashboard },
           { title: "Paquetes Disponibles", url: "/traveler/available", icon: Package },
           { title: "Historial", url: "/traveler/history", icon: FileText },
+          { title: "Declaración Jurada", url: "/traveler/affidavit", icon: FileBarChart },
         ];
       case 'shopper':
         return [
