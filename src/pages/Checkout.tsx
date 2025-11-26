@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { CouponInput } from "@/components/CouponInput";
 import { TrustBadges } from "@/components/TrustBadges";
 import { useGuestCart } from "@/hooks/useGuestCart";
+import { ShippingCoverageModal } from "@/components/ShippingCoverageModal";
 
 export default function Checkout() {
   const { user } = useAuth();
@@ -307,14 +308,21 @@ export default function Checkout() {
             {/* Shipping Information */}
             <Card className="shadow-lg">
               <CardHeader>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <Truck className="h-5 w-5 text-primary" />
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Truck className="h-5 w-5 text-primary" />
+                    </div>
+                    <CardTitle className="text-2xl">Información de envío</CardTitle>
                   </div>
-                  <CardTitle className="text-2xl">Información de envío</CardTitle>
+                  <ShippingCoverageModal variant="outline" className="hidden md:flex" />
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* Mobile coverage button */}
+                <div className="md:hidden">
+                  <ShippingCoverageModal variant="outline" className="w-full" />
+                </div>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
                     <Label htmlFor="address" className="text-base">Dirección completa *</Label>
@@ -356,13 +364,6 @@ export default function Checkout() {
                     className="mt-2"
                     rows={3}
                   />
-                </div>
-
-                <div className="p-4 bg-muted/50 rounded-lg">
-                  <Link to="/shipping-coverage" target="_blank" className="text-sm text-primary hover:underline flex items-center gap-2">
-                    <Truck className="h-4 w-4" />
-                    Ver mapa de cobertura y almacenes disponibles
-                  </Link>
                 </div>
               </CardContent>
             </Card>
