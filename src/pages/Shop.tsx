@@ -10,6 +10,10 @@ import { Input } from "@/components/ui/input";
 import { ShoppingCart, Package, Search, Star, TrendingUp } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
+import { TrustBadges } from "@/components/TrustBadges";
+import { NewsletterPopup } from "@/components/NewsletterPopup";
+import { ChatWidget } from "@/components/ChatWidget";
+import { GuaranteeSection } from "@/components/GuaranteeSection";
 
 export default function Shop() {
   const { user } = useAuth();
@@ -113,52 +117,219 @@ export default function Shop() {
   const featuredProducts = products?.filter(p => p.featured).slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-background/95">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-background border-b">
-        <div className="container mx-auto px-4 py-16">
-          <div className="max-w-3xl">
-            <Badge variant="secondary" className="mb-4 gap-2">
-              <TrendingUp className="h-3 w-3" />
-              Tienda Oficial Boxifly
-            </Badge>
-            <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-4">
-              Descubre productos exclusivos
-            </h1>
-            <p className="text-xl text-muted-foreground mb-6">
-              Encuentra las mejores marcas con envío internacional incluido
-            </p>
-            {user && (
-              <Link to="/cart">
-                <Button size="lg" className="gap-2 shadow-lg hover:shadow-xl transition-all">
-                  <ShoppingCart className="h-5 w-5" />
-                  Mi Carrito
-                </Button>
-              </Link>
-            )}
+    <>
+      <NewsletterPopup />
+      <ChatWidget />
+      
+      <div className="min-h-screen bg-gradient-to-b from-background to-background/95">
+        {/* Hero Section */}
+        <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-background border-b">
+          <div className="container mx-auto px-4 py-16">
+            <div className="max-w-3xl">
+              <Badge variant="secondary" className="mb-4 gap-2">
+                <TrendingUp className="h-3 w-3" />
+                Tienda Oficial Boxifly
+              </Badge>
+              <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-4">
+                Descubre productos exclusivos
+              </h1>
+              <p className="text-xl text-muted-foreground mb-6">
+                Encuentra las mejores marcas con envío internacional incluido
+              </p>
+              <div className="flex flex-wrap gap-4 items-center">
+                {user && (
+                  <Link to="/cart">
+                    <Button size="lg" className="gap-2 shadow-lg hover:shadow-xl transition-all">
+                      <ShoppingCart className="h-5 w-5" />
+                      Mi Carrito
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+          
+          {/* Trust Badges */}
+          <div className="container mx-auto px-4 pb-8">
+            <TrustBadges />
           </div>
         </div>
-      </div>
 
-      <div className="container mx-auto px-4 py-8">
-        {/* Featured Products */}
-        {featuredProducts && featuredProducts.length > 0 && (
-          <div className="mb-12">
-            <div className="flex items-center gap-2 mb-6">
-              <Star className="h-6 w-6 text-primary fill-primary" />
-              <h2 className="text-3xl font-bold">Productos Destacados</h2>
+        <div className="container mx-auto px-4 py-8">
+          {/* Featured Products */}
+          {featuredProducts && featuredProducts.length > 0 && (
+            <div className="mb-12">
+              <div className="flex items-center gap-2 mb-6">
+                <Star className="h-6 w-6 text-primary fill-primary" />
+                <h2 className="text-3xl font-bold">Productos Destacados</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {featuredProducts.map((product) => {
+                  const primaryImage = product.product_images?.find((img: any) => img.is_primary)?.image_url;
+                  const allImages = product.product_images?.sort((a: any, b: any) => a.display_order - b.display_order) || [];
+                  
+                  return (
+                    <Card key={product.id} className="group overflow-hidden hover:shadow-2xl transition-all duration-300 border-primary/20">
+                      <CardHeader className="p-0 relative overflow-hidden">
+                        <Badge className="absolute top-2 left-2 z-10 bg-primary/90 backdrop-blur-sm">
+                          Destacado
+                        </Badge>
+                        <Link to={`/product/${product.id}`}>
+                          <div className="relative h-56 overflow-hidden">
+                            {primaryImage ? (
+                              <>
+                                <img
+                                  src={primaryImage}
+                                  alt={product.name}
+                                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                />
+                                {allImages[1] && (
+                                  <img
+                                    src={allImages[1].image_url}
+                                    alt={product.name}
+                                    className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                                  />
+                                )}
+                              </>
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center">
+                                <Package className="h-16 w-16 text-muted-foreground" />
+                              </div>
+                            )}
+                          </div>
+                        </Link>
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <Link to={`/product/${product.id}`}>
+                          <h3 className="font-bold text-lg mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                            {product.name}
+                          </h3>
+                        </Link>
+                        {product.categories && (
+                          <Badge variant="outline" className="mb-2 text-xs">
+                            {product.categories.name}
+                          </Badge>
+                        )}
+                        <div className="flex items-center justify-between">
+                          <p className="text-2xl font-bold text-primary">
+                            S/ {Number(product.price).toFixed(2)}
+                          </p>
+                          {product.stock > 0 && (
+                            <span className="text-xs text-muted-foreground">
+                              {product.stock} disponibles
+                            </span>
+                          )}
+                        </div>
+                      </CardContent>
+                      <CardFooter className="p-4 pt-0">
+                        <Button
+                          className="w-full shadow-md hover:shadow-lg transition-all"
+                          onClick={() => addToCart(product.id, product.name)}
+                          disabled={product.stock === 0}
+                        >
+                          <ShoppingCart className="h-4 w-4 mr-2" />
+                          {product.stock === 0 ? "Agotado" : "Agregar"}
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  );
+                })}
+              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featuredProducts.map((product) => {
+          )}
+
+          {/* Filters and Search */}
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold mb-6">Todos los Productos</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar productos..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Todas las categorías" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas las categorías</SelectItem>
+                  {categories?.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Ordenar por" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="newest">Más recientes</SelectItem>
+                  <SelectItem value="featured">Destacados</SelectItem>
+                  <SelectItem value="price-low">Precio: Menor a Mayor</SelectItem>
+                  <SelectItem value="price-high">Precio: Mayor a Menor</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Products Grid */}
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {[...Array(8)].map((_, i) => (
+                <Card key={i} className="animate-pulse">
+                  <CardHeader className="p-0">
+                    <div className="h-56 bg-muted rounded-t" />
+                  </CardHeader>
+                  <CardContent className="p-4">
+                    <div className="h-4 bg-muted rounded mb-2" />
+                    <div className="h-4 bg-muted rounded w-2/3" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : filteredProducts?.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-16">
+                <Package className="h-16 w-16 text-muted-foreground mb-4" />
+                <h3 className="text-xl font-semibold mb-2">No se encontraron productos</h3>
+                <p className="text-muted-foreground mb-4">
+                  Intenta con otros filtros o términos de búsqueda
+                </p>
+                <Button variant="outline" onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("all");
+                }}>
+                  Limpiar filtros
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredProducts?.map((product) => {
                 const primaryImage = product.product_images?.find((img: any) => img.is_primary)?.image_url;
                 const allImages = product.product_images?.sort((a: any, b: any) => a.display_order - b.display_order) || [];
                 
                 return (
-                  <Card key={product.id} className="group overflow-hidden hover:shadow-2xl transition-all duration-300 border-primary/20">
+                  <Card key={product.id} className="group overflow-hidden hover:shadow-xl transition-all duration-300">
                     <CardHeader className="p-0 relative overflow-hidden">
-                      <Badge className="absolute top-2 left-2 z-10 bg-primary/90 backdrop-blur-sm">
-                        Destacado
-                      </Badge>
+                      {product.featured && (
+                        <Badge className="absolute top-2 left-2 z-10 bg-primary/90 backdrop-blur-sm">
+                          Destacado
+                        </Badge>
+                      )}
+                      {product.stock === 0 && (
+                        <Badge variant="destructive" className="absolute top-2 right-2 z-10">
+                          Agotado
+                        </Badge>
+                      )}
                       <Link to={`/product/${product.id}`}>
                         <div className="relative h-56 overflow-hidden">
                           {primaryImage ? (
@@ -177,7 +348,7 @@ export default function Shop() {
                               )}
                             </>
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center">
+                            <div className="w-full h-full bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center">
                               <Package className="h-16 w-16 text-muted-foreground" />
                             </div>
                           )}
@@ -213,171 +384,19 @@ export default function Shop() {
                         disabled={product.stock === 0}
                       >
                         <ShoppingCart className="h-4 w-4 mr-2" />
-                        {product.stock === 0 ? "Agotado" : "Agregar"}
+                        {product.stock === 0 ? "Agotado" : "Agregar al Carrito"}
                       </Button>
                     </CardFooter>
                   </Card>
                 );
               })}
             </div>
-          </div>
-        )}
-
-        {/* Filters and Search */}
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold mb-6">Todos los Productos</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Buscar productos..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger>
-                <SelectValue placeholder="Todas las categorías" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas las categorías</SelectItem>
-                {categories?.map((cat) => (
-                  <SelectItem key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger>
-                <SelectValue placeholder="Ordenar por" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="newest">Más recientes</SelectItem>
-                <SelectItem value="featured">Destacados</SelectItem>
-                <SelectItem value="price-low">Precio: Menor a Mayor</SelectItem>
-                <SelectItem value="price-high">Precio: Mayor a Menor</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          )}
         </div>
-
-        {/* Products Grid */}
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {[...Array(8)].map((_, i) => (
-              <Card key={i} className="animate-pulse">
-                <CardHeader className="p-0">
-                  <div className="h-56 bg-muted rounded-t" />
-                </CardHeader>
-                <CardContent className="p-4">
-                  <div className="h-4 bg-muted rounded mb-2" />
-                  <div className="h-4 bg-muted rounded w-2/3" />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        ) : filteredProducts?.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-16">
-              <Package className="h-16 w-16 text-muted-foreground mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No se encontraron productos</h3>
-              <p className="text-muted-foreground mb-4">
-                Intenta con otros filtros o términos de búsqueda
-              </p>
-              <Button variant="outline" onClick={() => {
-                setSearchQuery("");
-                setSelectedCategory("all");
-              }}>
-                Limpiar filtros
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredProducts?.map((product) => {
-              const primaryImage = product.product_images?.find((img: any) => img.is_primary)?.image_url;
-              const allImages = product.product_images?.sort((a: any, b: any) => a.display_order - b.display_order) || [];
-              
-              return (
-                <Card key={product.id} className="group overflow-hidden hover:shadow-xl transition-all duration-300">
-                  <CardHeader className="p-0 relative overflow-hidden">
-                    {product.featured && (
-                      <Badge className="absolute top-2 left-2 z-10 bg-primary/90 backdrop-blur-sm">
-                        Destacado
-                      </Badge>
-                    )}
-                    {product.stock === 0 && (
-                      <Badge variant="destructive" className="absolute top-2 right-2 z-10">
-                        Agotado
-                      </Badge>
-                    )}
-                    <Link to={`/product/${product.id}`}>
-                      <div className="relative h-56 overflow-hidden">
-                        {primaryImage ? (
-                          <>
-                            <img
-                              src={primaryImage}
-                              alt={product.name}
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                            />
-                            {allImages[1] && (
-                              <img
-                                src={allImages[1].image_url}
-                                alt={product.name}
-                                className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                              />
-                            )}
-                          </>
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center">
-                            <Package className="h-16 w-16 text-muted-foreground" />
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-                  </CardHeader>
-                  <CardContent className="p-4">
-                    <Link to={`/product/${product.id}`}>
-                      <h3 className="font-bold text-lg mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                        {product.name}
-                      </h3>
-                    </Link>
-                    {product.categories && (
-                      <Badge variant="outline" className="mb-2 text-xs">
-                        {product.categories.name}
-                      </Badge>
-                    )}
-                    <div className="flex items-center justify-between">
-                      <p className="text-2xl font-bold text-primary">
-                        S/ {Number(product.price).toFixed(2)}
-                      </p>
-                      {product.stock > 0 && (
-                        <span className="text-xs text-muted-foreground">
-                          {product.stock} disponibles
-                        </span>
-                      )}
-                    </div>
-                  </CardContent>
-                  <CardFooter className="p-4 pt-0">
-                    <Button
-                      className="w-full shadow-md hover:shadow-lg transition-all"
-                      onClick={() => addToCart(product.id, product.name)}
-                      disabled={product.stock === 0}
-                    >
-                      <ShoppingCart className="h-4 w-4 mr-2" />
-                      {product.stock === 0 ? "Agotado" : "Agregar al Carrito"}
-                    </Button>
-                  </CardFooter>
-                </Card>
-              );
-            })}
-          </div>
-        )}
+        
+        {/* Guarantee Section */}
+        <GuaranteeSection />
       </div>
-    </div>
+    </>
   );
 }
