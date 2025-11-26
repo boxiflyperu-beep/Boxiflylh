@@ -11,6 +11,8 @@ import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { ProductVariantSelector } from "@/components/ProductVariantSelector";
 import { ChatWidget } from "@/components/ChatWidget";
+import { ProductReviewForm } from "@/components/ProductReviewForm";
+import { ProductReviews } from "@/components/ProductReviews";
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -374,6 +376,19 @@ export default function ProductDetail() {
                   </p>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Reviews Section */}
+        <div className="mt-20">
+          <h2 className="text-3xl font-bold mb-8">Reseñas de Clientes</h2>
+          <div className="grid lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              <ProductReviews productId={product.id} />
+            </div>
+            <div>
+              <ProductReviewForm productId={product.id} />
             </div>
           </div>
         </div>
