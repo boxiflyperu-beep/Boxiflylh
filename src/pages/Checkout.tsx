@@ -19,6 +19,7 @@ import { useGuestCart } from "@/hooks/useGuestCart";
 import { ShippingCoverageModal } from "@/components/ShippingCoverageModal";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AddressMapPicker } from "@/components/AddressMapPicker";
 
 export default function Checkout() {
   const { user } = useAuth();
@@ -32,6 +33,7 @@ export default function Checkout() {
   const [guestPhone, setGuestPhone] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
   const [shippingCity, setShippingCity] = useState("");
+  const [shippingCoordinates, setShippingCoordinates] = useState<{ lat: number; lng: number } | null>(null);
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("yape");
   const [couponDiscount, setCouponDiscount] = useState(0);
@@ -404,7 +406,18 @@ export default function Checkout() {
                   </Alert>
                 )}
 
-                <div>
+                {/* Interactive Address Map */}
+                <div className="mt-6">
+                  <AddressMapPicker
+                    address={shippingAddress}
+                    city={shippingCity}
+                    onAddressChange={setShippingAddress}
+                    onCityChange={setShippingCity}
+                    onCoordinatesChange={(lat, lng) => setShippingCoordinates({ lat, lng })}
+                  />
+                </div>
+
+                <div className="mt-4">
                   <Label htmlFor="notes" className="text-base">Notas adicionales (opcional)</Label>
                   <Textarea
                     id="notes"
