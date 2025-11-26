@@ -25,6 +25,7 @@ import logoFull from '@/assets/logo-boxifly-full.png';
 import { TestimonialsSection } from '@/components/TestimonialsSection';
 import { GuaranteeSection } from '@/components/GuaranteeSection';
 import { ChatWidget } from '@/components/ChatWidget';
+import { CartButton } from '@/components/CartButton';
 
 const Landing = () => {
   const navigate = useNavigate();
@@ -67,12 +68,14 @@ const Landing = () => {
             <a href="#testimonios" className="text-sm hover:text-primary transition-colors">Testimonios</a>
             <a href="#faq" className="text-sm hover:text-primary transition-colors">FAQ</a>
             <Button variant="ghost" onClick={() => navigate('/shop')} size="sm">Tienda</Button>
+            <CartButton variant="ghost" size="sm" showText={false} />
             <Button variant="outline" onClick={() => navigate('/auth')} size="sm">Iniciar Sesión</Button>
             <Button onClick={() => navigate('/auth')} size="sm">Registrarse</Button>
           </div>
 
           {/* Mobile Navigation */}
           <div className="flex lg:hidden items-center gap-2">
+            <CartButton variant="ghost" size="sm" showText={false} />
             <Button variant="ghost" onClick={() => navigate('/shop')} size="sm" className="text-xs">
               Tienda
             </Button>

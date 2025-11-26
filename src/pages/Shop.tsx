@@ -14,10 +14,13 @@ import { TrustBadges } from "@/components/TrustBadges";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { ChatWidget } from "@/components/ChatWidget";
 import { GuaranteeSection } from "@/components/GuaranteeSection";
+import { useGuestCart } from "@/hooks/useGuestCart";
+import { CartButton } from "@/components/CartButton";
 
 export default function Shop() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { addToGuestCart } = useGuestCart();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
@@ -82,14 +85,16 @@ export default function Shop() {
 
   const addToCart = async (productId: string, productName: string) => {
     if (!user) {
+      // Guest cart
+      addToGuestCart(productId, 1);
       toast({
-        title: "Inicia sesión",
-        description: "Debes iniciar sesión para agregar productos al carrito",
-        variant: "destructive",
+        title: "¡Agregado!",
+        description: `${productName} se agregó a tu carrito`,
       });
       return;
     }
 
+    // Authenticated cart
     const { error } = await supabase
       .from("cart_items")
       .upsert({
@@ -137,14 +142,7 @@ export default function Shop() {
                 Encuentra las mejores marcas con envío internacional incluido
               </p>
               <div className="flex flex-wrap gap-4 items-center">
-                {user && (
-                  <Link to="/cart">
-                    <Button size="lg" className="gap-2 shadow-lg hover:shadow-xl transition-all">
-                      <ShoppingCart className="h-5 w-5" />
-                      Mi Carrito
-                    </Button>
-                  </Link>
-                )}
+                <CartButton size="lg" variant="default" showText={true} />
               </div>
             </div>
           </div>
