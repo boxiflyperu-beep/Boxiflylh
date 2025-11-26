@@ -46,6 +46,7 @@ import B2BReferrals from "./pages/b2b/Referrals";
 import CustomerShoppingRequests from "./pages/customer/ShoppingRequests";
 import ShopperVerification from "./pages/admin/ShopperVerification";
 import KYCVerification from "./pages/admin/KYCVerification";
+import ShippingCoverage from "./pages/ShippingCoverage";
 
 const queryClient = new QueryClient();
 
@@ -257,6 +258,9 @@ const App = () => (
                 <CustomerShoppingRequests />
               </ProtectedRoute>
             } />
+            
+            {/* Shipping Coverage */}
+            <Route path="/shipping-coverage" element={<ShippingCoverage />} />
             
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

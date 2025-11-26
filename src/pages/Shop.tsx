@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { ShoppingCart, Package, Search, Star, TrendingUp } from "lucide-react";
+import { ShoppingCart, Package, Search, Star, TrendingUp, MapPin } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { TrustBadges } from "@/components/TrustBadges";
@@ -238,7 +238,15 @@ export default function Shop() {
 
           {/* Filters and Search */}
           <div className="mb-8">
-            <h2 className="text-3xl font-bold mb-6">Todos los Productos</h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-3xl font-bold">Todos los Productos</h2>
+              <Link to="/shipping-coverage">
+                <Button variant="outline" className="gap-2">
+                  <MapPin className="h-4 w-4" />
+                  Ver cobertura de envíos
+                </Button>
+              </Link>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
