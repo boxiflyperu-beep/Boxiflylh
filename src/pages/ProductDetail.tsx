@@ -9,6 +9,8 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, ShoppingCart, Package, Plus, Minus, Truck, Shield, RotateCcw, Star } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
+import { ProductVariantSelector } from "@/components/ProductVariantSelector";
+import { ChatWidget } from "@/components/ChatWidget";
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -16,6 +18,8 @@ export default function ProductDetail() {
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState<string>("");
+  const [selectedVariant, setSelectedVariant] = useState<string | null>(null);
+  const [priceModifier, setPriceModifier] = useState(0);
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", id],
@@ -160,10 +164,18 @@ export default function ProductDetail() {
   }
 
   const images = product.product_images?.sort((a: any, b: any) => a.display_order - b.display_order) || [];
+  const finalPrice = Number(product.price) + priceModifier;
+
+  const handleVariantSelect = (variantId: string | null, modifier: number) => {
+    setSelectedVariant(variantId);
+    setPriceModifier(modifier);
+  };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
+    <>
+      <ChatWidget />
+      <div className="min-h-screen bg-background">
+        <div className="container mx-auto px-4 py-8">
         <Link to="/shop">
           <Button variant="ghost" className="mb-6 hover:bg-primary/10">
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -236,14 +248,27 @@ export default function ProductDetail() {
             
             <div className="flex items-baseline gap-3">
               <p className="text-4xl font-bold text-primary">
-                S/ {Number(product.price).toFixed(2)}
+                S/ {finalPrice.toFixed(2)}
               </p>
+              {priceModifier > 0 && (
+                <span className="text-sm text-muted-foreground line-through">
+                  S/ {Number(product.price).toFixed(2)}
+                </span>
+              )}
               {product.stock > 0 && (
                 <span className="text-sm text-muted-foreground">
                   + Envío incluido
                 </span>
               )}
             </div>
+
+            <Separator />
+
+            {/* Product Variants */}
+            <ProductVariantSelector 
+              productId={product.id}
+              onVariantSelect={handleVariantSelect}
+            />
 
             <Separator />
 
@@ -396,5 +421,6 @@ export default function ProductDetail() {
         )}
       </div>
     </div>
+    </>
   );
 }

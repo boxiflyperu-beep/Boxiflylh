@@ -13,6 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, CreditCard, Truck, Shield, CheckCircle, Package } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
+import { CouponInput } from "@/components/CouponInput";
+import { TrustBadges } from "@/components/TrustBadges";
 
 export default function Checkout() {
   const { user } = useAuth();
@@ -23,6 +25,8 @@ export default function Checkout() {
   const [shippingCity, setShippingCity] = useState("");
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("yape");
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [appliedCoupon, setAppliedCoupon] = useState("");
 
   const { data: cartItems, isLoading } = useQuery({
     queryKey: ["cart", user?.id],
@@ -113,11 +117,17 @@ export default function Checkout() {
     },
   });
 
-  const total = cartItems?.reduce((sum, item) => {
+  const subtotal = cartItems?.reduce((sum, item) => {
     return sum + (Number(item.products?.price || 0) * item.quantity);
   }, 0) || 0;
 
+  const total = subtotal - couponDiscount;
   const itemCount = cartItems?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+
+  const handleCouponApplied = (discount: number, code: string) => {
+    setCouponDiscount(discount);
+    setAppliedCoupon(code);
+  };
 
   if (!user || !cartItems || cartItems.length === 0) {
     return (
@@ -338,13 +348,29 @@ export default function Checkout() {
                 
                 <Separator />
                 
+                {/* Coupon Input */}
+                <CouponInput 
+                  subtotal={subtotal}
+                  onCouponApplied={handleCouponApplied}
+                />
+                
+                <Separator />
+                
                 <div className="space-y-3">
                   <div className="flex justify-between text-base">
                     <span className="text-muted-foreground">
                       Subtotal ({itemCount} {itemCount === 1 ? "producto" : "productos"})
                     </span>
-                    <span className="font-semibold">S/ {total.toFixed(2)}</span>
+                    <span className="font-semibold">S/ {subtotal.toFixed(2)}</span>
                   </div>
+                  
+                  {couponDiscount > 0 && (
+                    <div className="flex justify-between text-base text-success">
+                      <span>Descuento ({appliedCoupon})</span>
+                      <span className="font-semibold">-S/ {couponDiscount.toFixed(2)}</span>
+                    </div>
+                  )}
+                  
                   <div className="flex justify-between text-base">
                     <span className="text-muted-foreground">Envío internacional</span>
                     <Badge variant="secondary">Incluido</Badge>
@@ -393,6 +419,11 @@ export default function Checkout() {
               </CardContent>
             </Card>
           </div>
+        </div>
+        
+        {/* Trust Badges */}
+        <div className="mt-12">
+          <TrustBadges />
         </div>
       </div>
     </div>
