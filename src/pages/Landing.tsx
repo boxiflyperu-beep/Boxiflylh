@@ -51,20 +51,29 @@ const Landing = () => {
     <div className="min-h-screen bg-background">
       {/* Navbar */}
       <nav className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <img src={logoFull} alt="Boxifly" className="h-10" />
-          <div className="hidden md:flex items-center gap-6">
+        <div className="container mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
+          <img src={logoFull} alt="Boxifly" className="h-8 md:h-10" />
+          
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-4 xl:gap-6">
             <a href="#como-funciona" className="text-sm hover:text-primary transition-colors">Cómo funciona</a>
             <a href="#calculadora" className="text-sm hover:text-primary transition-colors">Calculadora</a>
             <a href="#beneficios" className="text-sm hover:text-primary transition-colors">Beneficios</a>
             <a href="#testimonios" className="text-sm hover:text-primary transition-colors">Testimonios</a>
             <a href="#faq" className="text-sm hover:text-primary transition-colors">FAQ</a>
-            <Button variant="ghost" onClick={() => navigate('/shop')}>Tienda</Button>
-            <Button variant="outline" onClick={() => navigate('/auth')}>Iniciar Sesión</Button>
-            <Button onClick={() => navigate('/auth')}>Registrarse</Button>
+            <Button variant="ghost" onClick={() => navigate('/shop')} size="sm">Tienda</Button>
+            <Button variant="outline" onClick={() => navigate('/auth')} size="sm">Iniciar Sesión</Button>
+            <Button onClick={() => navigate('/auth')} size="sm">Registrarse</Button>
           </div>
-          <div className="md:hidden">
-            <Button variant="ghost" onClick={() => navigate('/auth')}>Ingresar</Button>
+
+          {/* Mobile Navigation */}
+          <div className="flex lg:hidden items-center gap-2">
+            <Button variant="ghost" onClick={() => navigate('/shop')} size="sm" className="text-xs">
+              Tienda
+            </Button>
+            <Button variant="outline" onClick={() => navigate('/auth')} size="sm" className="text-xs px-3">
+              Ingresar
+            </Button>
           </div>
         </div>
       </nav>
