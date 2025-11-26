@@ -10,16 +10,29 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Edit, Package } from "lucide-react";
+import { Plus, Edit, Package, Trash2, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { ProductImageUpload } from "@/components/admin/ProductImageUpload";
 
 export default function ProductsManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [productToDelete, setProductToDelete] = useState<any>(null);
+  const [productImages, setProductImages] = useState<string[]>([]);
   
   const [formData, setFormData] = useState({
     name: "",
@@ -53,6 +66,12 @@ export default function ProductsManagement() {
           *,
           categories (
             name
+          ),
+          product_images (
+            id,
+            image_url,
+            is_primary,
+            display_order
           )
         `)
         .order("created_at", { ascending: false });
@@ -63,6 +82,8 @@ export default function ProductsManagement() {
 
   const upsertProduct = useMutation({
     mutationFn: async (data: any) => {
+      let productId = editingProduct?.id;
+
       if (editingProduct) {
         const { error } = await supabase
           .from("products")
@@ -70,10 +91,38 @@ export default function ProductsManagement() {
           .eq("id", editingProduct.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase
+        const { data: newProduct, error } = await supabase
           .from("products")
-          .insert(data);
+          .insert(data)
+          .select()
+          .single();
         if (error) throw error;
+        productId = newProduct.id;
+      }
+
+      // Save product images
+      if (productImages.length > 0) {
+        // Delete existing images if updating
+        if (editingProduct) {
+          await supabase
+            .from("product_images")
+            .delete()
+            .eq("product_id", productId);
+        }
+
+        // Insert new images
+        const imageRecords = productImages.map((url, index) => ({
+          product_id: productId,
+          image_url: url,
+          display_order: index,
+          is_primary: index === 0,
+        }));
+
+        const { error: imagesError } = await supabase
+          .from("product_images")
+          .insert(imageRecords);
+        
+        if (imagesError) throw imagesError;
       }
     },
     onSuccess: () => {
@@ -85,10 +134,46 @@ export default function ProductsManagement() {
       setOpen(false);
       resetForm();
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('Error saving product:', error);
       toast({
         title: "Error",
         description: "No se pudo guardar el producto",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteProduct = useMutation({
+    mutationFn: async (productId: string) => {
+      // Delete product images first
+      const { error: imagesError } = await supabase
+        .from("product_images")
+        .delete()
+        .eq("product_id", productId);
+      
+      if (imagesError) throw imagesError;
+
+      // Delete product
+      const { error } = await supabase
+        .from("products")
+        .delete()
+        .eq("id", productId);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      toast({
+        title: "Producto eliminado",
+        description: "El producto se eliminó correctamente",
+      });
+      setProductToDelete(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo eliminar el producto",
         variant: "destructive",
       });
     },
@@ -106,6 +191,7 @@ export default function ProductsManagement() {
       featured: false,
     });
     setEditingProduct(null);
+    setProductImages([]);
   };
 
   const handleEdit = (product: any) => {
@@ -120,6 +206,16 @@ export default function ProductsManagement() {
       is_active: product.is_active,
       featured: product.featured,
     });
+    
+    // Set existing images
+    if (product.product_images) {
+      setProductImages(
+        product.product_images
+          .sort((a: any, b: any) => a.display_order - b.display_order)
+          .map((img: any) => img.image_url)
+      );
+    }
+    
     setOpen(true);
   };
 
@@ -154,31 +250,45 @@ export default function ProductsManagement() {
                 Nuevo Producto
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>
+                <DialogTitle className="flex items-center gap-2">
+                  <Package className="h-5 w-5" />
                   {editingProduct ? "Editar Producto" : "Nuevo Producto"}
                 </DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <Label htmlFor="name">Nombre *</Label>
-                  <Input
-                    id="name"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    required
-                  />
-                </div>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Product Images */}
+                <ProductImageUpload
+                  productId={editingProduct?.id}
+                  existingImages={editingProduct?.product_images || []}
+                  onImagesChange={setProductImages}
+                  maxImages={5}
+                />
 
-                <div>
-                  <Label htmlFor="description">Descripción</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    rows={4}
-                  />
+                {/* Product Details */}
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="name">Nombre del Producto *</Label>
+                    <Input
+                      id="name"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="Ej: iPhone 15 Pro Max"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="description">Descripción</Label>
+                    <Textarea
+                      id="description"
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      placeholder="Describe las características del producto..."
+                      rows={4}
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -256,12 +366,23 @@ export default function ProductsManagement() {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                <div className="flex justify-end gap-3 pt-4 border-t">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => {
+                      setOpen(false);
+                      resetForm();
+                    }}
+                  >
                     Cancelar
                   </Button>
-                  <Button type="submit" disabled={upsertProduct.isPending}>
-                    {upsertProduct.isPending ? "Guardando..." : "Guardar"}
+                  <Button 
+                    type="submit" 
+                    disabled={upsertProduct.isPending}
+                    className="gap-2"
+                  >
+                    {upsertProduct.isPending ? "Guardando..." : "Guardar Producto"}
                   </Button>
                 </div>
               </form>
@@ -289,63 +410,117 @@ export default function ProductsManagement() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-[80px]">Imagen</TableHead>
                     <TableHead>Producto</TableHead>
                     <TableHead>Categoría</TableHead>
                     <TableHead>Precio</TableHead>
                     <TableHead>Stock</TableHead>
                     <TableHead>Estado</TableHead>
-                    <TableHead>Acciones</TableHead>
+                    <TableHead className="text-right">Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {products?.map((product) => (
-                    <TableRow key={product.id}>
-                      <TableCell>
-                        <div>
-                          <div className="font-semibold">{product.name}</div>
-                          {product.sku && (
-                            <div className="text-sm text-muted-foreground">
-                              SKU: {product.sku}
-                            </div>
+                  {products?.map((product) => {
+                    const primaryImage = product.product_images?.find((img: any) => img.is_primary);
+                    const imageUrl = primaryImage?.image_url || product.product_images?.[0]?.image_url;
+
+                    return (
+                      <TableRow key={product.id}>
+                        <TableCell>
+                          <div className="w-12 h-12 rounded-lg border border-border bg-muted overflow-hidden">
+                            {imageUrl ? (
+                              <img
+                                src={imageUrl}
+                                alt={product.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center">
+                                <ImageIcon className="h-5 w-5 text-muted-foreground" />
+                              </div>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <div className="font-semibold">{product.name}</div>
+                            {product.sku && (
+                              <div className="text-sm text-muted-foreground">
+                                SKU: {product.sku}
+                              </div>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          {product.categories?.name || "-"}
+                        </TableCell>
+                        <TableCell className="font-semibold">
+                          S/ {Number(product.price).toFixed(2)}
+                        </TableCell>
+                        <TableCell>
+                          {product.stock > 0 ? (
+                            <span className="text-sm">{product.stock}</span>
+                          ) : (
+                            <Badge variant="destructive" className="text-xs">Agotado</Badge>
                           )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {product.categories?.name || "-"}
-                      </TableCell>
-                      <TableCell className="font-semibold">
-                        S/ {Number(product.price).toFixed(2)}
-                      </TableCell>
-                      <TableCell>
-                        {product.stock > 0 ? (
-                          <span>{product.stock}</span>
-                        ) : (
-                          <Badge variant="destructive">Agotado</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {product.is_active ? (
-                          <Badge>Activo</Badge>
-                        ) : (
-                          <Badge variant="secondary">Inactivo</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleEdit(product)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                        </TableCell>
+                        <TableCell>
+                          {product.is_active ? (
+                            <Badge className="text-xs">Activo</Badge>
+                          ) : (
+                            <Badge variant="secondary" className="text-xs">Inactivo</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEdit(product)}
+                              className="h-8 w-8 p-0"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setProductToDelete(product)}
+                              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             )}
           </CardContent>
         </Card>
+
+        {/* Delete Confirmation Dialog */}
+        <AlertDialog open={!!productToDelete} onOpenChange={() => setProductToDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>¿Eliminar producto?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Esta acción no se puede deshacer. Se eliminará permanentemente el producto{" "}
+                <span className="font-semibold">{productToDelete?.name}</span> y todas sus imágenes.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => productToDelete && deleteProduct.mutate(productToDelete.id)}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Eliminar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </DashboardLayout>
   );
