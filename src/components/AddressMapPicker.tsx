@@ -68,10 +68,10 @@ export function AddressMapPicker({
       'bottom-left'
     );
 
-    // Add draggable marker
+    // Add draggable marker with primary brand color
     marker.current = new mapboxgl.Marker({
       draggable: true,
-      color: '#1A73E8',
+      color: 'hsl(221, 83%, 53%)', // Primary brand color
     })
       .setLngLat([-77.0428, -12.0464])
       .addTo(map.current);
@@ -240,27 +240,27 @@ export function AddressMapPicker({
   };
 
   return (
-    <Card className="overflow-hidden">
-      <div className="p-4 bg-muted/30 border-b">
-        <Label className="text-sm font-medium mb-3 flex items-center gap-2">
-          <MapPin className="h-4 w-4 text-primary" />
-          Confirma tu ubicación en el mapa
+    <Card className="overflow-hidden shadow-lg border-border/50">
+      <div className="p-4 md:p-6 bg-gradient-to-b from-muted/30 to-background border-b">
+        <Label className="text-sm font-semibold mb-4 flex items-center gap-2">
+          <MapPin className="h-5 w-5 text-primary" />
+          Confirma tu ubicación de entrega
         </Label>
         
         <form onSubmit={handleSearch} className="flex gap-2">
           <div className="flex-1">
             <Input
-              placeholder="Buscar dirección: Av. Principal 123, Miraflores"
+              placeholder="Buscar dirección: Av. Larco 1301, Miraflores, Lima"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-10"
+              className="h-11 text-sm bg-background border-border/60 focus:border-primary"
             />
           </div>
           <Button
             type="submit"
             disabled={isSearching}
             size="default"
-            className="px-4"
+            className="h-11 px-4 bg-primary hover:bg-primary/90"
           >
             <Search className="h-4 w-4" />
           </Button>
@@ -269,27 +269,27 @@ export function AddressMapPicker({
             variant="outline"
             size="default"
             onClick={handleGetCurrentLocation}
-            className="px-4"
+            className="h-11 px-4 border-border/60 hover:bg-accent"
           >
             <Navigation className="h-4 w-4" />
           </Button>
         </form>
 
-        <p className="text-xs text-muted-foreground mt-3 flex items-start gap-2">
-          <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
-          <span>Arrastra el pin para ajustar la ubicación exacta de entrega</span>
+        <p className="text-xs text-muted-foreground mt-4 flex items-start gap-2 bg-accent/30 p-3 rounded-md">
+          <MapPin className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-primary" />
+          <span>Arrastra el pin en el mapa para ajustar tu ubicación exacta de entrega</span>
         </p>
       </div>
 
       <div
         ref={mapContainer}
-        className="w-full h-[400px] md:h-[500px] bg-muted relative"
+        className="w-full h-[450px] md:h-[550px] bg-muted relative"
         style={{ touchAction: 'pan-y' }}
       >
-        <div className="absolute top-4 left-4 bg-background/95 backdrop-blur-sm px-3 py-2 rounded-lg shadow-lg border z-10">
-          <p className="text-xs font-medium text-primary flex items-center gap-2">
-            <MapPin className="h-3 w-3" />
-            {city || 'Buscando ubicación...'}
+        <div className="absolute top-4 left-4 bg-background/98 backdrop-blur-md px-4 py-2.5 rounded-xl shadow-xl border border-border/50 z-10">
+          <p className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-primary" />
+            {city || 'Detectando ubicación...'}
           </p>
         </div>
       </div>
