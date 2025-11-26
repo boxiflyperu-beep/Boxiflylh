@@ -139,7 +139,7 @@ export default function Shop() {
                 Descubre productos exclusivos
               </h1>
               <p className="text-xl text-muted-foreground mb-6">
-                Encuentra las mejores marcas con envío internacional incluido
+                Productos en stock en Perú con entrega a todo el país
               </p>
               <div className="flex flex-wrap gap-4 items-center">
                 <CartButton size="lg" variant="default" showText={true} />

@@ -353,9 +353,9 @@ export default function ProductDetail() {
                   <Truck className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-semibold">Envío internacional incluido</h4>
+                  <h4 className="font-semibold">Envío a todo el Perú</h4>
                   <p className="text-sm text-muted-foreground">
-                    Desde USA hasta tu puerta en Perú
+                    Producto en stock, entrega rápida
                   </p>
                 </div>
               </div>

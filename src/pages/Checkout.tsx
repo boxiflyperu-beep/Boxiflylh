@@ -490,7 +490,7 @@ export default function Checkout() {
                   )}
                   
                   <div className="flex justify-between text-base">
-                    <span className="text-muted-foreground">Envío internacional</span>
+                    <span className="text-muted-foreground">Envío nacional</span>
                     <Badge variant="secondary">Incluido</Badge>
                   </div>
                   <div className="flex justify-between text-base">
