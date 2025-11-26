@@ -5,8 +5,9 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { MapPin, Navigation, Search } from 'lucide-react';
+import { MapPin, Navigation, Search, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface AddressMapPickerProps {
   address: string;
@@ -28,7 +29,69 @@ export function AddressMapPicker({
   const marker = useRef<mapboxgl.Marker | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
+  const [hasDeliveryCoverage, setHasDeliveryCoverage] = useState<boolean | null>(null);
   const { toast } = useToast();
+
+  // Define delivery coverage zones in Peru (Lima and main cities)
+  const coverageZones = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { name: 'Lima Metropolitana', coverage: true },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[
+            [-77.15, -12.25],
+            [-76.85, -12.25],
+            [-76.85, -11.95],
+            [-77.15, -11.95],
+            [-77.15, -12.25]
+          ]]
+        }
+      },
+      {
+        type: 'Feature',
+        properties: { name: 'Callao', coverage: true },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[
+            [-77.20, -12.10],
+            [-76.95, -12.10],
+            [-76.95, -11.90],
+            [-77.20, -11.90],
+            [-77.20, -12.10]
+          ]]
+        }
+      }
+    ]
+  };
+
+  // Check if point is within coverage zones
+  const checkCoverage = (lng: number, lat: number): boolean => {
+    for (const feature of coverageZones.features) {
+      if (feature.properties.coverage) {
+        const polygon = feature.geometry.coordinates[0];
+        if (isPointInPolygon([lng, lat], polygon)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  // Simple point-in-polygon algorithm
+  const isPointInPolygon = (point: number[], polygon: number[][]): boolean => {
+    let inside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const xi = polygon[i][0], yi = polygon[i][1];
+      const xj = polygon[j][0], yj = polygon[j][1];
+      const intersect = ((yi > point[1]) !== (yj > point[1])) &&
+        (point[0] < (xj - xi) * (point[1] - yi) / (yj - yi) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  };
 
   // Initialize map
   useEffect(() => {
@@ -37,6 +100,11 @@ export function AddressMapPicker({
     const mapboxToken = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN;
     if (!mapboxToken) {
       console.error('Mapbox token not configured');
+      toast({
+        title: 'Error de configuración',
+        description: 'El token de Mapbox no está configurado',
+        variant: 'destructive',
+      });
       return;
     }
 
@@ -68,6 +136,41 @@ export function AddressMapPicker({
       'bottom-left'
     );
 
+    // Add coverage zones to map
+    map.current.on('load', () => {
+      if (!map.current) return;
+
+      // Add coverage zones as fill layers
+      map.current.addSource('coverage-zones', {
+        type: 'geojson',
+        data: coverageZones as any
+      });
+
+      // Green zones (with coverage)
+      map.current.addLayer({
+        id: 'coverage-fill',
+        type: 'fill',
+        source: 'coverage-zones',
+        paint: {
+          'fill-color': 'hsl(142, 71%, 45%)',
+          'fill-opacity': 0.2
+        },
+        filter: ['==', ['get', 'coverage'], true]
+      });
+
+      // Coverage zone borders
+      map.current.addLayer({
+        id: 'coverage-outline',
+        type: 'line',
+        source: 'coverage-zones',
+        paint: {
+          'line-color': 'hsl(142, 71%, 45%)',
+          'line-width': 2
+        },
+        filter: ['==', ['get', 'coverage'], true]
+      });
+    });
+
     // Add draggable marker with primary brand color
     marker.current = new mapboxgl.Marker({
       draggable: true,
@@ -80,6 +183,19 @@ export function AddressMapPicker({
     marker.current.on('dragend', async () => {
       if (!marker.current) return;
       const lngLat = marker.current.getLngLat();
+      
+      // Check coverage
+      const hasCoverage = checkCoverage(lngLat.lng, lngLat.lat);
+      setHasDeliveryCoverage(hasCoverage);
+      
+      if (!hasCoverage) {
+        toast({
+          title: 'Zona sin cobertura',
+          description: 'Esta ubicación está fuera de nuestra zona de entrega. Intenta con otra dirección.',
+          variant: 'destructive',
+        });
+      }
+      
       await reverseGeocode(lngLat.lng, lngLat.lat);
     });
 
@@ -120,6 +236,10 @@ export function AddressMapPicker({
             duration: 1500,
           });
           marker.current.setLngLat([lng, lat]);
+          
+          // Check coverage for searched location
+          const hasCoverage = checkCoverage(lng, lat);
+          setHasDeliveryCoverage(hasCoverage);
         }
 
         // Extract address components
@@ -221,6 +341,11 @@ export function AddressMapPicker({
             duration: 1500,
           });
           marker.current.setLngLat([longitude, latitude]);
+          
+          // Check coverage for current location
+          const hasCoverage = checkCoverage(longitude, latitude);
+          setHasDeliveryCoverage(hasCoverage);
+          
           await reverseGeocode(longitude, latitude);
         }
 
@@ -275,10 +400,30 @@ export function AddressMapPicker({
           </Button>
         </form>
 
-        <p className="text-xs text-muted-foreground mt-4 flex items-start gap-2 bg-accent/30 p-3 rounded-md">
-          <MapPin className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-primary" />
-          <span>Arrastra el pin en el mapa para ajustar tu ubicación exacta de entrega</span>
-        </p>
+        <div className="mt-4 space-y-3">
+          <p className="text-xs text-muted-foreground flex items-start gap-2 bg-accent/30 p-3 rounded-md">
+            <MapPin className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-primary" />
+            <span>Arrastra el pin en el mapa para ajustar tu ubicación exacta de entrega</span>
+          </p>
+
+          {hasDeliveryCoverage === true && (
+            <Alert className="border-green-500/50 bg-green-500/10">
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <AlertDescription className="text-sm text-green-700 dark:text-green-400">
+                ¡Excelente! Esta zona tiene cobertura de entrega.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {hasDeliveryCoverage === false && (
+            <Alert variant="destructive" className="border-destructive/50 bg-destructive/10">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription className="text-sm">
+                Esta ubicación está fuera de nuestra zona de entrega. Por favor selecciona otra dirección dentro de las zonas verdes.
+              </AlertDescription>
+            </Alert>
+          )}
+        </div>
       </div>
 
       <div
@@ -291,6 +436,30 @@ export function AddressMapPicker({
             <MapPin className="h-4 w-4 text-primary" />
             {city || 'Detectando ubicación...'}
           </p>
+          {hasDeliveryCoverage !== null && (
+            <p className={`text-xs mt-1 flex items-center gap-1.5 ${hasDeliveryCoverage ? 'text-green-600' : 'text-destructive'}`}>
+              {hasDeliveryCoverage ? (
+                <>
+                  <CheckCircle2 className="h-3 w-3" />
+                  Con cobertura
+                </>
+              ) : (
+                <>
+                  <AlertCircle className="h-3 w-3" />
+                  Sin cobertura
+                </>
+              )}
+            </p>
+          )}
+        </div>
+
+        <div className="absolute bottom-4 left-4 bg-background/98 backdrop-blur-md px-3 py-2 rounded-lg shadow-lg border border-border/50 z-10">
+          <div className="flex items-center gap-3 text-xs">
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded-full bg-green-500/40 border-2 border-green-500"></div>
+              <span className="text-muted-foreground">Zona con entrega</span>
+            </div>
+          </div>
         </div>
       </div>
     </Card>
