@@ -30,6 +30,7 @@ import AdminAuditLogs from "./pages/admin/AuditLogs";
 import TravelerDashboard from "./pages/traveler/Dashboard";
 import AvailablePackages from "./pages/traveler/AvailablePackages";
 import TripHistory from "./pages/traveler/TripHistory";
+import TravelerAffidavit from "./pages/traveler/TravelerAffidavit";
 import ShopperDashboard from "./pages/shopper/Dashboard";
 import AvailableRequests from "./pages/shopper/AvailableRequests";
 import MyRequests from "./pages/shopper/MyRequests";
@@ -187,6 +188,11 @@ const App = () => (
             <Route path="/traveler/history" element={
               <ProtectedRoute>
                 <TripHistory />
+              </ProtectedRoute>
+            } />
+            <Route path="/traveler/affidavit" element={
+              <ProtectedRoute>
+                <TravelerAffidavit />
               </ProtectedRoute>
             } />
             
