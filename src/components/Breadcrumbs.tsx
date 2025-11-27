@@ -17,6 +17,15 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
   const maxDepth = 5; // Maximum expected depth for scaling
   const progressPercentage = Math.min((totalDepth / maxDepth) * 100, 100);
 
+  // Define milestone markers (key navigation levels)
+  const milestones = [
+    { level: 1, label: "Inicio", position: 20 },
+    { level: 2, label: "Sección", position: 40 },
+    { level: 3, label: "Subsección", position: 60 },
+    { level: 4, label: "Detalle", position: 80 },
+    { level: 5, label: "Profundo", position: 100 },
+  ];
+
   return (
     <nav 
       aria-label="breadcrumb" 
@@ -24,14 +33,88 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
     >
       {/* Progress Bar Indicator */}
       <div className="flex items-center gap-3">
-        <div className="flex-1 relative group">
+        <div className="flex-1 relative group pb-6">
           <Progress 
             value={progressPercentage} 
             className="h-1.5 animate-scale-in transition-all duration-300 group-hover:h-2"
           />
+          
+          {/* Milestone Markers */}
+          {milestones.map((milestone, index) => {
+            const isReached = totalDepth >= milestone.level;
+            const animationDelay = index * 80;
+            
+            return (
+              <div
+                key={milestone.level}
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 animate-scale-in"
+                style={{ 
+                  left: `${milestone.position}%`,
+                  animationDelay: `${animationDelay}ms`
+                }}
+              >
+                {/* Milestone dot */}
+                <div 
+                  className={`
+                    relative h-3 w-3 rounded-full border-2 transition-all duration-500 cursor-pointer
+                    ${isReached 
+                      ? 'bg-primary border-primary shadow-lg hover:scale-125 animate-pulse' 
+                      : 'bg-muted border-muted-foreground/20 hover:border-muted-foreground/40 hover:scale-110'
+                    }
+                  `}
+                  style={{
+                    animationDuration: isReached ? '2s' : 'none',
+                    boxShadow: isReached ? `0 0 12px hsl(var(--primary))` : 'none'
+                  }}
+                >
+                  {/* Inner glow for reached milestones */}
+                  {isReached && (
+                    <div className="absolute inset-0 rounded-full bg-primary opacity-30 animate-ping" style={{ animationDuration: "3s" }} />
+                  )}
+                  
+                  {/* Checkmark for completed milestones */}
+                  {isReached && totalDepth > milestone.level && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <svg className="w-2 h-2 text-primary-foreground" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+
+                {/* Milestone label */}
+                <div 
+                  className={`
+                    absolute top-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-medium transition-all duration-300
+                    ${isReached 
+                      ? 'text-primary opacity-100' 
+                      : 'text-muted-foreground/50 opacity-0 group-hover:opacity-100'
+                    }
+                  `}
+                >
+                  <div className="flex flex-col items-center gap-0.5">
+                    <span className="font-bold">L{milestone.level}</span>
+                    <span className="hidden sm:inline text-[9px]">{milestone.label}</span>
+                  </div>
+                </div>
+
+                {/* Vertical connecting line */}
+                <div 
+                  className={`
+                    absolute top-1/2 left-1/2 -translate-x-1/2 w-[1px] h-4 transition-all duration-500
+                    ${isReached 
+                      ? 'bg-primary/30' 
+                      : 'bg-muted-foreground/10'
+                    }
+                  `}
+                />
+              </div>
+            );
+          })}
+          
           {/* Animated progress dot */}
           <div 
-            className="absolute top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-primary shadow-lg transition-all duration-500 ease-out animate-pulse"
+            className="absolute top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-primary shadow-lg transition-all duration-500 ease-out animate-pulse z-10"
             style={{ 
               left: `calc(${progressPercentage}% - 5px)`,
               animationDuration: "2s",
@@ -41,6 +124,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
             {/* Inner glow */}
             <div className="absolute inset-0 rounded-full bg-primary opacity-50 animate-ping" style={{ animationDuration: "2s" }} />
           </div>
+          
           {/* Depth indicator labels */}
           <div className="absolute -bottom-5 left-0 right-0 flex justify-between text-[10px] text-muted-foreground/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             <span>Inicio</span>
