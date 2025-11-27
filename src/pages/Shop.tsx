@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Package, Star } from "lucide-react";
+import { ShoppingCart, Package } from "lucide-react";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { ChatWidget } from "@/components/ChatWidget";
 import { GuaranteeSection } from "@/components/GuaranteeSection";
@@ -92,8 +92,6 @@ export default function Shop({ onCartOpen }: ShopProps) {
     }, 300);
   };
 
-  const featuredProducts = products?.filter(p => p.featured).slice(0, 4);
-
   return (
     <>
       <NewsletterPopup />
@@ -109,106 +107,6 @@ export default function Shop({ onCartOpen }: ShopProps) {
       
       <div className="min-h-screen bg-gradient-to-b from-background to-background/95">
         <div className="container mx-auto px-4 py-8">
-          {/* Featured Products */}
-          {featuredProducts && featuredProducts.length > 0 && (
-            <div className="mb-12 animate-fade-in">
-              <div className="flex items-center gap-2 mb-6">
-                <Star className="h-5 md:h-6 w-5 md:w-6 text-primary fill-primary animate-pulse-ring" />
-                <h2 className="text-2xl md:text-3xl font-bold">Productos Destacados</h2>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                {featuredProducts.map((product, index) => {
-                  const primaryImage = product.product_images?.find((img: any) => img.is_primary)?.image_url;
-                  const allImages = product.product_images?.sort((a: any, b: any) => a.display_order - b.display_order) || [];
-                  
-                  return (
-                    <Card 
-                      key={product.id} 
-                      className="group overflow-hidden hover:shadow-2xl transition-all duration-300 border-primary/20 hover-lift animate-slide-up"
-                      style={{ animationDelay: `${index * 0.1}s` }}
-                    >
-                      <CardHeader className="p-0 relative overflow-hidden">
-                        <Badge className="absolute top-2 left-2 z-10 bg-primary/90 backdrop-blur-sm animate-bounce-subtle">
-                          Destacado
-                        </Badge>
-                        <Link to={`/product/${product.id}`}>
-                          <div className="relative h-48 sm:h-56 overflow-hidden">
-                            {primaryImage ? (
-                              <>
-                                <img
-                                  src={primaryImage}
-                                  alt={product.name}
-                                  loading="lazy"
-                                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                                />
-                                {allImages[1] && (
-                                  <img
-                                    src={allImages[1].image_url}
-                                    alt={product.name}
-                                    loading="lazy"
-                                    className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                                  />
-                                )}
-                              </>
-                            ) : (
-                              <div className="w-full h-full bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center">
-                                <Package className="h-12 md:h-16 w-12 md:w-16 text-muted-foreground" />
-                              </div>
-                            )}
-                          </div>
-                        </Link>
-                      </CardHeader>
-                      <CardContent className="p-4">
-                        <Link to={`/product/${product.id}`}>
-                          <h3 className="font-bold text-lg mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                            {product.name}
-                          </h3>
-                        </Link>
-                        {product.categories && (
-                          <Badge variant="outline" className="mb-2 text-xs">
-                            {product.categories.name}
-                          </Badge>
-                        )}
-                        <div className="flex items-center justify-between">
-                          <p className="text-2xl font-bold text-primary">
-                            S/ {Number(product.price).toFixed(2)}
-                          </p>
-                          {product.stock > 0 && (
-                            <div>
-                              {product.stock <= 5 ? (
-                                <Badge variant="destructive" className="text-xs animate-pulse">
-                                  ⚠️ {product.stock === 1 ? "Última" : `Últimas ${product.stock}`}
-                                </Badge>
-                              ) : product.stock <= 10 ? (
-                                <Badge variant="secondary" className="text-xs bg-orange-500/10 text-orange-700 border-orange-200">
-                                  🔥 {product.stock} disponibles
-                                </Badge>
-                              ) : (
-                                <span className="text-xs text-muted-foreground">
-                                  {product.stock} disponibles
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </CardContent>
-                      <CardFooter className="p-4 pt-0">
-                        <Button
-                          className="w-full shadow-md hover:shadow-lg transition-all"
-                          onClick={() => handleAddToCart(product.id)}
-                          disabled={product.stock === 0}
-                        >
-                          <ShoppingCart className="h-4 w-4 mr-2" />
-                          {product.stock === 0 ? "Agotado" : "Agregar"}
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           {/* Filters */}
           <div className="mb-8 animate-fade-in">
             <div className="flex items-center justify-between mb-6">
