@@ -148,14 +148,6 @@ export default function Profile() {
                       <span className="text-muted-foreground">
                         {vipInfo.lifetime_points || 0} puntos acumulados
                       </span>
-                      {vipInfo.discount_percentage > 0 && (
-                        <>
-                          <Separator orientation="vertical" className="h-4" />
-                          <span className="font-semibold text-primary">
-                            {vipInfo.discount_percentage}% descuento
-                          </span>
-                        </>
-                      )}
                     </div>
                   </div>
                 )}
