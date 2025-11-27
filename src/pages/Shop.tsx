@@ -84,9 +84,13 @@ export default function Shop({ onCartOpen }: ShopProps) {
 
   const handleAddToCart = async (productId: string) => {
     await addToCart.mutateAsync({ productId, quantity: 1 });
-    if (onCartOpen) {
-      onCartOpen();
-    }
+    
+    // Abrir carrito automáticamente con animación suave
+    setTimeout(() => {
+      if (onCartOpen) {
+        onCartOpen();
+      }
+    }, 300);
   };
 
   const featuredProducts = products?.filter(p => p.featured).slice(0, 4);
@@ -194,9 +198,21 @@ export default function Shop({ onCartOpen }: ShopProps) {
                             S/ {Number(product.price).toFixed(2)}
                           </p>
                           {product.stock > 0 && (
-                            <span className="text-xs text-muted-foreground">
-                              {product.stock} disponibles
-                            </span>
+                            <div>
+                              {product.stock <= 5 ? (
+                                <Badge variant="destructive" className="text-xs animate-pulse">
+                                  ⚠️ {product.stock === 1 ? "Última" : `Últimas ${product.stock}`}
+                                </Badge>
+                              ) : product.stock <= 10 ? (
+                                <Badge variant="secondary" className="text-xs bg-orange-500/10 text-orange-700 border-orange-200">
+                                  🔥 {product.stock} disponibles
+                                </Badge>
+                              ) : (
+                                <span className="text-xs text-muted-foreground">
+                                  {product.stock} disponibles
+                                </span>
+                              )}
+                            </div>
                           )}
                         </div>
                       </CardContent>
@@ -343,16 +359,28 @@ export default function Shop({ onCartOpen }: ShopProps) {
                           {product.categories.name}
                         </Badge>
                       )}
-                      <div className="flex items-center justify-between">
-                        <p className="text-2xl font-bold text-primary">
-                          S/ {Number(product.price).toFixed(2)}
-                        </p>
-                        {product.stock > 0 && (
-                          <span className="text-xs text-muted-foreground">
-                            {product.stock} disponibles
-                          </span>
-                        )}
-                      </div>
+                       <div className="flex items-center justify-between">
+                         <p className="text-2xl font-bold text-primary">
+                           S/ {Number(product.price).toFixed(2)}
+                         </p>
+                         {product.stock > 0 && (
+                           <div>
+                             {product.stock <= 5 ? (
+                               <Badge variant="destructive" className="text-xs animate-pulse">
+                                 ⚠️ {product.stock === 1 ? "Última" : `Últimas ${product.stock}`}
+                               </Badge>
+                             ) : product.stock <= 10 ? (
+                               <Badge variant="secondary" className="text-xs bg-orange-500/10 text-orange-700 border-orange-200">
+                                 🔥 {product.stock} disponibles
+                               </Badge>
+                             ) : (
+                               <span className="text-xs text-muted-foreground">
+                                 {product.stock} disponibles
+                               </span>
+                             )}
+                           </div>
+                         )}
+                       </div>
                     </CardContent>
                     <CardFooter className="p-4 pt-0">
                       <Button

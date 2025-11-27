@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +16,7 @@ import { ProductReviews } from "@/components/ProductReviews";
 import { useCart } from "@/hooks/useCart";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShopHeader } from "@/components/ShopHeader";
+import { AddToCartAnimation } from "@/components/AddToCartAnimation";
 
 interface ProductDetailProps {
   onCartOpen?: () => void;
@@ -31,6 +32,8 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedVariant, setSelectedVariant] = useState<string | null>(null);
   const [priceModifier, setPriceModifier] = useState(0);
+  const [showStickyButton, setShowStickyButton] = useState(false);
+  const [showAddToCartAnimation, setShowAddToCartAnimation] = useState(false);
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", id],
@@ -94,8 +97,15 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
     if (!id) return;
     await addToCart.mutateAsync({ productId: id, quantity });
     setQuantity(1);
+    
+    // Mostrar animación de éxito
+    setShowAddToCartAnimation(true);
+    
+    // Abrir carrito automáticamente con delay
     if (onCartOpen) {
-      onCartOpen();
+      setTimeout(() => {
+        onCartOpen();
+      }, 800);
     }
   };
 
@@ -104,6 +114,16 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
     await addToCart.mutateAsync({ productId: id, quantity });
     navigate("/checkout");
   };
+
+  // Sticky button on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowStickyButton(window.scrollY > 400);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   if (isLoading) {
     return (
@@ -167,6 +187,7 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
   return (
     <>
       <ChatWidget />
+      <AddToCartAnimation show={showAddToCartAnimation} productName={product?.name || ""} />
       
       {/* Header */}
       <ShopHeader
@@ -319,9 +340,19 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
                     </div>
                     <div className="flex-1 text-center sm:text-left">
                       <label className="text-sm font-semibold mb-2 block">Stock disponible</label>
-                      <Badge variant="outline" className="text-sm md:text-base px-3 md:px-4 py-1 md:py-2">
-                        {product.stock} unidades
-                      </Badge>
+                      {product.stock <= 5 ? (
+                        <Badge variant="destructive" className="text-sm md:text-base px-3 md:px-4 py-1 md:py-2 animate-pulse">
+                          ⚠️ {product.stock === 1 ? "Última unidad" : `Últimas ${product.stock} unidades`}
+                        </Badge>
+                      ) : product.stock <= 10 ? (
+                        <Badge variant="secondary" className="text-sm md:text-base px-3 md:px-4 py-1 md:py-2 bg-orange-500/10 text-orange-700 border-orange-200">
+                          🔥 Solo quedan {product.stock} unidades
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-sm md:text-base px-3 md:px-4 py-1 md:py-2">
+                          ✓ {product.stock} unidades disponibles
+                        </Badge>
+                      )}
                     </div>
                   </div>
 
@@ -452,7 +483,7 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
                       <p className="text-lg md:text-xl font-bold text-primary mt-2">
                         S/ {Number(relatedProduct.price).toFixed(2)}
                       </p>
-                    </CardContent>
+                     </CardContent>
                   </Card>
                 );
               })}
@@ -461,6 +492,68 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
         )}
         </div>
       </div>
+
+      {/* Sticky Add to Cart Button */}
+      {showStickyButton && product.stock > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-lg border-t shadow-2xl animate-slide-up">
+          <div className="container mx-auto px-4 py-3">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="w-12 h-12 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                  {images[0] ? (
+                    <img
+                      src={images[0].image_url}
+                      alt={product.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Package className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-semibold text-sm line-clamp-1">{product.name}</h4>
+                  <p className="text-lg font-bold text-primary">S/ {finalPrice.toFixed(2)}</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <div className="hidden sm:flex items-center gap-2 bg-muted rounded-lg px-3 py-2">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  >
+                    <Minus className="h-4 w-4" />
+                  </Button>
+                  <span className="w-8 text-center font-semibold">{quantity}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+                
+                <Button
+                  size="lg"
+                  className="shadow-lg hover:shadow-xl transition-all hover:scale-105 group"
+                  onClick={handleAddToCart}
+                  disabled={addToCart.isPending}
+                >
+                  <ShoppingCart className="h-5 w-5 mr-2 group-hover:rotate-12 transition-transform" />
+                  <span className="hidden sm:inline">Agregar al Carrito</span>
+                  <span className="sm:hidden">Agregar</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
