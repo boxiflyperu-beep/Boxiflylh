@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, CreditCard, Truck, Shield, CheckCircle, Package, MapPin, Clock, Check, X } from "lucide-react";
+import { ArrowLeft, CreditCard, Truck, Shield, CheckCircle, Package, MapPin, Clock, Check, X, Gift } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { CouponInput } from "@/components/CouponInput";
@@ -20,6 +20,7 @@ import { useGeolocation } from "@/hooks/useGeolocation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AddressMapPicker } from "@/components/AddressMapPicker";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Slider } from "@/components/ui/slider";
 import { z } from "zod";
 
 // Validation schemas
@@ -53,6 +54,7 @@ export default function Checkout() {
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState("");
   const [showCoupon, setShowCoupon] = useState(false);
+  const [pointsToUse, setPointsToUse] = useState(0);
   
   // Real-time validation states
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
@@ -174,6 +176,21 @@ export default function Checkout() {
   const cartItems = user ? authCartItems : guestCartItems;
   const isLoading = user ? isLoadingAuth : isLoadingGuest;
 
+  // Fetch user's loyalty points if authenticated
+  const { data: userPoints } = useQuery({
+    queryKey: ["loyalty-points", user?.id],
+    queryFn: async () => {
+      if (!user) return 0;
+      
+      const { data, error } = await supabase
+        .rpc("get_user_points_balance", { p_user_id: user.id });
+
+      if (error) throw error;
+      return data || 0;
+    },
+    enabled: !!user,
+  });
+
   const createOrder = useMutation({
     mutationFn: async () => {
       if (!cartItems || cartItems.length === 0) return;
@@ -196,7 +213,8 @@ export default function Checkout() {
         return sum + (Number(item.products?.price || 0) * item.quantity);
       }, 0);
 
-      const finalTotal = orderTotal - couponDiscount;
+      const pointsDiscount = pointsToUse; // 1 point = S/1
+      const finalTotal = orderTotal - couponDiscount - pointsDiscount;
 
       // For guest checkout, store order with guest info in notes
       const guestInfo = !user ? `\nPedido de invitado:\nNombre: ${guestName}\nEmail: ${guestEmail}\nTeléfono: ${guestPhone}` : "";
@@ -234,6 +252,25 @@ export default function Checkout() {
         .insert(orderItems);
 
       if (itemsError) throw itemsError;
+
+      // Register points spent if applicable
+      if (user && pointsToUse > 0) {
+        const { error: pointsError } = await supabase
+          .from("loyalty_points")
+          .insert({
+            user_id: user.id,
+            order_id: order.id,
+            points_spent: pointsToUse,
+            points_balance: -pointsToUse,
+            transaction_type: "spent",
+            description: `Puntos usados en pedido #${order.id.slice(0, 8)}`,
+          });
+
+        if (pointsError) {
+          console.error("Error registering points:", pointsError);
+          // Don't fail the order if points registration fails
+        }
+      }
 
       // Send confirmation email
       try {
@@ -319,8 +356,12 @@ export default function Checkout() {
     return sum + (Number(item.products?.price || 0) * item.quantity);
   }, 0) || 0;
 
-  const total = subtotal - couponDiscount;
+  const pointsDiscount = pointsToUse; // 1 point = S/1
+  const total = subtotal - couponDiscount - pointsDiscount;
   const itemCount = cartItems?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+
+  // Calculate max points that can be used (can't exceed total)
+  const maxPointsUsable = Math.min(userPoints || 0, Math.floor(subtotal - couponDiscount));
 
   const handleCouponApplied = (discount: number, code: string) => {
     setCouponDiscount(discount);
@@ -756,6 +797,62 @@ export default function Checkout() {
                 
                 <Separator />
                 
+                {/* Loyalty Points Redemption */}
+                {user && userPoints > 0 && (
+                  <div className="space-y-3 p-4 bg-gradient-to-br from-primary/5 to-primary/10 rounded-lg border border-primary/20 animate-fade-in">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Gift className="h-4 w-4 text-primary" />
+                        <span className="text-sm font-semibold">Puntos de fidelidad</span>
+                      </div>
+                      <Badge variant="secondary" className="font-mono">
+                        {userPoints} pts
+                      </Badge>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-xs text-muted-foreground">
+                        <span>Usar puntos (1 punto = S/1)</span>
+                        <span>Máximo: {maxPointsUsable} pts</span>
+                      </div>
+                      
+                      <Slider
+                        value={[pointsToUse]}
+                        onValueChange={(value) => setPointsToUse(value[0])}
+                        max={maxPointsUsable}
+                        step={1}
+                        className="w-full"
+                        disabled={maxPointsUsable === 0}
+                      />
+                      
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-xs text-muted-foreground">
+                          Puntos a usar:
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg font-bold text-primary">
+                            {pointsToUse}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            pts
+                          </span>
+                        </div>
+                      </div>
+                      
+                      {pointsToUse > 0 && (
+                        <div className="flex justify-between text-xs pt-2 border-t">
+                          <span className="text-success font-medium">Descuento:</span>
+                          <span className="text-success font-bold">-S/ {pointsToUse.toFixed(2)}</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <p className="text-xs text-muted-foreground">
+                      Los puntos usados se descontarán después de confirmar tu pedido
+                    </p>
+                  </div>
+                )}
+
                 {/* Coupon Input - Discrete */}
                 {!showCoupon ? (
                   <Button 
@@ -787,8 +884,18 @@ export default function Checkout() {
                   
                   {couponDiscount > 0 && (
                     <div className="flex justify-between text-sm text-success animate-fade-in">
-                      <span>Descuento</span>
+                      <span>Descuento cupón</span>
                       <span className="font-medium">-S/ {couponDiscount.toFixed(2)}</span>
+                    </div>
+                  )}
+                  
+                  {pointsToUse > 0 && (
+                    <div className="flex justify-between text-sm text-success animate-fade-in">
+                      <span className="flex items-center gap-1">
+                        <Gift className="h-3 w-3" />
+                        Descuento puntos
+                      </span>
+                      <span className="font-medium">-S/ {pointsDiscount.toFixed(2)}</span>
                     </div>
                   )}
                   
