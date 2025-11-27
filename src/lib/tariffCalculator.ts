@@ -180,8 +180,8 @@ export const calculatePackageTariff = async (
       customsHandlingCost = customsRate?.fee || 0;
     }
 
-    // 4. Valor CIF = Valor declarado + Transporte + Manejo Aduanal + Programa Garantía
-    const cifValue = declaredValue + transportCost + customsHandlingCost + guaranteeCost;
+    // 4. Valor CIF = Valor declarado + Transporte + Manejo Aduanal (SIN Garantía)
+    const cifValue = declaredValue + transportCost + customsHandlingCost;
 
     // 5. Impuestos (según tax_threshold y customs_percentage del Admin)
     const taxThreshold = activeTariff.tax_threshold || 200;
@@ -222,8 +222,8 @@ export const calculatePackageTariff = async (
   // 3. Manejo de Aduanas según tabla Aeropost
   const customsHandlingCost = calculateAeropostCustomsHandling(declaredValue);
 
-  // 4. Valor CIF = Valor declarado + Transporte + Manejo Aduanal + Programa Garantía
-  const cifValue = declaredValue + transportCost + customsHandlingCost + guaranteeCost;
+  // 4. Valor CIF = Valor declarado + Transporte + Manejo Aduanal (SIN Garantía)
+  const cifValue = declaredValue + transportCost + customsHandlingCost;
 
   // 5. Impuestos (18% del CIF si CIF > $200, sino 0)
   const taxThreshold = 200;
