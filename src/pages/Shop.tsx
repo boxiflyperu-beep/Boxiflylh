@@ -8,19 +8,19 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { ShoppingCart, Package, Search, Star, TrendingUp, MapPin } from "lucide-react";
-import { useAuth } from "@/lib/auth";
-import { useToast } from "@/hooks/use-toast";
 import { TrustBadges } from "@/components/TrustBadges";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { ChatWidget } from "@/components/ChatWidget";
 import { GuaranteeSection } from "@/components/GuaranteeSection";
-import { useGuestCart } from "@/hooks/useGuestCart";
+import { useCart } from "@/hooks/useCart";
 import { CartButton } from "@/components/CartButton";
 
-export default function Shop() {
-  const { user } = useAuth();
-  const { toast } = useToast();
-  const { addToGuestCart } = useGuestCart();
+interface ShopProps {
+  onCartOpen?: () => void;
+}
+
+export default function Shop({ onCartOpen }: ShopProps) {
+  const { addToCart } = useCart();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
@@ -83,39 +83,10 @@ export default function Shop() {
     product.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const addToCart = async (productId: string, productName: string) => {
-    if (!user) {
-      // Guest cart
-      addToGuestCart(productId, 1);
-      toast({
-        title: "¡Agregado!",
-        description: `${productName} se agregó a tu carrito`,
-      });
-      return;
-    }
-
-    // Authenticated cart
-    const { error } = await supabase
-      .from("cart_items")
-      .upsert({
-        user_id: user.id,
-        product_id: productId,
-        quantity: 1,
-      }, {
-        onConflict: "user_id,product_id",
-      });
-
-    if (error) {
-      toast({
-        title: "Error",
-        description: "No se pudo agregar al carrito",
-        variant: "destructive",
-      });
-    } else {
-      toast({
-        title: "¡Agregado!",
-        description: `${productName} se agregó a tu carrito`,
-      });
+  const handleAddToCart = async (productId: string) => {
+    await addToCart.mutateAsync({ productId, quantity: 1 });
+    if (onCartOpen) {
+      onCartOpen();
     }
   };
 
@@ -228,7 +199,7 @@ export default function Shop() {
                       <CardFooter className="p-4 pt-0">
                         <Button
                           className="w-full shadow-md hover:shadow-lg transition-all"
-                          onClick={() => addToCart(product.id, product.name)}
+                          onClick={() => handleAddToCart(product.id)}
                           disabled={product.stock === 0}
                         >
                           <ShoppingCart className="h-4 w-4 mr-2" />
@@ -398,7 +369,7 @@ export default function Shop() {
                     <CardFooter className="p-4 pt-0">
                       <Button
                         className="w-full shadow-md hover:shadow-lg transition-all hover-lift"
-                        onClick={() => addToCart(product.id, product.name)}
+                        onClick={() => handleAddToCart(product.id)}
                         disabled={product.stock === 0}
                       >
                         <ShoppingCart className="h-4 w-4 mr-2" />

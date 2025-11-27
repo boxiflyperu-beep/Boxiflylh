@@ -1,25 +1,30 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, ShoppingCart, Package, Plus, Minus, Truck, Shield, RotateCcw, Star } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Package, Plus, Minus, Truck, Shield, RotateCcw, Star, Zap } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { ProductVariantSelector } from "@/components/ProductVariantSelector";
 import { ChatWidget } from "@/components/ChatWidget";
 import { ProductReviewForm } from "@/components/ProductReviewForm";
 import { ProductReviews } from "@/components/ProductReviews";
-import { useGuestCart } from "@/hooks/useGuestCart";
+import { useCart } from "@/hooks/useCart";
 
-export default function ProductDetail() {
+interface ProductDetailProps {
+  onCartOpen?: () => void;
+}
+
+export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
   const { id } = useParams();
   const { user } = useAuth();
   const { toast } = useToast();
-  const { addToGuestCart } = useGuestCart();
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedVariant, setSelectedVariant] = useState<string | null>(null);
@@ -83,42 +88,19 @@ export default function ProductDetail() {
     enabled: !!product?.category_id && !!id,
   });
 
-  const addToCart = async () => {
-    if (!user) {
-      // Guest checkout - add to localStorage
-      addToGuestCart(id!, quantity);
-      toast({
-        title: "¡Agregado al carrito!",
-        description: `${quantity} unidad(es) de ${product?.name}`,
-      });
-      setQuantity(1);
-      return;
+  const handleAddToCart = async () => {
+    if (!id) return;
+    await addToCart.mutateAsync({ productId: id, quantity });
+    setQuantity(1);
+    if (onCartOpen) {
+      onCartOpen();
     }
+  };
 
-    // Authenticated user - add to database
-    const { error } = await supabase
-      .from("cart_items")
-      .upsert({
-        user_id: user.id,
-        product_id: id!,
-        quantity: quantity,
-      }, {
-        onConflict: "user_id,product_id",
-      });
-
-    if (error) {
-      toast({
-        title: "Error",
-        description: "No se pudo agregar al carrito",
-        variant: "destructive",
-      });
-    } else {
-      toast({
-        title: "¡Agregado al carrito!",
-        description: `${quantity} unidad(es) de ${product?.name}`,
-      });
-      setQuantity(1);
-    }
+  const handleBuyNow = async () => {
+    if (!id) return;
+    await addToCart.mutateAsync({ productId: id, quantity });
+    navigate("/checkout");
   };
 
   if (isLoading) {
@@ -328,14 +310,25 @@ export default function ProductDetail() {
                     </div>
                   </div>
 
-                  <div className="flex gap-3">
-                    <Button 
-                      size="lg" 
-                      className="flex-1 h-12 md:h-14 text-base md:text-lg shadow-lg hover:shadow-xl hover-lift" 
-                      onClick={addToCart}
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="w-full h-14 text-base transition-all hover-lift group"
+                      onClick={handleAddToCart}
+                      disabled={addToCart.isPending || (product.stock === 0)}
                     >
-                      <ShoppingCart className="h-5 w-5 mr-2" />
-                      Agregar al Carrito
+                      <ShoppingCart className="h-5 w-5 mr-2 group-hover:scale-110 transition-transform" />
+                      {addToCart.isPending ? "Agregando..." : "Agregar"}
+                    </Button>
+                    <Button
+                      size="lg"
+                      className="w-full h-14 text-base shadow-lg hover:shadow-xl transition-all hover-lift group"
+                      onClick={handleBuyNow}
+                      disabled={addToCart.isPending || (product.stock === 0)}
+                    >
+                      <Zap className="h-5 w-5 mr-2 group-hover:scale-110 transition-transform" />
+                      Comprar Ahora
                     </Button>
                   </div>
                 </>
@@ -437,11 +430,11 @@ export default function ProductDetail() {
                     </Link>
                     <CardContent className="p-3 md:p-4">
                       <Link to={`/product/${relatedProduct.id}`}>
-                        <h3 className="font-semibold text-sm md:text-base mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                        <h3 className="font-semibold text-sm md:text-base line-clamp-2 group-hover:text-primary transition-colors">
                           {relatedProduct.name}
                         </h3>
                       </Link>
-                      <p className="text-lg md:text-xl font-bold text-primary">
+                      <p className="text-lg md:text-xl font-bold text-primary mt-2">
                         S/ {Number(relatedProduct.price).toFixed(2)}
                       </p>
                     </CardContent>
@@ -451,8 +444,8 @@ export default function ProductDetail() {
             </div>
           </div>
         )}
+        </div>
       </div>
-    </div>
     </>
   );
 }
