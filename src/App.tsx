@@ -52,6 +52,7 @@ import KYCVerification from "./pages/admin/KYCVerification";
 import ShippingCoverage from "./pages/ShippingCoverage";
 import TrackOrder from "./pages/TrackOrder";
 import OrderConfirmation from "./pages/OrderConfirmation";
+import LoyaltyPoints from "./pages/customer/LoyaltyPoints";
 
 const queryClient = new QueryClient();
 
@@ -274,6 +275,13 @@ const App = () => {
             <Route path="/customer/shopping-requests" element={
               <ProtectedRoute requiredRole="customer">
                 <CustomerShoppingRequests />
+              </ProtectedRoute>
+            } />
+            
+            {/* Loyalty Points Route */}
+            <Route path="/customer/loyalty-points" element={
+              <ProtectedRoute requiredRole="customer">
+                <LoyaltyPoints />
               </ProtectedRoute>
             } />
             
