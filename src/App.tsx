@@ -8,6 +8,7 @@ import { AuthProvider } from "@/lib/auth";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { CartButton } from "@/components/CartButton";
 import { CartDrawer } from "@/components/CartDrawer";
+import { useLoyaltyNotifications } from "@/hooks/useLoyaltyNotifications";
 import Index from "./pages/Index";
 import Landing from "./pages/Landing";
 import Auth from "./pages/Auth";
@@ -58,9 +59,260 @@ import VIPBenefits from "./pages/customer/VIPBenefits";
 
 const queryClient = new QueryClient();
 
-const App = () => {
+function AppContent() {
   const [cartOpen, setCartOpen] = useState(false);
+  
+  // Enable real-time loyalty points notifications
+  useLoyaltyNotifications();
 
+  return (
+    <>
+      <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
+      
+      <Routes>
+        {/* Main routes */}
+        <Route path="/landing" element={<Landing />} />
+        <Route path="/" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
+        <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
+        <Route path="/dashboard" element={<Index />} />
+        <Route path="/auth" element={<Auth />} />
+        
+        {/* E-commerce Routes */}
+        <Route path="/product/:id" element={<ProductDetail onCartOpen={() => setCartOpen(true)} />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-confirmation" element={<OrderConfirmation />} />
+        <Route path="/track-order" element={<TrackOrder />} />
+        <Route path="/my-orders" element={
+          <ProtectedRoute>
+            <MyOrders />
+          </ProtectedRoute>
+        } />
+        
+        {/* Customer Routes */}
+        <Route path="/new-prealert" element={
+          <ProtectedRoute requiredRole="customer">
+            <NewPrealert />
+          </ProtectedRoute>
+        } />
+        <Route path="/package/:id" element={
+          <ProtectedRoute>
+            <PackageDetail />
+          </ProtectedRoute>
+        } />
+        <Route path="/payment/:id" element={
+          <ProtectedRoute requiredRole="customer">
+            <Payment />
+          </ProtectedRoute>
+        } />
+        <Route path="/customer/disputes" element={
+          <ProtectedRoute requiredRole="customer">
+            <Disputes />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/warehouse/consolidation" element={
+          <ProtectedRoute requiredRole="warehouse">
+            <Consolidation />
+          </ProtectedRoute>
+        } />
+        <Route path="/warehouse/international-tracking" element={
+          <ProtectedRoute requiredRole="warehouse">
+            <InternationalTracking />
+          </ProtectedRoute>
+        } />
+        <Route path="/warehouse/packages" element={
+          <ProtectedRoute allowedRoles={['warehouse', 'admin']}>
+            <PackageHistory />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/admin/tariffs" element={
+          <ProtectedRoute requiredRole="admin">
+            <TariffManagement />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/b2b-rates" element={
+          <ProtectedRoute requiredRole="admin">
+            <B2BRatesManagement />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/users" element={
+          <ProtectedRoute requiredRole="admin">
+            <UserManagement />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/packages" element={
+          <ProtectedRoute requiredRole="admin">
+            <PackageHistory />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/whatsapp" element={
+          <ProtectedRoute requiredRole="admin">
+            <WhatsAppSimulator />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/whatsapp-history" element={
+          <ProtectedRoute requiredRole="admin">
+            <WhatsAppHistory />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/disputes" element={
+          <ProtectedRoute requiredRole="admin">
+            <DisputeManagement />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/reports" element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminReports />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/audit-logs" element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminAuditLogs />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/shopper-verification" element={
+          <ProtectedRoute requiredRole="admin">
+            <ShopperVerification />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/kyc-verification" element={
+          <ProtectedRoute requiredRole="admin">
+            <KYCVerification />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/warehouse/inventory" element={
+          <ProtectedRoute allowedRoles={['warehouse', 'admin']}>
+            <WarehouseInventory />
+          </ProtectedRoute>
+        } />
+        <Route path="/warehouse/incidents" element={
+          <ProtectedRoute allowedRoles={['warehouse', 'admin']}>
+            <WarehouseIncidents />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/b2b/bulk-upload" element={
+          <ProtectedRoute requiredRole="b2b">
+            <B2BBulkUpload />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/traveler" element={
+          <ProtectedRoute>
+            <TravelerDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/traveler/dashboard" element={
+          <ProtectedRoute>
+            <TravelerDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/traveler/available" element={
+          <ProtectedRoute>
+            <AvailablePackages />
+          </ProtectedRoute>
+        } />
+        <Route path="/traveler/history" element={
+          <ProtectedRoute>
+            <TripHistory />
+          </ProtectedRoute>
+        } />
+        <Route path="/traveler/affidavit" element={
+          <ProtectedRoute>
+            <TravelerAffidavit />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/shopper" element={
+          <ProtectedRoute>
+            <ShopperDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/shopper/dashboard" element={
+          <ProtectedRoute>
+            <ShopperDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/shopper/available" element={
+          <ProtectedRoute>
+            <AvailableRequests />
+          </ProtectedRoute>
+        } />
+        <Route path="/shopper/my-requests" element={
+          <ProtectedRoute>
+            <MyRequests />
+          </ProtectedRoute>
+        } />
+        
+        {/* E-commerce Admin Routes */}
+        <Route path="/admin/products" element={
+          <ProtectedRoute allowedRoles={['admin', 'warehouse']}>
+            <ProductsManagement />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/orders" element={
+          <ProtectedRoute allowedRoles={['admin', 'warehouse']}>
+            <OrdersManagement />
+          </ProtectedRoute>
+        } />
+        
+        {/* Referrals Routes */}
+        <Route path="/customer/referrals" element={
+          <ProtectedRoute requiredRole="customer">
+            <CustomerReferrals />
+          </ProtectedRoute>
+        } />
+        <Route path="/b2b/referrals" element={
+          <ProtectedRoute requiredRole="b2b">
+            <B2BReferrals />
+          </ProtectedRoute>
+        } />
+
+        {/* Shopping Requests Routes */}
+        <Route path="/customer/shopping-requests" element={
+          <ProtectedRoute requiredRole="customer">
+            <CustomerShoppingRequests />
+          </ProtectedRoute>
+        } />
+        
+        {/* Loyalty Points Route */}
+        <Route path="/customer/loyalty-points" element={
+          <ProtectedRoute requiredRole="customer">
+            <LoyaltyPoints />
+          </ProtectedRoute>
+        } />
+        
+        {/* Profile Route */}
+        <Route path="/customer/profile" element={
+          <ProtectedRoute requiredRole="customer">
+            <Profile />
+          </ProtectedRoute>
+        } />
+        
+        {/* VIP Benefits Route */}
+        <Route path="/customer/vip-benefits" element={
+          <ProtectedRoute requiredRole="customer">
+            <VIPBenefits />
+          </ProtectedRoute>
+        } />
+        
+        {/* Shipping Coverage */}
+        <Route path="/shipping-coverage" element={<ShippingCoverage />} />
+        
+        {/* Track Order for Guests */}
+        <Route path="/track-order" element={<TrackOrder />} />
+        
+        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
+}
+
+const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -69,247 +321,7 @@ const App = () => {
 
         <BrowserRouter>
           <AuthProvider>
-            <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
-            
-            <Routes>
-            {/* Main routes */}
-            <Route path="/landing" element={<Landing />} />
-            <Route path="/" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
-            <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
-            <Route path="/dashboard" element={<Index />} />
-            <Route path="/auth" element={<Auth />} />
-            
-            {/* E-commerce Routes */}
-            <Route path="/product/:id" element={<ProductDetail onCartOpen={() => setCartOpen(true)} />} />
-            <Route path="/cart" element={<Cart />} />
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/order-confirmation" element={<OrderConfirmation />} />
-            <Route path="/track-order" element={<TrackOrder />} />
-            <Route path="/my-orders" element={
-              <ProtectedRoute>
-                <MyOrders />
-              </ProtectedRoute>
-            } />
-            
-            {/* Customer Routes */}
-            <Route path="/new-prealert" element={
-              <ProtectedRoute requiredRole="customer">
-                <NewPrealert />
-              </ProtectedRoute>
-            } />
-            <Route path="/package/:id" element={
-              <ProtectedRoute>
-                <PackageDetail />
-              </ProtectedRoute>
-            } />
-            <Route path="/payment/:id" element={
-              <ProtectedRoute requiredRole="customer">
-                <Payment />
-              </ProtectedRoute>
-            } />
-            <Route path="/customer/disputes" element={
-              <ProtectedRoute requiredRole="customer">
-                <Disputes />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/warehouse/consolidation" element={
-              <ProtectedRoute requiredRole="warehouse">
-                <Consolidation />
-              </ProtectedRoute>
-            } />
-            <Route path="/warehouse/international-tracking" element={
-              <ProtectedRoute requiredRole="warehouse">
-                <InternationalTracking />
-              </ProtectedRoute>
-            } />
-            <Route path="/warehouse/packages" element={
-              <ProtectedRoute allowedRoles={['warehouse', 'admin']}>
-                <PackageHistory />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/admin/tariffs" element={
-              <ProtectedRoute requiredRole="admin">
-                <TariffManagement />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/b2b-rates" element={
-              <ProtectedRoute requiredRole="admin">
-                <B2BRatesManagement />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/users" element={
-              <ProtectedRoute requiredRole="admin">
-                <UserManagement />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/packages" element={
-              <ProtectedRoute requiredRole="admin">
-                <PackageHistory />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/whatsapp" element={
-              <ProtectedRoute requiredRole="admin">
-                <WhatsAppSimulator />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/whatsapp-history" element={
-              <ProtectedRoute requiredRole="admin">
-                <WhatsAppHistory />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/disputes" element={
-              <ProtectedRoute requiredRole="admin">
-                <DisputeManagement />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/reports" element={
-              <ProtectedRoute requiredRole="admin">
-                <AdminReports />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/audit-logs" element={
-              <ProtectedRoute requiredRole="admin">
-                <AdminAuditLogs />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/shopper-verification" element={
-              <ProtectedRoute requiredRole="admin">
-                <ShopperVerification />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/kyc-verification" element={
-              <ProtectedRoute requiredRole="admin">
-                <KYCVerification />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/warehouse/inventory" element={
-              <ProtectedRoute allowedRoles={['warehouse', 'admin']}>
-                <WarehouseInventory />
-              </ProtectedRoute>
-            } />
-            <Route path="/warehouse/incidents" element={
-              <ProtectedRoute allowedRoles={['warehouse', 'admin']}>
-                <WarehouseIncidents />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/b2b/bulk-upload" element={
-              <ProtectedRoute requiredRole="b2b">
-                <B2BBulkUpload />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/traveler" element={
-              <ProtectedRoute>
-                <TravelerDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/traveler/dashboard" element={
-              <ProtectedRoute>
-                <TravelerDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/traveler/available" element={
-              <ProtectedRoute>
-                <AvailablePackages />
-              </ProtectedRoute>
-            } />
-            <Route path="/traveler/history" element={
-              <ProtectedRoute>
-                <TripHistory />
-              </ProtectedRoute>
-            } />
-            <Route path="/traveler/affidavit" element={
-              <ProtectedRoute>
-                <TravelerAffidavit />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/shopper" element={
-              <ProtectedRoute>
-                <ShopperDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/shopper/dashboard" element={
-              <ProtectedRoute>
-                <ShopperDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/shopper/available" element={
-              <ProtectedRoute>
-                <AvailableRequests />
-              </ProtectedRoute>
-            } />
-            <Route path="/shopper/my-requests" element={
-              <ProtectedRoute>
-                <MyRequests />
-              </ProtectedRoute>
-            } />
-            
-            {/* E-commerce Admin Routes */}
-            <Route path="/admin/products" element={
-              <ProtectedRoute allowedRoles={['admin', 'warehouse']}>
-                <ProductsManagement />
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/orders" element={
-              <ProtectedRoute allowedRoles={['admin', 'warehouse']}>
-                <OrdersManagement />
-              </ProtectedRoute>
-            } />
-            
-            {/* Referrals Routes */}
-            <Route path="/customer/referrals" element={
-              <ProtectedRoute requiredRole="customer">
-                <CustomerReferrals />
-              </ProtectedRoute>
-            } />
-            <Route path="/b2b/referrals" element={
-              <ProtectedRoute requiredRole="b2b">
-                <B2BReferrals />
-              </ProtectedRoute>
-            } />
-
-            {/* Shopping Requests Routes */}
-            <Route path="/customer/shopping-requests" element={
-              <ProtectedRoute requiredRole="customer">
-                <CustomerShoppingRequests />
-              </ProtectedRoute>
-            } />
-            
-            {/* Loyalty Points Route */}
-            <Route path="/customer/loyalty-points" element={
-              <ProtectedRoute requiredRole="customer">
-                <LoyaltyPoints />
-              </ProtectedRoute>
-            } />
-            
-            {/* Profile Route */}
-            <Route path="/customer/profile" element={
-              <ProtectedRoute requiredRole="customer">
-                <Profile />
-              </ProtectedRoute>
-            } />
-            
-            {/* VIP Benefits Route */}
-            <Route path="/customer/vip-benefits" element={
-              <ProtectedRoute requiredRole="customer">
-                <VIPBenefits />
-              </ProtectedRoute>
-            } />
-            
-            {/* Shipping Coverage */}
-            <Route path="/shipping-coverage" element={<ShippingCoverage />} />
-            
-            {/* Track Order for Guests */}
-            <Route path="/track-order" element={<TrackOrder />} />
-            
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+            <AppContent />
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
