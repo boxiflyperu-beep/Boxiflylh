@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculatePackageTariff } from "@/lib/tariffCalculator";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function ShippingCalculator() {
   const [weight, setWeight] = useState("");
@@ -14,6 +15,31 @@ export default function ShippingCalculator() {
   const [declaredValue, setDeclaredValue] = useState("");
   const [calculating, setCalculating] = useState(false);
   const [result, setResult] = useState<any>(null);
+
+  // Listen for real-time updates to tariffs
+  useEffect(() => {
+    const channel = supabase
+      .channel('tariff-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'tariffs'
+        },
+        () => {
+          // Recalculate if we have current values
+          if (weight && declaredValue) {
+            handleCalculate();
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [weight, declaredValue, weightUnit]);
 
   const handleCalculate = async () => {
     if (!weight || !declaredValue) {
