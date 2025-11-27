@@ -397,6 +397,8 @@ export type Database = {
       orders: {
         Row: {
           created_at: string
+          customer_email: string | null
+          customer_phone: string | null
           id: string
           notes: string | null
           payment_method: string | null
@@ -411,6 +413,8 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          customer_email?: string | null
+          customer_phone?: string | null
           id?: string
           notes?: string | null
           payment_method?: string | null
@@ -425,6 +429,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          customer_email?: string | null
+          customer_phone?: string | null
           id?: string
           notes?: string | null
           payment_method?: string | null

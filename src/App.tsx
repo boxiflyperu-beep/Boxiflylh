@@ -47,6 +47,7 @@ import CustomerShoppingRequests from "./pages/customer/ShoppingRequests";
 import ShopperVerification from "./pages/admin/ShopperVerification";
 import KYCVerification from "./pages/admin/KYCVerification";
 import ShippingCoverage from "./pages/ShippingCoverage";
+import TrackOrder from "./pages/TrackOrder";
 
 const queryClient = new QueryClient();
 
@@ -261,6 +262,9 @@ const App = () => (
             
             {/* Shipping Coverage */}
             <Route path="/shipping-coverage" element={<ShippingCoverage />} />
+            
+            {/* Track Order for Guests */}
+            <Route path="/track-order" element={<TrackOrder />} />
             
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
