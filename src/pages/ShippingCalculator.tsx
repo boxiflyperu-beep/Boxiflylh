@@ -175,7 +175,7 @@ export default function ShippingCalculator() {
                   <div className="divide-y">
                     <div className="flex justify-between items-center px-4 py-3">
                       <span className="text-sm text-muted-foreground">
-                        Transporte ({result.calculation_details.weight} kg × ${result.calculation_details.rate_per_kg}/kg)
+                        Transporte ({result.calculation_details.weight} kg)
                       </span>
                       <span className="font-semibold">${result.weight_cost.toFixed(2)}</span>
                     </div>
@@ -187,7 +187,7 @@ export default function ShippingCalculator() {
                     </div>
                     <div className="flex justify-between items-center px-4 py-3">
                       <span className="text-sm text-muted-foreground">
-                        Manejo de Aduanas ({result.calculation_details.customs_handling_fee}%)
+                        Manejo de Aduanas
                       </span>
                       <span className="font-semibold">${result.customs_handling_cost.toFixed(2)}</span>
                     </div>

@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, DollarSign, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import type { WeightRate, CustomsHandlingRate, GuaranteeRate } from '@/lib/tariffCalculator';
 
 interface CustomCharge {
   name: string;
@@ -22,7 +23,11 @@ interface Tariff {
   base_rate_per_kg: number;
   customs_percentage: number;
   delivery_fee: number;
+  tax_threshold: number;
   custom_charges: CustomCharge[];
+  weight_rates: WeightRate[];
+  customs_handling_rates: CustomsHandlingRate[];
+  guarantee_rates: GuaranteeRate[];
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -38,7 +43,11 @@ const TariffManagement = () => {
     base_rate_per_kg: '',
     customs_percentage: '',
     delivery_fee: '',
+    tax_threshold: '200',
     custom_charges: [] as CustomCharge[],
+    weight_rates: [] as WeightRate[],
+    customs_handling_rates: [] as CustomsHandlingRate[],
+    guarantee_rates: [] as GuaranteeRate[],
     is_active: true
   });
 
@@ -55,7 +64,11 @@ const TariffManagement = () => {
     if (!error && data) {
       const mappedTariffs = data.map(t => ({
         ...t,
-        custom_charges: (t.custom_charges as any as CustomCharge[]) || []
+        custom_charges: (t.custom_charges as any as CustomCharge[]) || [],
+        weight_rates: (t.weight_rates as any as WeightRate[]) || [],
+        customs_handling_rates: (t.customs_handling_rates as any as CustomsHandlingRate[]) || [],
+        guarantee_rates: (t.guarantee_rates as any as GuaranteeRate[]) || [],
+        tax_threshold: t.tax_threshold || 200
       }));
       setTariffs(mappedTariffs);
     }
@@ -69,7 +82,11 @@ const TariffManagement = () => {
         base_rate_per_kg: tariff.base_rate_per_kg.toString(),
         customs_percentage: tariff.customs_percentage.toString(),
         delivery_fee: tariff.delivery_fee.toString(),
+        tax_threshold: (tariff.tax_threshold || 200).toString(),
         custom_charges: tariff.custom_charges || [],
+        weight_rates: tariff.weight_rates || [],
+        customs_handling_rates: tariff.customs_handling_rates || [],
+        guarantee_rates: tariff.guarantee_rates || [],
         is_active: tariff.is_active
       });
     } else {
@@ -79,7 +96,11 @@ const TariffManagement = () => {
         base_rate_per_kg: '',
         customs_percentage: '',
         delivery_fee: '',
+        tax_threshold: '200',
         custom_charges: [],
+        weight_rates: [],
+        customs_handling_rates: [],
+        guarantee_rates: [],
         is_active: true
       });
     }
@@ -87,10 +108,10 @@ const TariffManagement = () => {
   };
 
   const handleSubmit = async () => {
-    if (!formData.name || !formData.base_rate_per_kg || !formData.customs_percentage || !formData.delivery_fee) {
+    if (!formData.name) {
       toast({
         title: "Campos requeridos",
-        description: "Por favor completa todos los campos",
+        description: "Por favor ingresa el nombre de la tarifa",
         variant: "destructive"
       });
       return;
@@ -98,16 +119,19 @@ const TariffManagement = () => {
 
     const tariffData: any = {
       name: formData.name,
-      base_rate_per_kg: parseFloat(formData.base_rate_per_kg),
-      customs_percentage: parseFloat(formData.customs_percentage),
-      delivery_fee: parseFloat(formData.delivery_fee),
+      base_rate_per_kg: parseFloat(formData.base_rate_per_kg) || 0,
+      customs_percentage: parseFloat(formData.customs_percentage) || 0,
+      delivery_fee: parseFloat(formData.delivery_fee) || 0,
+      tax_threshold: parseFloat(formData.tax_threshold) || 200,
       custom_charges: formData.custom_charges,
+      weight_rates: formData.weight_rates,
+      customs_handling_rates: formData.customs_handling_rates,
+      guarantee_rates: formData.guarantee_rates,
       is_active: formData.is_active
     };
 
     try {
       if (editingTariff) {
-        // Update existing tariff
         const { error } = await supabase
           .from('tariffs')
           .update(tariffData)
@@ -120,13 +144,11 @@ const TariffManagement = () => {
           description: "La tarifa ha sido actualizada exitosamente"
         });
       } else {
-        // Create new tariff
-        // If setting as active, deactivate all others first
         if (tariffData.is_active) {
           await supabase
             .from('tariffs')
             .update({ is_active: false })
-            .neq('id', '00000000-0000-0000-0000-000000000000'); // Update all
+            .neq('id', '00000000-0000-0000-0000-000000000000');
         }
 
         const { error } = await supabase
@@ -155,7 +177,6 @@ const TariffManagement = () => {
   const toggleActiveTariff = async (tariff: Tariff) => {
     try {
       if (!tariff.is_active) {
-        // Deactivate all other tariffs first
         await supabase
           .from('tariffs')
           .update({ is_active: false })
@@ -215,11 +236,10 @@ const TariffManagement = () => {
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-2xl font-bold text-navy">Tarifas de Envío</h2>
-            <p className="text-muted-foreground">Administra las tarifas de transporte, manejo de aduanas y límites de impuestos</p>
+            <h2 className="text-2xl font-bold text-foreground">Tarifas Tipo Aeropost</h2>
+            <p className="text-muted-foreground">Configura tablas de rangos para transporte, aduanas y garantías</p>
           </div>
           <Button 
-            className="bg-action-primary hover:bg-primary"
             onClick={() => handleOpenDialog()}
           >
             <Plus className="mr-2 h-4 w-4" />
@@ -227,7 +247,7 @@ const TariffManagement = () => {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {tariffs.map((tariff) => (
             <Card key={tariff.id} className={tariff.is_active ? 'border-2 border-primary' : ''}>
               <CardHeader>
@@ -235,7 +255,7 @@ const TariffManagement = () => {
                   <div className="flex-1">
                     <CardTitle className="text-lg">{tariff.name}</CardTitle>
                     {tariff.is_active && (
-                      <Badge className="mt-2 bg-success text-white">Activa</Badge>
+                      <Badge className="mt-2">Activa</Badge>
                     )}
                   </div>
                   <div className="flex gap-2">
@@ -257,34 +277,51 @@ const TariffManagement = () => {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Transporte por kg</span>
-                    <span className="font-semibold text-primary">${tariff.base_rate_per_kg}/kg</span>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="font-semibold">Límite Exoneración:</span> ${tariff.tax_threshold || 200}
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Manejo de Aduanas</span>
-                    <span className="font-semibold">{tariff.customs_percentage}%</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Límite Exoneración</span>
-                    <span className="font-semibold">${tariff.delivery_fee}</span>
-                  </div>
-                  {tariff.custom_charges && tariff.custom_charges.length > 0 && (
-                    <>
-                      <div className="border-t pt-2 mt-2">
-                        <span className="text-xs text-muted-foreground font-medium">Cargos Adicionales:</span>
-                      </div>
-                      {tariff.custom_charges.map((charge, idx) => (
-                        <div key={idx} className="flex justify-between items-center">
-                          <span className="text-sm text-muted-foreground">{charge.name}</span>
-                          <span className="font-semibold">${charge.amount}</span>
+                </div>
+
+                {tariff.weight_rates && tariff.weight_rates.length > 0 && (
+                  <div>
+                    <p className="font-semibold mb-2 text-sm">Tabla de Transporte:</p>
+                    <div className="text-xs space-y-1 text-muted-foreground">
+                      {tariff.weight_rates.map((rate, idx) => (
+                        <div key={idx}>
+                          {rate.weight_min}kg - {rate.weight_max}kg: ${rate.rate}
                         </div>
                       ))}
-                    </>
-                  )}
-                </div>
+                    </div>
+                  </div>
+                )}
+
+                {tariff.customs_handling_rates && tariff.customs_handling_rates.length > 0 && (
+                  <div>
+                    <p className="font-semibold mb-2 text-sm">Manejo Aduanal:</p>
+                    <div className="text-xs space-y-1 text-muted-foreground">
+                      {tariff.customs_handling_rates.map((rate, idx) => (
+                        <div key={idx}>
+                          ${rate.value_min} - ${rate.value_max}: ${rate.fee}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {tariff.guarantee_rates && tariff.guarantee_rates.length > 0 && (
+                  <div>
+                    <p className="font-semibold mb-2 text-sm">Programa de Garantía:</p>
+                    <div className="text-xs space-y-1 text-muted-foreground">
+                      {tariff.guarantee_rates.map((rate, idx) => (
+                        <div key={idx}>
+                          ${rate.value_min} - ${rate.value_max}: {rate.percentage}%
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="pt-3 border-t flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Estado</span>
@@ -304,7 +341,6 @@ const TariffManagement = () => {
               <DollarSign className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground mb-4">No hay tarifas configuradas</p>
               <Button 
-                className="bg-action-primary hover:bg-primary"
                 onClick={() => handleOpenDialog()}
               >
                 <Plus className="mr-2 h-4 w-4" />
@@ -315,126 +351,234 @@ const TariffManagement = () => {
         )}
       </div>
 
-      {/* Create/Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingTariff ? 'Editar Tarifa' : 'Nueva Tarifa'}
             </DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
+          <div className="space-y-6 py-4">
             <div className="space-y-2">
               <Label htmlFor="name">Nombre de la Tarifa *</Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="Ej: Tarifa Estándar 2025"
+                placeholder="Ej: Tarifa Aeropost 2025"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="rate">Tarifa de Transporte por KG (USD) *</Label>
+              <Label htmlFor="tax_threshold">Límite Exoneración Impuestos (USD) *</Label>
               <p className="text-xs text-muted-foreground">
-                Se multiplica por el peso del paquete. Ej: 1kg × $8.50 = $8.50
+                Si CIF {'>'} este valor, se aplica 18% de impuestos
               </p>
               <Input
-                id="rate"
+                id="tax_threshold"
                 type="number"
                 step="0.01"
-                value={formData.base_rate_per_kg}
-                onChange={(e) => setFormData({ ...formData, base_rate_per_kg: e.target.value })}
-                placeholder="Ej: 11.17"
+                value={formData.tax_threshold}
+                onChange={(e) => setFormData({ ...formData, tax_threshold: e.target.value })}
+                placeholder="200"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="customs">Manejo de Aduanas (% del valor declarado) *</Label>
-              <p className="text-xs text-muted-foreground">
-                Porcentaje aplicado sobre el valor declarado del producto
-              </p>
-              <Input
-                id="customs"
-                type="number"
-                step="0.1"
-                value={formData.customs_percentage}
-                onChange={(e) => setFormData({ ...formData, customs_percentage: e.target.value })}
-                placeholder="Ej: 5"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="delivery">Límite de Exoneración de Impuestos (USD) *</Label>
-              <p className="text-xs text-muted-foreground">
-                Si el valor CIF supera este monto, se aplica 18% de impuestos
-              </p>
-              <Input
-                id="delivery"
-                type="number"
-                step="0.01"
-                value={formData.delivery_fee}
-                onChange={(e) => setFormData({ ...formData, delivery_fee: e.target.value })}
-                placeholder="Ej: 200.00"
-              />
-            </div>
-
-            <div className="space-y-2">
+            {/* Weight Rates */}
+            <div className="space-y-3 border p-4 rounded-lg">
               <div className="flex justify-between items-center">
-                <Label>Cargos Adicionales</Label>
+                <Label className="text-base">Tabla de Transporte por Peso</Label>
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => {
-                    setFormData({
-                      ...formData,
-                      custom_charges: [...formData.custom_charges, { name: '', amount: 0 }]
-                    });
-                  }}
+                  onClick={() => setFormData({
+                    ...formData,
+                    weight_rates: [...formData.weight_rates, { weight_min: 0, weight_max: 0, rate: 0 }]
+                  })}
                 >
                   <Plus className="h-3 w-3 mr-1" />
-                  Agregar Cargo
+                  Rango
                 </Button>
               </div>
-              
-              {formData.custom_charges.map((charge, index) => (
-                <div key={index} className="flex gap-2 items-start">
-                  <div className="flex-1">
-                    <Input
-                      placeholder="Nombre del cargo"
-                      value={charge.name}
-                      onChange={(e) => {
-                        const updated = [...formData.custom_charges];
-                        updated[index].name = e.target.value;
-                        setFormData({ ...formData, custom_charges: updated });
-                      }}
-                    />
-                  </div>
-                  <div className="w-32">
-                    <Input
-                      type="number"
-                      step="0.01"
-                      placeholder="0.00"
-                      value={charge.amount}
-                      onChange={(e) => {
-                        const updated = [...formData.custom_charges];
-                        updated[index].amount = parseFloat(e.target.value) || 0;
-                        setFormData({ ...formData, custom_charges: updated });
-                      }}
-                    />
-                  </div>
+              {formData.weight_rates.map((rate, idx) => (
+                <div key={idx} className="grid grid-cols-4 gap-2">
+                  <Input
+                    type="number"
+                    step="0.5"
+                    placeholder="Min kg"
+                    value={rate.weight_min}
+                    onChange={(e) => {
+                      const updated = [...formData.weight_rates];
+                      updated[idx].weight_min = parseFloat(e.target.value) || 0;
+                      setFormData({ ...formData, weight_rates: updated });
+                    }}
+                  />
+                  <Input
+                    type="number"
+                    step="0.5"
+                    placeholder="Max kg"
+                    value={rate.weight_max}
+                    onChange={(e) => {
+                      const updated = [...formData.weight_rates];
+                      updated[idx].weight_max = parseFloat(e.target.value) || 0;
+                      setFormData({ ...formData, weight_rates: updated });
+                    }}
+                  />
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="Tarifa USD"
+                    value={rate.rate}
+                    onChange={(e) => {
+                      const updated = [...formData.weight_rates];
+                      updated[idx].rate = parseFloat(e.target.value) || 0;
+                      setFormData({ ...formData, weight_rates: updated });
+                    }}
+                  />
                   <Button
                     type="button"
                     size="icon"
                     variant="ghost"
-                    onClick={() => {
-                      setFormData({
-                        ...formData,
-                        custom_charges: formData.custom_charges.filter((_, i) => i !== index)
-                      });
+                    onClick={() => setFormData({
+                      ...formData,
+                      weight_rates: formData.weight_rates.filter((_, i) => i !== idx)
+                    })}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+
+            {/* Customs Handling Rates */}
+            <div className="space-y-3 border p-4 rounded-lg">
+              <div className="flex justify-between items-center">
+                <Label className="text-base">Manejo Aduanal por Valor</Label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setFormData({
+                    ...formData,
+                    customs_handling_rates: [...formData.customs_handling_rates, { value_min: 0, value_max: 0, fee: 0 }]
+                  })}
+                >
+                  <Plus className="h-3 w-3 mr-1" />
+                  Rango
+                </Button>
+              </div>
+              {formData.customs_handling_rates.map((rate, idx) => (
+                <div key={idx} className="grid grid-cols-4 gap-2">
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="Min USD"
+                    value={rate.value_min}
+                    onChange={(e) => {
+                      const updated = [...formData.customs_handling_rates];
+                      updated[idx].value_min = parseFloat(e.target.value) || 0;
+                      setFormData({ ...formData, customs_handling_rates: updated });
                     }}
+                  />
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="Max USD"
+                    value={rate.value_max}
+                    onChange={(e) => {
+                      const updated = [...formData.customs_handling_rates];
+                      updated[idx].value_max = parseFloat(e.target.value) || 0;
+                      setFormData({ ...formData, customs_handling_rates: updated });
+                    }}
+                  />
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="Cargo USD"
+                    value={rate.fee}
+                    onChange={(e) => {
+                      const updated = [...formData.customs_handling_rates];
+                      updated[idx].fee = parseFloat(e.target.value) || 0;
+                      setFormData({ ...formData, customs_handling_rates: updated });
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setFormData({
+                      ...formData,
+                      customs_handling_rates: formData.customs_handling_rates.filter((_, i) => i !== idx)
+                    })}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+
+            {/* Guarantee Rates */}
+            <div className="space-y-3 border p-4 rounded-lg">
+              <div className="flex justify-between items-center">
+                <Label className="text-base">Programa de Garantía por Valor</Label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setFormData({
+                    ...formData,
+                    guarantee_rates: [...formData.guarantee_rates, { value_min: 0, value_max: 0, percentage: 0 }]
+                  })}
+                >
+                  <Plus className="h-3 w-3 mr-1" />
+                  Rango
+                </Button>
+              </div>
+              {formData.guarantee_rates.map((rate, idx) => (
+                <div key={idx} className="grid grid-cols-4 gap-2">
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="Min USD"
+                    value={rate.value_min}
+                    onChange={(e) => {
+                      const updated = [...formData.guarantee_rates];
+                      updated[idx].value_min = parseFloat(e.target.value) || 0;
+                      setFormData({ ...formData, guarantee_rates: updated });
+                    }}
+                  />
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="Max USD"
+                    value={rate.value_max}
+                    onChange={(e) => {
+                      const updated = [...formData.guarantee_rates];
+                      updated[idx].value_max = parseFloat(e.target.value) || 0;
+                      setFormData({ ...formData, guarantee_rates: updated });
+                    }}
+                  />
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="% Garantía"
+                    value={rate.percentage}
+                    onChange={(e) => {
+                      const updated = [...formData.guarantee_rates];
+                      updated[idx].percentage = parseFloat(e.target.value) || 0;
+                      setFormData({ ...formData, guarantee_rates: updated });
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setFormData({
+                      ...formData,
+                      guarantee_rates: formData.guarantee_rates.filter((_, i) => i !== idx)
+                    })}
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -445,7 +589,7 @@ const TariffManagement = () => {
             <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
               <div>
                 <Label htmlFor="active">Activar Tarifa</Label>
-                <p className="text-xs text-muted-foreground">Solo una tarifa puede estar activa</p>
+                <p className="text-xs text-muted-foreground">Solo una puede estar activa</p>
               </div>
               <Switch
                 id="active"
@@ -459,10 +603,7 @@ const TariffManagement = () => {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Cancelar
             </Button>
-            <Button 
-              className="bg-action-primary hover:bg-primary"
-              onClick={handleSubmit}
-            >
+            <Button onClick={handleSubmit}>
               {editingTariff ? 'Actualizar' : 'Crear'} Tarifa
             </Button>
           </DialogFooter>

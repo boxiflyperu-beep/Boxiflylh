@@ -1125,34 +1125,46 @@ export type Database = {
           base_rate_per_kg: number
           created_at: string | null
           custom_charges: Json | null
+          customs_handling_rates: Json | null
           customs_percentage: number | null
           delivery_fee: number | null
+          guarantee_rates: Json | null
           id: string
           is_active: boolean | null
           name: string
+          tax_threshold: number | null
           updated_at: string | null
+          weight_rates: Json | null
         }
         Insert: {
           base_rate_per_kg: number
           created_at?: string | null
           custom_charges?: Json | null
+          customs_handling_rates?: Json | null
           customs_percentage?: number | null
           delivery_fee?: number | null
+          guarantee_rates?: Json | null
           id?: string
           is_active?: boolean | null
           name: string
+          tax_threshold?: number | null
           updated_at?: string | null
+          weight_rates?: Json | null
         }
         Update: {
           base_rate_per_kg?: number
           created_at?: string | null
           custom_charges?: Json | null
+          customs_handling_rates?: Json | null
           customs_percentage?: number | null
           delivery_fee?: number | null
+          guarantee_rates?: Json | null
           id?: string
           is_active?: boolean | null
           name?: string
+          tax_threshold?: number | null
           updated_at?: string | null
+          weight_rates?: Json | null
         }
         Relationships: []
       }
