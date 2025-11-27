@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.loyalty-points-expiration-check]
 verify_jwt = false
+
+[functions.vip-upgrade-notification]
+verify_jwt = false
