@@ -13,6 +13,7 @@ export function TestimonialsSection() {
         .select("*")
         .eq("is_approved", true)
         .eq("is_featured", true)
+        .is("product_id", null)
         .order("created_at", { ascending: false })
         .limit(6);
 
