@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, Link } from "react-router-dom";
@@ -10,17 +10,29 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, CreditCard, Truck, Shield, CheckCircle, Package, MapPin, Clock } from "lucide-react";
+import { ArrowLeft, CreditCard, Truck, Shield, CheckCircle, Package, MapPin, Clock, Check, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { CouponInput } from "@/components/CouponInput";
-import { TrustBadges } from "@/components/TrustBadges";
 import { useGuestCart } from "@/hooks/useGuestCart";
 import { ShippingCoverageModal } from "@/components/ShippingCoverageModal";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AddressMapPicker } from "@/components/AddressMapPicker";
 import { Checkbox } from "@/components/ui/checkbox";
+import { z } from "zod";
+
+// Validation schemas
+const guestInfoSchema = z.object({
+  name: z.string().min(3, "El nombre debe tener al menos 3 caracteres").max(100),
+  email: z.string().email("Email inválido").max(255),
+  phone: z.string().min(9, "Teléfono inválido").max(15),
+});
+
+const shippingSchema = z.object({
+  address: z.string().min(10, "La dirección debe ser más específica").max(200),
+  city: z.string().min(3, "Ciudad requerida").max(100),
+});
 
 export default function Checkout() {
   const { user } = useAuth();
@@ -40,14 +52,59 @@ export default function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState("yape");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState("");
+  const [showCoupon, setShowCoupon] = useState(false);
+  
+  // Real-time validation states
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
 
   const deliveryEstimate = getDeliveryEstimate(shippingCity || city);
+
+  // Real-time field validation
+  const validateField = (field: string, value: string) => {
+    try {
+      if (field === "guestName" || field === "guestEmail" || field === "guestPhone") {
+        const fieldName = field.replace("guest", "").toLowerCase();
+        guestInfoSchema.pick({ [fieldName]: true } as any).parse({ [fieldName]: value });
+      } else if (field === "shippingAddress" || field === "shippingCity") {
+        const fieldName = field.replace("shipping", "").toLowerCase();
+        shippingSchema.pick({ [fieldName]: true } as any).parse({ [fieldName]: value });
+      }
+      
+      setValidationErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+      return true;
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        setValidationErrors(prev => ({
+          ...prev,
+          [field]: error.issues[0].message
+        }));
+      }
+      return false;
+    }
+  };
+
+  const handleFieldBlur = (field: string) => {
+    setTouchedFields(prev => ({ ...prev, [field]: true }));
+  };
+
+  const handleFieldChange = (field: string, value: string, setter: (val: string) => void) => {
+    setter(value);
+    if (touchedFields[field]) {
+      validateField(field, value);
+    }
+  };
 
   // Handle location detection
   const handleDetectLocation = async () => {
     const location = await getCurrentLocation();
     if (location?.city) {
       setShippingCity(location.city);
+      handleFieldChange("shippingCity", location.city, setShippingCity);
     }
   };
 
@@ -120,6 +177,20 @@ export default function Checkout() {
   const createOrder = useMutation({
     mutationFn: async () => {
       if (!cartItems || cartItems.length === 0) return;
+
+      // Validate all fields before submission
+      const allValid = !user 
+        ? validateField("guestName", guestName) &&
+          validateField("guestEmail", guestEmail) &&
+          validateField("guestPhone", guestPhone) &&
+          validateField("shippingAddress", shippingAddress) &&
+          validateField("shippingCity", shippingCity)
+        : validateField("shippingAddress", shippingAddress) &&
+          validateField("shippingCity", shippingCity);
+
+      if (!allValid) {
+        throw new Error("Por favor corrige los errores en el formulario");
+      }
 
       const orderTotal = cartItems.reduce((sum, item) => {
         return sum + (Number(item.products?.price || 0) * item.quantity);
@@ -211,10 +282,10 @@ export default function Checkout() {
       });
       navigate(user ? "/my-orders" : "/shop");
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
         title: "Error al crear el pedido",
-        description: "No se pudo procesar tu pedido. Intenta nuevamente",
+        description: error.message || "No se pudo procesar tu pedido. Intenta nuevamente",
         variant: "destructive",
       });
     },
@@ -230,6 +301,17 @@ export default function Checkout() {
   const handleCouponApplied = (discount: number, code: string) => {
     setCouponDiscount(discount);
     setAppliedCoupon(code);
+  };
+
+  // Validation icon component
+  const ValidationIcon = ({ field }: { field: string }) => {
+    if (!touchedFields[field]) return null;
+    
+    if (validationErrors[field]) {
+      return <X className="h-4 w-4 text-destructive absolute right-3 top-1/2 -translate-y-1/2" />;
+    }
+    
+    return <Check className="h-4 w-4 text-success absolute right-3 top-1/2 -translate-y-1/2" />;
   };
 
   if (!cartItems || cartItems.length === 0) {
@@ -270,100 +352,137 @@ export default function Checkout() {
     );
   }
 
+  const isFormValid = user 
+    ? shippingAddress && shippingCity && !Object.keys(validationErrors).length
+    : guestName && guestEmail && guestPhone && shippingAddress && shippingCity && !Object.keys(validationErrors).length;
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 md:py-8 max-w-7xl">
         <Link to="/cart">
-          <Button variant="ghost" className="mb-6 hover:bg-primary/10">
+          <Button variant="ghost" className="mb-6 hover:bg-primary/10 transition-colors">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Volver al carrito
           </Button>
         </Link>
 
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2">Finalizar Compra</h1>
+        <div className="mb-6">
+          <h1 className="text-3xl md:text-4xl font-bold mb-2">Finalizar Compra</h1>
           <p className="text-muted-foreground">
-            Completa tus datos para procesar el pedido
+            Checkout rápido y seguro
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
+        <div className="grid lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="lg:col-span-2 space-y-4">
             {/* Guest Information */}
             {!user && (
-              <Card className="shadow-lg">
-                <CardHeader>
+              <Card className="shadow-md hover:shadow-lg transition-shadow">
+                <CardHeader className="pb-4">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-primary/10 rounded-lg">
                       <Package className="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                      <CardTitle className="text-2xl">Información personal</CardTitle>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Compra como invitado sin crear una cuenta
+                      <CardTitle className="text-xl">Tus datos</CardTitle>
+                      <p className="text-sm text-muted-foreground mt-0.5">
+                        Compra sin registrarte
                       </p>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="guest-name" className="text-base">Nombre completo *</Label>
+                  <div className="grid gap-4">
+                    <div className="relative">
+                      <Label htmlFor="guest-name" className="text-sm font-medium">Nombre completo</Label>
                       <Input
                         id="guest-name"
                         value={guestName}
-                        onChange={(e) => setGuestName(e.target.value)}
+                        onChange={(e) => handleFieldChange("guestName", e.target.value, setGuestName)}
+                        onBlur={() => handleFieldBlur("guestName")}
                         placeholder="Juan Pérez"
                         required
-                        className="mt-2"
+                        className={`mt-1.5 pr-10 transition-colors ${
+                          touchedFields.guestName && validationErrors.guestName 
+                            ? "border-destructive focus-visible:ring-destructive" 
+                            : touchedFields.guestName && !validationErrors.guestName
+                            ? "border-success focus-visible:ring-success"
+                            : ""
+                        }`}
                       />
+                      <ValidationIcon field="guestName" />
+                      {touchedFields.guestName && validationErrors.guestName && (
+                        <p className="text-xs text-destructive mt-1 animate-fade-in">{validationErrors.guestName}</p>
+                      )}
                     </div>
                     
-                    <div>
-                      <Label htmlFor="guest-email" className="text-base">Email *</Label>
+                    <div className="relative">
+                      <Label htmlFor="guest-email" className="text-sm font-medium">Email</Label>
                       <Input
                         id="guest-email"
                         type="email"
                         value={guestEmail}
-                        onChange={(e) => setGuestEmail(e.target.value)}
+                        onChange={(e) => handleFieldChange("guestEmail", e.target.value, setGuestEmail)}
+                        onBlur={() => handleFieldBlur("guestEmail")}
                         placeholder="tu@email.com"
                         required
-                        className="mt-2"
+                        className={`mt-1.5 pr-10 transition-colors ${
+                          touchedFields.guestEmail && validationErrors.guestEmail 
+                            ? "border-destructive focus-visible:ring-destructive" 
+                            : touchedFields.guestEmail && !validationErrors.guestEmail
+                            ? "border-success focus-visible:ring-success"
+                            : ""
+                        }`}
                       />
+                      <ValidationIcon field="guestEmail" />
+                      {touchedFields.guestEmail && validationErrors.guestEmail && (
+                        <p className="text-xs text-destructive mt-1 animate-fade-in">{validationErrors.guestEmail}</p>
+                      )}
                     </div>
 
-                    <div>
-                      <Label htmlFor="guest-phone" className="text-base">Teléfono *</Label>
+                    <div className="relative">
+                      <Label htmlFor="guest-phone" className="text-sm font-medium">Teléfono</Label>
                       <Input
                         id="guest-phone"
                         type="tel"
                         value={guestPhone}
-                        onChange={(e) => setGuestPhone(e.target.value)}
+                        onChange={(e) => handleFieldChange("guestPhone", e.target.value, setGuestPhone)}
+                        onBlur={() => handleFieldBlur("guestPhone")}
                         placeholder="+51 999 999 999"
                         required
-                        className="mt-2"
+                        className={`mt-1.5 pr-10 transition-colors ${
+                          touchedFields.guestPhone && validationErrors.guestPhone 
+                            ? "border-destructive focus-visible:ring-destructive" 
+                            : touchedFields.guestPhone && !validationErrors.guestPhone
+                            ? "border-success focus-visible:ring-success"
+                            : ""
+                        }`}
                       />
+                      <ValidationIcon field="guestPhone" />
+                      {touchedFields.guestPhone && validationErrors.guestPhone && (
+                        <p className="text-xs text-destructive mt-1 animate-fade-in">{validationErrors.guestPhone}</p>
+                      )}
                     </div>
                   </div>
                   
-                  <Separator className="my-4" />
+                  <Separator className="my-3" />
                   
-                  <div className="flex items-start space-x-3 p-4 bg-primary/5 rounded-lg border border-primary/20">
+                  <div className="flex items-start space-x-3 p-3 bg-primary/5 rounded-lg border border-primary/20 transition-all hover:bg-primary/10">
                     <Checkbox 
                       id="create-account" 
                       checked={createAccount}
                       onCheckedChange={(checked) => setCreateAccount(checked as boolean)}
-                      className="mt-1"
+                      className="mt-0.5"
                     />
                     <div className="flex-1">
                       <Label 
                         htmlFor="create-account" 
-                        className="text-base font-semibold cursor-pointer"
+                        className="text-sm font-medium cursor-pointer leading-tight"
                       >
-                        Crear una cuenta con estos datos
+                        Crear cuenta para seguimiento de pedidos
                       </Label>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Crea tu cuenta automáticamente para rastrear tus pedidos y futuras compras. Recibirás un email para establecer tu contraseña.
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Recibirás un email para establecer tu contraseña
                       </p>
                     </div>
                   </div>
@@ -372,64 +491,89 @@ export default function Checkout() {
             )}
 
             {/* Shipping Information */}
-            <Card className="shadow-lg">
-              <CardHeader>
+            <Card className="shadow-md hover:shadow-lg transition-shadow">
+              <CardHeader className="pb-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-primary/10 rounded-lg">
                       <Truck className="h-5 w-5 text-primary" />
                     </div>
-                    <CardTitle className="text-2xl">Información de envío</CardTitle>
+                    <div>
+                      <CardTitle className="text-xl">Dirección de envío</CardTitle>
+                      <p className="text-sm text-muted-foreground mt-0.5">Entrega en todo Perú</p>
+                    </div>
                   </div>
-                  <ShippingCoverageModal variant="outline" className="hidden md:flex" />
+                  <ShippingCoverageModal variant="ghost" className="hidden md:flex text-xs" />
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                {/* Mobile coverage button */}
                 <div className="md:hidden">
-                  <ShippingCoverageModal variant="outline" className="w-full" />
+                  <ShippingCoverageModal variant="outline" className="w-full text-sm" />
                 </div>
+                
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div className="md:col-span-2">
-                    <Label htmlFor="address" className="text-base">Dirección completa *</Label>
+                  <div className="md:col-span-2 relative">
+                    <Label htmlFor="address" className="text-sm font-medium">Dirección completa</Label>
                     <Input
                       id="address"
                       value={shippingAddress}
-                      onChange={(e) => setShippingAddress(e.target.value)}
+                      onChange={(e) => handleFieldChange("shippingAddress", e.target.value, setShippingAddress)}
+                      onBlur={() => handleFieldBlur("shippingAddress")}
                       placeholder="Av. Principal 123, Dpto 4B"
                       required
-                      className="mt-2"
+                      className={`mt-1.5 pr-10 transition-colors ${
+                        touchedFields.shippingAddress && validationErrors.shippingAddress 
+                          ? "border-destructive focus-visible:ring-destructive" 
+                          : touchedFields.shippingAddress && !validationErrors.shippingAddress
+                          ? "border-success focus-visible:ring-success"
+                          : ""
+                      }`}
                     />
+                    <ValidationIcon field="shippingAddress" />
+                    {touchedFields.shippingAddress && validationErrors.shippingAddress && (
+                      <p className="text-xs text-destructive mt-1 animate-fade-in">{validationErrors.shippingAddress}</p>
+                    )}
                   </div>
                   
-                  <div>
-                    <Label htmlFor="city" className="text-base flex items-center justify-between">
-                      Ciudad *
+                  <div className="relative">
+                    <Label htmlFor="city" className="text-sm font-medium flex items-center justify-between">
+                      Ciudad
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         onClick={handleDetectLocation}
                         disabled={locationLoading}
-                        className="h-auto py-1 text-xs"
+                        className="h-auto py-1 px-2 text-xs"
                       >
                         <MapPin className="h-3 w-3 mr-1" />
-                        {locationLoading ? "Detectando..." : "Detectar ubicación"}
+                        {locationLoading ? "..." : "Detectar"}
                       </Button>
                     </Label>
                     <Input
                       id="city"
                       value={shippingCity}
-                      onChange={(e) => setShippingCity(e.target.value)}
+                      onChange={(e) => handleFieldChange("shippingCity", e.target.value, setShippingCity)}
+                      onBlur={() => handleFieldBlur("shippingCity")}
                       placeholder="Lima"
                       required
-                      className="mt-2"
+                      className={`mt-1.5 pr-10 transition-colors ${
+                        touchedFields.shippingCity && validationErrors.shippingCity 
+                          ? "border-destructive focus-visible:ring-destructive" 
+                          : touchedFields.shippingCity && !validationErrors.shippingCity
+                          ? "border-success focus-visible:ring-success"
+                          : ""
+                      }`}
                     />
+                    <ValidationIcon field="shippingCity" />
+                    {touchedFields.shippingCity && validationErrors.shippingCity && (
+                      <p className="text-xs text-destructive mt-1 animate-fade-in">{validationErrors.shippingCity}</p>
+                    )}
                   </div>
 
                   <div>
-                    <Label className="text-base">País</Label>
-                    <Input value="Perú" disabled className="mt-2" />
+                    <Label className="text-sm font-medium">País</Label>
+                    <Input value="Perú" disabled className="mt-1.5 bg-muted/50" />
                   </div>
                 </div>
 
@@ -439,7 +583,7 @@ export default function Checkout() {
                     <Clock className="h-4 w-4 text-primary" />
                     <AlertDescription className="ml-2">
                       <div className="flex flex-col gap-1">
-                        <span className="font-semibold">Tiempo de entrega estimado: {deliveryEstimate.days}</span>
+                        <span className="font-semibold text-sm">Entrega: {deliveryEstimate.days}</span>
                         <div className="flex flex-wrap gap-2 mt-1">
                           {deliveryEstimate.expressAvailable && (
                             <Badge variant="secondary" className="text-xs">
@@ -458,7 +602,7 @@ export default function Checkout() {
                 )}
 
                 {/* Interactive Address Map */}
-                <div className="mt-6">
+                <div className="mt-4">
                   <AddressMapPicker
                     address={shippingAddress}
                     city={shippingCity}
@@ -469,63 +613,63 @@ export default function Checkout() {
                 </div>
 
                 <div className="mt-4">
-                  <Label htmlFor="notes" className="text-base">Notas adicionales (opcional)</Label>
+                  <Label htmlFor="notes" className="text-sm font-medium">Notas adicionales (opcional)</Label>
                   <Textarea
                     id="notes"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Referencias de entrega, horarios preferidos, etc."
-                    className="mt-2"
-                    rows={3}
+                    className="mt-1.5"
+                    rows={2}
                   />
                 </div>
               </CardContent>
             </Card>
 
             {/* Payment Method */}
-            <Card className="shadow-lg">
-              <CardHeader>
+            <Card className="shadow-md hover:shadow-lg transition-shadow">
+              <CardHeader className="pb-4">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg">
                     <CreditCard className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <CardTitle className="text-2xl">Método de pago</CardTitle>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Selecciona tu forma de pago preferida
+                    <CardTitle className="text-xl">Método de pago</CardTitle>
+                    <p className="text-sm text-muted-foreground mt-0.5">
+                      Pago seguro garantizado
                     </p>
                   </div>
                 </div>
               </CardHeader>
               <CardContent>
                 <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-3 p-4 border-2 rounded-lg hover:border-primary transition-colors cursor-pointer">
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-3 p-3 border-2 rounded-lg hover:border-primary transition-all cursor-pointer">
                       <RadioGroupItem value="yape" id="yape" />
                       <Label htmlFor="yape" className="flex-1 cursor-pointer">
-                        <div className="font-semibold text-base">Yape</div>
-                        <div className="text-sm text-muted-foreground">
-                          Pago rápido y seguro con código QR
+                        <div className="font-semibold text-sm">Yape</div>
+                        <div className="text-xs text-muted-foreground">
+                          Pago rápido con código QR
                         </div>
                       </Label>
                     </div>
                     
-                    <div className="flex items-center space-x-3 p-4 border-2 rounded-lg hover:border-primary transition-colors cursor-pointer">
+                    <div className="flex items-center space-x-3 p-3 border-2 rounded-lg hover:border-primary transition-all cursor-pointer">
                       <RadioGroupItem value="plin" id="plin" />
                       <Label htmlFor="plin" className="flex-1 cursor-pointer">
-                        <div className="font-semibold text-base">Plin</div>
-                        <div className="text-sm text-muted-foreground">
-                          Transferencia instantánea con QR
+                        <div className="font-semibold text-sm">Plin</div>
+                        <div className="text-xs text-muted-foreground">
+                          Transferencia instantánea
                         </div>
                       </Label>
                     </div>
                     
-                    <div className="flex items-center space-x-3 p-4 border-2 rounded-lg hover:border-primary transition-colors cursor-pointer">
+                    <div className="flex items-center space-x-3 p-3 border-2 rounded-lg hover:border-primary transition-all cursor-pointer">
                       <RadioGroupItem value="transfer" id="transfer" />
                       <Label htmlFor="transfer" className="flex-1 cursor-pointer">
-                        <div className="font-semibold text-base">Transferencia bancaria</div>
-                        <div className="text-sm text-muted-foreground">
-                          Interbank - Recibe instrucciones por correo
+                        <div className="font-semibold text-sm">Transferencia bancaria</div>
+                        <div className="text-xs text-muted-foreground">
+                          Interbank
                         </div>
                       </Label>
                     </div>
@@ -535,10 +679,10 @@ export default function Checkout() {
             </Card>
 
             {/* Security Badge */}
-            <div className="flex items-center justify-center gap-2 text-muted-foreground p-4 bg-muted/30 rounded-lg">
-              <Shield className="h-5 w-5 text-primary" />
-              <span className="text-sm">
-                Tus datos están protegidos con encriptación de extremo a extremo
+            <div className="flex items-center justify-center gap-2 text-muted-foreground p-3 bg-muted/30 rounded-lg">
+              <Shield className="h-4 w-4 text-primary" />
+              <span className="text-xs">
+                Datos protegidos con encriptación SSL
               </span>
             </div>
           </div>
@@ -546,18 +690,18 @@ export default function Checkout() {
           {/* Order Summary */}
           <div>
             <Card className="sticky top-4 shadow-xl">
-              <CardHeader>
-                <CardTitle className="text-2xl">Resumen del pedido</CardTitle>
+              <CardHeader className="pb-4">
+                <CardTitle className="text-xl">Resumen</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-4 max-h-64 overflow-y-auto">
+              <CardContent className="space-y-4">
+                <div className="space-y-3 max-h-56 overflow-y-auto custom-scrollbar">
                   {cartItems.map(item => {
                     const product = item.products;
                     const primaryImage = product?.product_images?.find((img: any) => img.is_primary);
                     
                     return (
-                      <div key={item.id} className="flex gap-3 pb-4 border-b last:border-0">
-                        <div className="relative w-16 h-16 rounded overflow-hidden shrink-0">
+                      <div key={item.id} className="flex gap-3 pb-3 border-b last:border-0">
+                        <div className="relative w-14 h-14 rounded overflow-hidden shrink-0">
                           {primaryImage ? (
                             <img
                               src={primaryImage.image_url}
@@ -566,7 +710,7 @@ export default function Checkout() {
                             />
                           ) : (
                             <div className="w-full h-full bg-muted flex items-center justify-center">
-                              <Package className="h-6 w-6 text-muted-foreground" />
+                              <Package className="h-5 w-5 text-muted-foreground" />
                             </div>
                           )}
                           <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
@@ -574,7 +718,7 @@ export default function Checkout() {
                           </Badge>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm line-clamp-2 mb-1">
+                          <p className="font-medium text-sm line-clamp-2 mb-1">
                             {product?.name}
                           </p>
                           <p className="text-sm font-bold text-primary">
@@ -588,87 +732,82 @@ export default function Checkout() {
                 
                 <Separator />
                 
-                {/* Coupon Input */}
-                <CouponInput 
-                  subtotal={subtotal}
-                  onCouponApplied={handleCouponApplied}
-                />
+                {/* Coupon Input - Discrete */}
+                {!showCoupon ? (
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => setShowCoupon(true)}
+                    className="w-full text-xs h-8 text-muted-foreground hover:text-foreground"
+                  >
+                    ¿Tienes un cupón?
+                  </Button>
+                ) : (
+                  <div className="animate-fade-in">
+                    <CouponInput 
+                      subtotal={subtotal}
+                      onCouponApplied={handleCouponApplied}
+                    />
+                  </div>
+                )}
                 
                 <Separator />
                 
-                <div className="space-y-3">
-                  <div className="flex justify-between text-base">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
-                      Subtotal ({itemCount} {itemCount === 1 ? "producto" : "productos"})
+                      Subtotal ({itemCount} {itemCount === 1 ? "item" : "items"})
                     </span>
-                    <span className="font-semibold">S/ {subtotal.toFixed(2)}</span>
+                    <span className="font-medium">S/ {subtotal.toFixed(2)}</span>
                   </div>
                   
                   {couponDiscount > 0 && (
-                    <div className="flex justify-between text-base text-success">
-                      <span>Descuento ({appliedCoupon})</span>
-                      <span className="font-semibold">-S/ {couponDiscount.toFixed(2)}</span>
+                    <div className="flex justify-between text-sm text-success animate-fade-in">
+                      <span>Descuento</span>
+                      <span className="font-medium">-S/ {couponDiscount.toFixed(2)}</span>
                     </div>
                   )}
                   
-                  <div className="flex justify-between text-base">
-                    <span className="text-muted-foreground">Envío nacional</span>
-                    <Badge variant="secondary">Incluido</Badge>
-                  </div>
-                  <div className="flex justify-between text-base">
-                    <span className="text-muted-foreground">Impuestos</span>
-                    <span className="font-semibold">Incluido</span>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Envío</span>
+                    <Badge variant="secondary" className="text-xs">Incluido</Badge>
                   </div>
                   
-                  <Separator className="my-4" />
+                  <Separator className="my-2" />
                   
-                  <div className="flex justify-between text-2xl">
+                  <div className="flex justify-between text-xl">
                     <span className="font-bold">Total</span>
                     <span className="font-bold text-primary">S/ {total.toFixed(2)}</span>
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                    <span>Envío desde USA incluido</span>
+                <div className="space-y-2 pt-2">
+                  <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <CheckCircle className="h-3 w-3 text-primary mt-0.5 shrink-0" />
+                    <span>Productos auténticos</span>
                   </div>
-                  <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                    <span>Productos auténticos garantizados</span>
-                  </div>
-                  <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                    <span>30 días para devoluciones</span>
+                  <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <CheckCircle className="h-3 w-3 text-primary mt-0.5 shrink-0" />
+                    <span>30 días devoluciones</span>
                   </div>
                 </div>
 
                 <Button 
                   size="lg"
-                  className="w-full shadow-lg hover:shadow-xl h-14 text-lg"
+                  className="w-full shadow-lg hover:shadow-xl h-12 text-base transition-all"
                   onClick={() => createOrder.mutate()}
-                  disabled={
-                    !shippingAddress || 
-                    !shippingCity || 
-                    (!user && (!guestName || !guestEmail || !guestPhone)) ||
-                    createOrder.isPending
-                  }
+                  disabled={!isFormValid || createOrder.isPending}
                 >
-                  <CreditCard className="h-5 w-5 mr-2" />
-                  {createOrder.isPending ? "Procesando..." : `Confirmar pedido - S/ ${total.toFixed(2)}`}
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  {createOrder.isPending ? "Procesando..." : `Pagar S/ ${total.toFixed(2)}`}
                 </Button>
                 
                 <p className="text-xs text-center text-muted-foreground">
-                  Al confirmar aceptas nuestros términos y condiciones
+                  Compra 100% segura
                 </p>
               </CardContent>
             </Card>
           </div>
-        </div>
-        
-        {/* Trust Badges */}
-        <div className="mt-12">
-          <TrustBadges />
         </div>
       </div>
     </div>
