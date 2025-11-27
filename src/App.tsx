@@ -51,6 +51,7 @@ import ShopperVerification from "./pages/admin/ShopperVerification";
 import KYCVerification from "./pages/admin/KYCVerification";
 import ShippingCoverage from "./pages/ShippingCoverage";
 import TrackOrder from "./pages/TrackOrder";
+import OrderConfirmation from "./pages/OrderConfirmation";
 
 const queryClient = new QueryClient();
 
@@ -79,6 +80,8 @@ const App = () => {
             <Route path="/product/:id" element={<ProductDetail onCartOpen={() => setCartOpen(true)} />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
+            <Route path="/order-confirmation" element={<OrderConfirmation />} />
+            <Route path="/track-order" element={<TrackOrder />} />
             <Route path="/my-orders" element={
               <ProtectedRoute>
                 <MyOrders />
