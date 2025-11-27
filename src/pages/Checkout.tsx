@@ -235,6 +235,28 @@ export default function Checkout() {
 
       if (itemsError) throw itemsError;
 
+      // Send confirmation email
+      try {
+        const emailData = {
+          orderId: order.id,
+          customerEmail: user ? user.email : guestEmail,
+          customerName: user ? (user.user_metadata?.full_name || guestName) : guestName,
+          orderTotal: finalTotal,
+          orderItems: cartItems.map(item => ({
+            name: item.products?.name || '',
+            quantity: item.quantity,
+            price: item.products?.price || 0,
+          })),
+        };
+
+        await supabase.functions.invoke('order-confirmation-email', {
+          body: emailData,
+        });
+      } catch (emailError) {
+        console.error("Error sending confirmation email:", emailError);
+        // Don't fail the order if email fails
+      }
+
       // Clear cart
       if (user) {
         const { error: clearError } = await supabase
@@ -280,7 +302,9 @@ export default function Checkout() {
           ? "Tu pedido ha sido procesado y está en camino" 
           : "Recibirás un email de confirmación con los detalles de tu pedido",
       });
-      navigate(user ? "/my-orders" : "/shop");
+      
+      // Navigate to order confirmation page
+      navigate(`/order-confirmation?orderId=${data?.order.id}`);
     },
     onError: (error: any) => {
       toast({
