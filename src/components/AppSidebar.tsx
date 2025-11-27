@@ -115,11 +115,16 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
       <SidebarContent>
         {/* Logo */}
         <div className="p-4 border-b flex items-center justify-center">
-          <img 
-            src={logoIcon} 
-            alt="Boxifly" 
-            className={`transition-all duration-300 ${isCollapsed ? "h-8 w-8" : "h-10 w-10"}`} 
-          />
+          <button 
+            onClick={() => navigate('/')}
+            className="transition-all duration-300 hover:scale-105 cursor-pointer"
+          >
+            <img 
+              src={logoIcon} 
+              alt="Boxifly" 
+              className={`transition-all duration-300 ${isCollapsed ? "h-10 w-10" : "h-14 w-14"}`} 
+            />
+          </button>
         </div>
 
         {/* Navigation Menu */}
