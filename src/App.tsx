@@ -13,6 +13,7 @@ import Index from "./pages/Index";
 import Landing from "./pages/Landing";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import ShippingCalculator from "./pages/ShippingCalculator";
 import NewPrealert from "./pages/customer/NewPrealert";
 import PackageDetail from "./pages/customer/PackageDetail";
 import Payment from "./pages/customer/Payment";
@@ -78,6 +79,7 @@ function AppContent() {
         {/* Main routes */}
         <Route path="/" element={<Landing />} />
         <Route path="/landing" element={<Landing />} />
+        <Route path="/calculator" element={<ShippingCalculator />} />
         <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/dashboard" element={<Index />} />
         <Route path="/auth" element={<Auth />} />
