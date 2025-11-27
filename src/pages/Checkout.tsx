@@ -23,6 +23,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { VIPBadge } from "@/components/VIPBadge";
 import { z } from "zod";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { useBreadcrumbs } from "@/hooks/useBreadcrumbs";
 
 // Validation schemas
 const guestInfoSchema = z.object({
@@ -42,6 +44,7 @@ export default function Checkout() {
   const navigate = useNavigate();
   const { guestCart, clearGuestCart } = useGuestCart();
   const { getCurrentLocation, getDeliveryEstimate, city, loading: locationLoading } = useGeolocation();
+  const breadcrumbs = useBreadcrumbs();
   
   const [guestEmail, setGuestEmail] = useState("");
   const [guestName, setGuestName] = useState("");
@@ -440,6 +443,13 @@ export default function Checkout() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-6 md:py-8 max-w-7xl">
+        {/* Breadcrumbs */}
+        {breadcrumbs.length > 0 && (
+          <div className="mb-4">
+            <Breadcrumbs items={breadcrumbs} />
+          </div>
+        )}
+        
         <Link to="/cart">
           <Button variant="ghost" className="mb-6 hover:bg-primary/10 transition-colors">
             <ArrowLeft className="h-4 w-4 mr-2" />

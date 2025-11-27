@@ -12,9 +12,12 @@ import { toast } from "sonner";
 import { Package, Search, ArrowLeft, Calendar, MapPin, CreditCard, ShoppingBag } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { useBreadcrumbs } from "@/hooks/useBreadcrumbs";
 
 export default function TrackOrder() {
   const navigate = useNavigate();
+  const breadcrumbs = useBreadcrumbs();
   const [email, setEmail] = useState("");
   const [orderId, setOrderId] = useState("");
   const [searchTriggered, setSearchTriggered] = useState(false);
@@ -84,6 +87,13 @@ export default function TrackOrder() {
       {/* Header */}
       <div className="border-b bg-card">
         <div className="container mx-auto px-4 py-4">
+          {/* Breadcrumbs */}
+          {breadcrumbs.length > 0 && (
+            <div className="mb-4">
+              <Breadcrumbs items={breadcrumbs} />
+            </div>
+          )}
+          
           <Button variant="ghost" onClick={() => navigate("/landing")} className="mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Volver al inicio
