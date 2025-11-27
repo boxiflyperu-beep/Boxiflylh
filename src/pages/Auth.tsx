@@ -34,7 +34,7 @@ const Auth = () => {
           title: "¡Bienvenido!",
           description: "Has iniciado sesión exitosamente",
         });
-        navigate('/');
+        navigate('/dashboard');
       } else {
         if (!fullName.trim()) {
           throw new Error('El nombre completo es requerido');
@@ -47,7 +47,7 @@ const Auth = () => {
           title: "¡Cuenta creada!",
           description: "Tu cuenta ha sido creada exitosamente",
         });
-        navigate('/');
+        navigate('/dashboard');
       }
     } catch (error: any) {
       toast({

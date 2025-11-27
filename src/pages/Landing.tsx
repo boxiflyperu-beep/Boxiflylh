@@ -26,13 +26,22 @@ import { TestimonialsSection } from '@/components/TestimonialsSection';
 import { GuaranteeSection } from '@/components/GuaranteeSection';
 import { ChatWidget } from '@/components/ChatWidget';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
+import { useAuth } from '@/lib/auth';
 
 const Landing = () => {
   const navigate = useNavigate();
+  const { user, userRole, loading } = useAuth();
   const [trackingCode, setTrackingCode] = useState('');
   const [calcWeight, setCalcWeight] = useState('');
   const [calcValue, setCalcValue] = useState('');
   const [estimatedCost, setEstimatedCost] = useState<number | null>(null);
+
+  // Redirect authenticated users to their dashboard
+  useEffect(() => {
+    if (!loading && user && userRole) {
+      navigate('/dashboard');
+    }
+  }, [user, userRole, loading, navigate]);
 
   // Scroll animations
   const howItWorks = useScrollAnimation({ threshold: 0.2 });
