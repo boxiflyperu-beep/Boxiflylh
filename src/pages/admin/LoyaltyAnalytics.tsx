@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Award, TrendingUp, Users, Gift, AlertTriangle, Calendar } from 'lucide-react';
+import { Award, TrendingUp, Users, Gift, AlertTriangle, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { toast } from 'sonner';
 
 interface LoyaltyStats {
   totalPointsEarned: number;
@@ -179,14 +184,212 @@ const LoyaltyAnalytics = () => {
     }
   };
 
+  const exportToExcel = () => {
+    try {
+      // Create workbook
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: KPIs Summary
+      const kpisData = [
+        ['Métrica', 'Valor'],
+        ['Puntos Ganados Total', stats.totalPointsEarned.toLocaleString()],
+        ['Puntos Canjeados Total', stats.totalPointsSpent.toLocaleString()],
+        ['Puntos Activos', stats.totalActivePoints.toLocaleString()],
+        ['Puntos Expirados', stats.totalPointsExpired.toLocaleString()],
+        ['Tasa de Conversión (%)', stats.conversionRate],
+        ['Tasa de Expiración (%)', stats.totalPointsEarned > 0 
+          ? ((stats.totalPointsExpired / stats.totalPointsEarned) * 100).toFixed(2) 
+          : 0],
+      ];
+      const kpisSheet = XLSX.utils.aoa_to_sheet(kpisData);
+      XLSX.utils.book_append_sheet(wb, kpisSheet, 'KPIs');
+
+      // Sheet 2: Users by Tier
+      const tierData = [
+        ['Tier VIP', 'Cantidad de Usuarios', 'Porcentaje'],
+        ...stats.usersByTier.map(tier => [
+          tier.tier,
+          tier.count,
+          `${((tier.count / stats.usersByTier.reduce((sum, t) => sum + t.count, 0)) * 100).toFixed(2)}%`
+        ])
+      ];
+      const tierSheet = XLSX.utils.aoa_to_sheet(tierData);
+      XLSX.utils.book_append_sheet(wb, tierSheet, 'Usuarios por Tier');
+
+      // Sheet 3: Points Trend
+      const trendData = [
+        ['Mes', 'Puntos Ganados', 'Puntos Canjeados', 'Puntos Expirados'],
+        ...stats.pointsTrend.map(t => [t.month, t.earned, t.spent, t.expired])
+      ];
+      const trendSheet = XLSX.utils.aoa_to_sheet(trendData);
+      XLSX.utils.book_append_sheet(wb, trendSheet, 'Tendencia Mensual');
+
+      // Sheet 4: Top Users
+      const topUsersData = [
+        ['Posición', 'Usuario', 'Puntos Acumulados', 'Tier VIP'],
+        ...stats.topUsers.map((user, idx) => [idx + 1, user.name, user.points, user.tier])
+      ];
+      const topUsersSheet = XLSX.utils.aoa_to_sheet(topUsersData);
+      XLSX.utils.book_append_sheet(wb, topUsersSheet, 'Top 10 Usuarios');
+
+      // Generate filename with current date
+      const date = new Date().toISOString().split('T')[0];
+      const filename = `Reporte_Fidelidad_Boxifly_${date}.xlsx`;
+
+      // Save file
+      XLSX.writeFile(wb, filename);
+      
+      toast.success('Reporte Excel generado exitosamente');
+    } catch (error) {
+      console.error('Error exporting to Excel:', error);
+      toast.error('Error al generar reporte Excel');
+    }
+  };
+
+  const exportToPDF = () => {
+    try {
+      const doc = new jsPDF();
+      const date = new Date().toLocaleDateString('es-PE');
+      
+      // Header
+      doc.setFontSize(20);
+      doc.setTextColor(26, 115, 232); // Primary color
+      doc.text('Reporte de Analytics de Fidelidad', 14, 20);
+      
+      doc.setFontSize(12);
+      doc.setTextColor(100, 100, 100);
+      doc.text(`Boxifly - ${date}`, 14, 28);
+      
+      // KPIs Section
+      doc.setFontSize(14);
+      doc.setTextColor(0, 0, 0);
+      doc.text('Métricas Principales', 14, 40);
+      
+      autoTable(doc, {
+        startY: 45,
+        head: [['Métrica', 'Valor']],
+        body: [
+          ['Puntos Ganados Total', stats.totalPointsEarned.toLocaleString()],
+          ['Puntos Canjeados Total', stats.totalPointsSpent.toLocaleString()],
+          ['Puntos Activos', stats.totalActivePoints.toLocaleString()],
+          ['Puntos Expirados', stats.totalPointsExpired.toLocaleString()],
+          ['Tasa de Conversión', `${stats.conversionRate}%`],
+          ['Tasa de Expiración', `${stats.totalPointsEarned > 0 
+            ? ((stats.totalPointsExpired / stats.totalPointsEarned) * 100).toFixed(2) 
+            : 0}%`],
+        ],
+        theme: 'grid',
+        headStyles: { fillColor: [26, 115, 232] },
+      });
+
+      // Users by Tier Section
+      let finalY = (doc as any).lastAutoTable.finalY + 10;
+      doc.setFontSize(14);
+      doc.text('Usuarios por Tier VIP', 14, finalY);
+      
+      autoTable(doc, {
+        startY: finalY + 5,
+        head: [['Tier', 'Cantidad', 'Porcentaje']],
+        body: stats.usersByTier.map(tier => [
+          tier.tier,
+          tier.count.toString(),
+          `${((tier.count / stats.usersByTier.reduce((sum, t) => sum + t.count, 0)) * 100).toFixed(2)}%`
+        ]),
+        theme: 'grid',
+        headStyles: { fillColor: [26, 115, 232] },
+      });
+
+      // Add new page for trends
+      doc.addPage();
+      
+      // Points Trend Section
+      doc.setFontSize(14);
+      doc.text('Tendencia Mensual de Puntos', 14, 20);
+      
+      autoTable(doc, {
+        startY: 25,
+        head: [['Mes', 'Ganados', 'Canjeados', 'Expirados']],
+        body: stats.pointsTrend.map(t => [
+          t.month,
+          t.earned.toLocaleString(),
+          t.spent.toLocaleString(),
+          t.expired.toLocaleString()
+        ]),
+        theme: 'grid',
+        headStyles: { fillColor: [26, 115, 232] },
+      });
+
+      // Top Users Section
+      finalY = (doc as any).lastAutoTable.finalY + 10;
+      doc.setFontSize(14);
+      doc.text('Top 10 Usuarios', 14, finalY);
+      
+      autoTable(doc, {
+        startY: finalY + 5,
+        head: [['#', 'Usuario', 'Puntos', 'Tier']],
+        body: stats.topUsers.map((user, idx) => [
+          (idx + 1).toString(),
+          user.name,
+          user.points.toLocaleString(),
+          user.tier
+        ]),
+        theme: 'grid',
+        headStyles: { fillColor: [26, 115, 232] },
+      });
+
+      // Footer
+      const pageCount = doc.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(10);
+        doc.setTextColor(150, 150, 150);
+        doc.text(
+          `Página ${i} de ${pageCount}`,
+          doc.internal.pageSize.getWidth() / 2,
+          doc.internal.pageSize.getHeight() - 10,
+          { align: 'center' }
+        );
+      }
+
+      // Save PDF
+      const filename = `Reporte_Fidelidad_Boxifly_${date.replace(/\//g, '-')}.pdf`;
+      doc.save(filename);
+      
+      toast.success('Reporte PDF generado exitosamente');
+    } catch (error) {
+      console.error('Error exporting to PDF:', error);
+      toast.error('Error al generar reporte PDF');
+    }
+  };
+
   return (
     <DashboardLayout title="Analytics de Fidelidad">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Analytics de Fidelidad</h1>
-          <p className="text-muted-foreground">
-            Métricas y estadísticas del programa de puntos y VIP
-          </p>
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Analytics de Fidelidad</h1>
+            <p className="text-muted-foreground">
+              Métricas y estadísticas del programa de puntos y VIP
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button 
+              onClick={exportToExcel} 
+              variant="outline"
+              className="gap-2"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              Exportar Excel
+            </Button>
+            <Button 
+              onClick={exportToPDF} 
+              variant="outline"
+              className="gap-2"
+            >
+              <FileText className="h-4 w-4" />
+              Exportar PDF
+            </Button>
+          </div>
         </div>
 
         {/* KPI Cards */}
