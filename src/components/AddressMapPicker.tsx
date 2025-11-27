@@ -97,17 +97,7 @@ export function AddressMapPicker({
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
 
-    const mapboxToken = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN;
-    if (!mapboxToken) {
-      console.error('Mapbox token not configured');
-      toast({
-        title: 'Error de configuración',
-        description: 'El token de Mapbox no está configurado',
-        variant: 'destructive',
-      });
-      return;
-    }
-
+    const mapboxToken = 'pk.eyJ1IjoicmljaGJlbnoiLCJhIjoiY21paDhoYWhxMGZmajNrcTh4a3V3aWdzMCJ9.agJrShbzsLt57716q4PGuQ';
     mapboxgl.accessToken = mapboxToken;
 
     // Initialize map centered on Peru
@@ -211,7 +201,7 @@ export function AddressMapPicker({
     if (!query.trim()) return;
 
     setIsSearching(true);
-    const mapboxToken = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN;
+    const mapboxToken = 'pk.eyJ1IjoicmljaGJlbnoiLCJhIjoiY21paDhoYWhxMGZmajNrcTh4a3V3aWdzMCJ9.agJrShbzsLt57716q4PGuQ';
 
     try {
       const response = await fetch(
@@ -282,7 +272,7 @@ export function AddressMapPicker({
 
   // Reverse geocode coordinates to address
   const reverseGeocode = async (lng: number, lat: number) => {
-    const mapboxToken = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN;
+    const mapboxToken = 'pk.eyJ1IjoicmljaGJlbnoiLCJhIjoiY21paDhoYWhxMGZmajNrcTh4a3V3aWdzMCJ9.agJrShbzsLt57716q4PGuQ';
 
     try {
       const response = await fetch(

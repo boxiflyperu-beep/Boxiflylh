@@ -69,12 +69,7 @@ export function ShippingCoverageMap() {
     if (!mapContainer.current) return;
 
     // Initialize map
-    const mapboxToken = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN;
-    if (!mapboxToken) {
-      console.error('Mapbox token no configurado');
-      return;
-    }
-
+    const mapboxToken = 'pk.eyJ1IjoicmljaGJlbnoiLCJhIjoiY21paDhoYWhxMGZmajNrcTh4a3V3aWdzMCJ9.agJrShbzsLt57716q4PGuQ';
     mapboxgl.accessToken = mapboxToken;
     
     map.current = new mapboxgl.Map({
