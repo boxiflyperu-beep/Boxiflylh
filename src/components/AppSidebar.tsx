@@ -88,6 +88,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
           { title: "Productos", url: "/admin/products", icon: ShoppingBag },
           { title: "Pedidos", url: "/admin/orders", icon: ShoppingCart },
           { title: "Verificación KYC", url: "/admin/kyc-verification", icon: UserCheck },
+          { title: "Analytics Fidelidad", url: "/admin/loyalty-analytics", icon: FileBarChart },
           { title: "Reportes", url: "/admin/reports", icon: FileBarChart },
           { title: "Auditoría", url: "/admin/audit-logs", icon: ShieldAlert },
         ];

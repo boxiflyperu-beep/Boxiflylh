@@ -56,6 +56,7 @@ import OrderConfirmation from "./pages/OrderConfirmation";
 import LoyaltyPoints from "./pages/customer/LoyaltyPoints";
 import Profile from "./pages/customer/Profile";
 import VIPBenefits from "./pages/customer/VIPBenefits";
+import LoyaltyAnalytics from "./pages/admin/LoyaltyAnalytics";
 
 const queryClient = new QueryClient();
 
@@ -135,6 +136,11 @@ function AppContent() {
         <Route path="/admin/b2b-rates" element={
           <ProtectedRoute requiredRole="admin">
             <B2BRatesManagement />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/loyalty-analytics" element={
+          <ProtectedRoute requiredRole="admin">
+            <LoyaltyAnalytics />
           </ProtectedRoute>
         } />
         <Route path="/admin/users" element={
