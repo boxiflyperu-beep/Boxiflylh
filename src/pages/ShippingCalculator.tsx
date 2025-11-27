@@ -61,11 +61,13 @@ export default function ShippingCalculator() {
     const customsHandling = calculateCustomsHandling(value);
     const guaranteeCost = calculateGuarantee(value);
 
-    const cifValue = value + weightCost + customsHandling + guaranteeCost;
+    // 🔥 CIF NO incluye garantía (solo valor + transporte + manejo)
+    const cifValue = value + weightCost + customsHandling;
 
-    // Impuestos solo si CIF > $200
+    // Impuestos solo si CIF > 200 (estrictamente mayor)
     const taxCost = cifValue > 200 ? cifValue * 0.18 : 0;
 
+    // Total = transporte + manejo + garantía + impuestos
     const totalCost = weightCost + customsHandling + guaranteeCost + taxCost;
 
     setCalculation({
