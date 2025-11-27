@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, DollarSign, X } from 'lucide-react';
+import { Plus, Edit, Trash2, DollarSign, X, Package } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { WeightRate, CustomsHandlingRate, GuaranteeRate } from '@/lib/tariffCalculator';
 
@@ -72,6 +72,36 @@ const TariffManagement = () => {
       }));
       setTariffs(mappedTariffs);
     }
+  };
+
+  const loadAeropostRates = () => {
+    setFormData(prev => ({
+      ...prev,
+      weight_rates: [
+        { weight_min: 0, weight_max: 0.5, rate: 7.50 },
+        { weight_min: 0.51, weight_max: 1, rate: 15.25 },
+        { weight_min: 1.01, weight_max: 1.5, rate: 19.75 },
+        { weight_min: 1.51, weight_max: 2, rate: 24.50 },
+        { weight_min: 2.01, weight_max: 2.5, rate: 30.50 },
+        { weight_min: 2.51, weight_max: 3, rate: 36.50 },
+      ],
+      customs_handling_rates: [
+        { value_min: 0, value_max: 100, fee: 3.75 },
+        { value_min: 101, value_max: 200, fee: 5.95 },
+        { value_min: 201, value_max: 1000, fee: 9.50 },
+        { value_min: 1001, value_max: 2000, fee: 14.50 },
+        { value_min: 2001, value_max: 999999, fee: 165 },
+      ],
+      guarantee_rates: [
+        { value_min: 0, value_max: 100, percentage: 2.15 },
+        { value_min: 100.01, value_max: 1500, percentage: 1.50 },
+        { value_min: 1500.01, value_max: 999999, percentage: 2.5 },
+      ],
+    }));
+    toast({
+      title: "Tarifas cargadas",
+      description: "Las tarifas de Aeropost han sido cargadas"
+    });
   };
 
   const handleOpenDialog = (tariff?: Tariff) => {
@@ -354,9 +384,21 @@ const TariffManagement = () => {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>
-              {editingTariff ? 'Editar Tarifa' : 'Nueva Tarifa'}
-            </DialogTitle>
+            <div className="flex items-center justify-between">
+              <DialogTitle>
+                {editingTariff ? 'Editar Tarifa' : 'Nueva Tarifa'}
+              </DialogTitle>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={loadAeropostRates}
+                className="gap-2"
+              >
+                <Package className="h-4 w-4" />
+                Cargar Tarifas Aeropost
+              </Button>
+            </div>
           </DialogHeader>
 
           <div className="space-y-6 py-4">
