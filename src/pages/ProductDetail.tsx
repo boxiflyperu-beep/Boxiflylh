@@ -125,21 +125,21 @@ export default function ProductDetail() {
     return (
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-muted rounded w-32 mb-8" />
-            <div className="grid lg:grid-cols-2 gap-8">
+          <div className="animate-pulse animate-fade-in">
+            <div className="h-8 skeleton w-32 mb-8" />
+            <div className="grid lg:grid-cols-2 gap-6 md:gap-8">
               <div className="space-y-4">
-                <div className="h-[500px] bg-muted rounded-lg" />
+                <div className="h-[400px] md:h-[500px] skeleton rounded-lg" />
                 <div className="grid grid-cols-4 gap-2">
                   {[...Array(4)].map((_, i) => (
-                    <div key={i} className="h-24 bg-muted rounded" />
+                    <div key={i} className="h-20 md:h-24 skeleton" />
                   ))}
                 </div>
               </div>
               <div className="space-y-4">
-                <div className="h-8 bg-muted rounded" />
-                <div className="h-12 bg-muted rounded w-2/3" />
-                <div className="h-32 bg-muted rounded" />
+                <div className="h-6 md:h-8 skeleton" />
+                <div className="h-10 md:h-12 skeleton w-2/3" />
+                <div className="h-24 md:h-32 skeleton" />
               </div>
             </div>
           </div>
@@ -150,16 +150,16 @@ export default function ProductDetail() {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Card>
-          <CardContent className="p-16 text-center">
-            <Package className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-3xl font-bold mb-4">Producto no encontrado</h2>
-            <p className="text-muted-foreground mb-6">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Card className="animate-scale-in">
+          <CardContent className="p-8 md:p-16 text-center">
+            <Package className="h-12 md:h-16 w-12 md:w-16 text-muted-foreground mx-auto mb-4 animate-bounce-subtle" />
+            <h2 className="text-2xl md:text-3xl font-bold mb-4">Producto no encontrado</h2>
+            <p className="text-muted-foreground mb-6 text-sm md:text-base">
               El producto que buscas no existe o no está disponible
             </p>
             <Link to="/shop">
-              <Button size="lg">
+              <Button size="lg" className="hover-lift">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Volver a la tienda
               </Button>
@@ -184,30 +184,31 @@ export default function ProductDetail() {
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
         <Link to="/shop">
-          <Button variant="ghost" className="mb-6 hover:bg-primary/10">
+          <Button variant="ghost" className="mb-6 hover:bg-primary/10 transition-all hover-lift">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Volver a la tienda
           </Button>
         </Link>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
           {/* Image Gallery */}
-          <div className="space-y-4">
-            <Card className="overflow-hidden shadow-xl">
+          <div className="space-y-4 animate-fade-in">
+            <Card className="overflow-hidden shadow-xl hover:shadow-2xl transition-shadow">
               <div className="relative aspect-square bg-gradient-to-br from-muted/50 to-muted">
                 {selectedImage || images[0] ? (
                   <img
                     src={selectedImage || images[0]?.image_url}
                     alt={product.name}
+                    loading="eager"
                     className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <Package className="h-32 w-32 text-muted-foreground" />
+                    <Package className="h-24 md:h-32 w-24 md:w-32 text-muted-foreground" />
                   </div>
                 )}
                 {product.featured && (
-                  <Badge className="absolute top-4 left-4 bg-primary/90 backdrop-blur-sm">
+                  <Badge className="absolute top-4 left-4 bg-primary/90 backdrop-blur-sm animate-bounce-subtle">
                     <Star className="h-3 w-3 mr-1 fill-current" />
                     Destacado
                   </Badge>
@@ -216,19 +217,21 @@ export default function ProductDetail() {
             </Card>
             
             {images.length > 1 && (
-              <div className="grid grid-cols-4 gap-3">
-                {images.map((img: any) => (
+              <div className="grid grid-cols-4 gap-2 md:gap-3 animate-slide-up" style={{ animationDelay: '0.2s' }}>
+                {images.map((img: any, index: number) => (
                   <Card
                     key={img.id}
-                    className={`cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-primary ${
-                      selectedImage === img.image_url ? "ring-2 ring-primary shadow-lg" : "ring-1 ring-border"
+                    className={`cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-primary hover-lift ${
+                      selectedImage === img.image_url ? "ring-2 ring-primary shadow-lg animate-scale-in" : "ring-1 ring-border"
                     }`}
+                    style={{ animationDelay: `${0.3 + index * 0.05}s` }}
                     onClick={() => setSelectedImage(img.image_url)}
                   >
                     <div className="aspect-square">
                       <img
                         src={img.image_url}
                         alt={`${product.name} - Vista ${img.display_order + 1}`}
+                        loading="lazy"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -239,31 +242,31 @@ export default function ProductDetail() {
           </div>
 
           {/* Product Info */}
-          <div className="space-y-6">
+          <div className="space-y-4 md:space-y-6 animate-fade-in" style={{ animationDelay: '0.1s' }}>
             {product.categories && (
-              <Badge variant="secondary" className="text-sm">
+              <Badge variant="secondary" className="text-xs md:text-sm">
                 {product.categories.name}
               </Badge>
             )}
             
             <div>
-              <h1 className="text-4xl font-bold text-foreground mb-3">{product.name}</h1>
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">{product.name}</h1>
               {product.sku && (
-                <p className="text-sm text-muted-foreground">SKU: {product.sku}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">SKU: {product.sku}</p>
               )}
             </div>
             
-            <div className="flex items-baseline gap-3">
-              <p className="text-4xl font-bold text-primary">
+            <div className="flex flex-wrap items-baseline gap-3">
+              <p className="text-3xl md:text-4xl font-bold text-primary animate-pulse-ring">
                 S/ {finalPrice.toFixed(2)}
               </p>
               {priceModifier > 0 && (
-                <span className="text-sm text-muted-foreground line-through">
+                <span className="text-xs md:text-sm text-muted-foreground line-through">
                   S/ {Number(product.price).toFixed(2)}
                 </span>
               )}
               {product.stock > 0 && (
-                <span className="text-sm text-muted-foreground">
+                <span className="text-xs md:text-sm text-muted-foreground">
                   + Envío incluido
                 </span>
               )}
@@ -280,9 +283,9 @@ export default function ProductDetail() {
             <Separator />
 
             {product.description && (
-              <div>
-                <h3 className="font-semibold text-lg mb-3">Descripción</h3>
-                <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+              <div className="animate-slide-up" style={{ animationDelay: '0.3s' }}>
+                <h3 className="font-semibold text-base md:text-lg mb-3">Descripción</h3>
+                <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
                   {product.description}
                 </p>
               </div>
@@ -291,53 +294,57 @@ export default function ProductDetail() {
             <Separator />
 
             {/* Purchase Section */}
-            <div className="space-y-6">
+            <div className="space-y-4 md:space-y-6 animate-slide-up" style={{ animationDelay: '0.4s' }}>
               {product.stock > 0 ? (
                 <>
-                  <div className="flex items-center gap-6">
-                    <div>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                    <div className="flex-1">
                       <label className="text-sm font-semibold mb-2 block">Cantidad</label>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 justify-center sm:justify-start">
                         <Button
                           variant="outline"
                           size="icon"
-                          className="h-12 w-12"
+                          className="h-10 md:h-12 w-10 md:w-12 transition-all hover:scale-110 active:scale-95"
                           onClick={() => setQuantity(Math.max(1, quantity - 1))}
                         >
-                          <Minus className="h-5 w-5" />
+                          <Minus className="h-4 md:h-5 w-4 md:w-5" />
                         </Button>
-                        <span className="w-16 text-center text-2xl font-semibold">{quantity}</span>
+                        <span className="w-12 md:w-16 text-center text-xl md:text-2xl font-semibold">{quantity}</span>
                         <Button
                           variant="outline"
                           size="icon"
-                          className="h-12 w-12"
+                          className="h-10 md:h-12 w-10 md:w-12 transition-all hover:scale-110 active:scale-95"
                           onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
                         >
-                          <Plus className="h-5 w-5" />
+                          <Plus className="h-4 md:h-5 w-4 md:w-5" />
                         </Button>
                       </div>
                     </div>
-                    <div>
+                    <div className="flex-1 text-center sm:text-left">
                       <label className="text-sm font-semibold mb-2 block">Stock disponible</label>
-                      <Badge variant="outline" className="text-base px-4 py-2">
+                      <Badge variant="outline" className="text-sm md:text-base px-3 md:px-4 py-1 md:py-2">
                         {product.stock} unidades
                       </Badge>
                     </div>
                   </div>
 
                   <div className="flex gap-3">
-                    <Button size="lg" className="flex-1 h-14 text-lg shadow-lg hover:shadow-xl" onClick={addToCart}>
+                    <Button 
+                      size="lg" 
+                      className="flex-1 h-12 md:h-14 text-base md:text-lg shadow-lg hover:shadow-xl hover-lift" 
+                      onClick={addToCart}
+                    >
                       <ShoppingCart className="h-5 w-5 mr-2" />
                       Agregar al Carrito
                     </Button>
                   </div>
                 </>
               ) : (
-                <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-6 text-center">
-                  <Badge variant="destructive" className="text-lg py-2 px-6 mb-3">
+                <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 md:p-6 text-center animate-scale-in">
+                  <Badge variant="destructive" className="text-base md:text-lg py-2 px-4 md:px-6 mb-3">
                     Producto Agotado
                   </Badge>
-                  <p className="text-muted-foreground">
+                  <p className="text-sm md:text-base text-muted-foreground">
                     Este producto no está disponible actualmente
                   </p>
                 </div>
@@ -347,36 +354,36 @@ export default function ProductDetail() {
             <Separator />
 
             {/* Benefits */}
-            <div className="grid grid-cols-1 gap-4">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <Truck className="h-5 w-5 text-primary" />
+            <div className="grid grid-cols-1 gap-3 md:gap-4 animate-slide-up" style={{ animationDelay: '0.5s' }}>
+              <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-primary/5 transition-colors">
+                <div className="p-2 bg-primary/10 rounded-lg flex-shrink-0">
+                  <Truck className="h-4 md:h-5 w-4 md:w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-semibold">Envío a todo el Perú</h4>
-                  <p className="text-sm text-muted-foreground">
+                  <h4 className="font-semibold text-sm md:text-base">Envío a todo el Perú</h4>
+                  <p className="text-xs md:text-sm text-muted-foreground">
                     Producto en stock, entrega rápida
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <Shield className="h-5 w-5 text-primary" />
+              <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-primary/5 transition-colors">
+                <div className="p-2 bg-primary/10 rounded-lg flex-shrink-0">
+                  <Shield className="h-4 md:h-5 w-4 md:w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-semibold">Compra protegida</h4>
-                  <p className="text-sm text-muted-foreground">
+                  <h4 className="font-semibold text-sm md:text-base">Compra protegida</h4>
+                  <p className="text-xs md:text-sm text-muted-foreground">
                     Garantía de producto auténtico
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <RotateCcw className="h-5 w-5 text-primary" />
+              <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-primary/5 transition-colors">
+                <div className="p-2 bg-primary/10 rounded-lg flex-shrink-0">
+                  <RotateCcw className="h-4 md:h-5 w-4 md:w-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-semibold">Devoluciones fáciles</h4>
-                  <p className="text-sm text-muted-foreground">
+                  <h4 className="font-semibold text-sm md:text-base">Devoluciones fáciles</h4>
+                  <p className="text-xs md:text-sm text-muted-foreground">
                     30 días para cambios y devoluciones
                   </p>
                 </div>
@@ -386,9 +393,9 @@ export default function ProductDetail() {
         </div>
 
         {/* Reviews Section */}
-        <div className="mt-20">
-          <h2 className="text-3xl font-bold mb-8">Reseñas de Clientes</h2>
-          <div className="grid lg:grid-cols-3 gap-8">
+        <div className="mt-16 md:mt-20 animate-fade-in">
+          <h2 className="text-2xl md:text-3xl font-bold mb-6 md:mb-8">Reseñas de Clientes</h2>
+          <div className="grid lg:grid-cols-3 gap-6 md:gap-8">
             <div className="lg:col-span-2">
               <ProductReviews productId={product.id} />
             </div>
@@ -400,36 +407,41 @@ export default function ProductDetail() {
 
         {/* Related Products */}
         {relatedProducts && relatedProducts.length > 0 && (
-          <div className="mt-20">
-            <h2 className="text-3xl font-bold mb-8">Productos Relacionados</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {relatedProducts.map((relatedProduct) => {
+          <div className="mt-16 md:mt-20 animate-fade-in">
+            <h2 className="text-2xl md:text-3xl font-bold mb-6 md:mb-8">Productos Relacionados</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              {relatedProducts.map((relatedProduct, index) => {
                 const primaryImage = relatedProduct.product_images?.find((img: any) => img.is_primary)?.image_url;
                 
                 return (
-                  <Card key={relatedProduct.id} className="group overflow-hidden hover:shadow-xl transition-all">
+                  <Card 
+                    key={relatedProduct.id} 
+                    className="group overflow-hidden hover:shadow-xl transition-all hover-lift animate-slide-up"
+                    style={{ animationDelay: `${index * 0.1}s` }}
+                  >
                     <Link to={`/product/${relatedProduct.id}`}>
                       <div className="aspect-square overflow-hidden">
                         {primaryImage ? (
                           <img
                             src={primaryImage}
                             alt={relatedProduct.name}
+                            loading="lazy"
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           />
                         ) : (
                           <div className="w-full h-full bg-muted flex items-center justify-center">
-                            <Package className="h-12 w-12 text-muted-foreground" />
+                            <Package className="h-10 md:h-12 w-10 md:w-12 text-muted-foreground" />
                           </div>
                         )}
                       </div>
                     </Link>
-                    <CardContent className="p-4">
+                    <CardContent className="p-3 md:p-4">
                       <Link to={`/product/${relatedProduct.id}`}>
-                        <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                        <h3 className="font-semibold text-sm md:text-base mb-2 group-hover:text-primary transition-colors line-clamp-2">
                           {relatedProduct.name}
                         </h3>
                       </Link>
-                      <p className="text-xl font-bold text-primary">
+                      <p className="text-lg md:text-xl font-bold text-primary">
                         S/ {Number(relatedProduct.price).toFixed(2)}
                       </p>
                     </CardContent>
