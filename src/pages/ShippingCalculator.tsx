@@ -150,13 +150,13 @@ export default function ShippingCalculator() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-muted p-4 rounded-lg">
                     <div className="text-2xl font-bold text-primary">
-                      ${parseFloat(declaredValue).toFixed(2)}
+                      ${result.declared_value.toFixed(2)}
                     </div>
                     <div className="text-sm text-muted-foreground">Valor Declarado</div>
                   </div>
                   <div className="bg-muted p-4 rounded-lg">
                     <div className="text-2xl font-bold text-primary">
-                      ${(parseFloat(declaredValue) + result.customs_cost).toFixed(2)}
+                      ${result.cif_value.toFixed(2)}
                     </div>
                     <div className="text-sm text-muted-foreground flex items-center gap-1">
                       Valor CIF (valor aduanero)
@@ -168,44 +168,38 @@ export default function ShippingCalculator() {
                 {/* Charges Breakdown */}
                 <div className="border rounded-lg overflow-hidden">
                   <div className="bg-primary text-primary-foreground px-4 py-3 flex justify-between font-semibold">
-                    <span>Cargos</span>
+                    <span>Detalle de Cargos</span>
                     <span>USD</span>
                   </div>
                   
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">Transporte ({result.billable_weight} kg)</span>
+                  <div className="divide-y">
+                    <div className="flex justify-between items-center px-4 py-3">
+                      <span className="text-sm text-muted-foreground">
+                        Transporte ({result.calculation_details.weight} kg × ${result.calculation_details.rate_per_kg}/kg)
+                      </span>
                       <span className="font-semibold">${result.weight_cost.toFixed(2)}</span>
                     </div>
-                    {result.calculation_details.custom_charges.map((charge, idx) => (
-                      <div key={idx} className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">{charge.name}</span>
-                        <span className="font-semibold">${charge.amount.toFixed(2)}</span>
-                      </div>
-                    ))}
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">Manejo de Aduanas</span>
-                      <span className="font-semibold">${result.customs_cost.toFixed(2)}</span>
+                    <div className="flex justify-between items-center px-4 py-3">
+                      <span className="text-sm text-muted-foreground">
+                        Programa de Garantía y Devoluciones ({result.calculation_details.guarantee_percentage}%)
+                      </span>
+                      <span className="font-semibold">${result.guarantee_cost.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">Delivery</span>
-                      <span className="font-semibold">${result.delivery_cost.toFixed(2)}</span>
+                    <div className="flex justify-between items-center px-4 py-3">
+                      <span className="text-sm text-muted-foreground">
+                        Manejo de Aduanas ({result.calculation_details.customs_handling_fee}%)
+                      </span>
+                      <span className="font-semibold">${result.customs_handling_cost.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">Impuestos</span>
-                      <span className="font-semibold">$0.00</span>
+                    <div className="flex justify-between items-center px-4 py-3">
+                      <span className="text-sm text-muted-foreground">
+                        Impuestos ({result.calculation_details.tax_percentage}%)
+                        {result.tax_cost === 0 && (
+                          <span className="text-xs ml-1">(exonerado)</span>
+                        )}
+                      </span>
+                      <span className="font-semibold">${result.tax_cost.toFixed(2)}</span>
                     </div>
-                  </div>
-
-                  <div className="bg-muted px-4 py-3 flex justify-between">
-                    <span>Total Cargos Boxifly</span>
-                    <span className="font-semibold">
-                      ${(result.weight_cost + result.customs_cost + result.delivery_cost + result.custom_charges_total).toFixed(2)}
-                    </span>
-                  </div>
-                  <div className="bg-muted px-4 py-3 flex justify-between">
-                    <span>Total Cargos Gubernamentales</span>
-                    <span className="font-semibold">$0.00</span>
                   </div>
                   
                   <div className="bg-primary text-primary-foreground px-4 py-3 flex justify-between font-bold text-lg">
@@ -217,8 +211,7 @@ export default function ShippingCalculator() {
                 {/* Disclaimer */}
                 <p className="text-xs text-muted-foreground text-center">
                   El precio indicado arriba es solo una estimación de los cargos de flete y aduanas.
-                  Te recomendamos que los costos finales pueden variar dependiendo de las declaraciones
-                  aduaneras reales y/o otros cargos.
+                  Los costos finales pueden variar dependiendo de las declaraciones aduaneras reales y/o otros cargos.
                 </p>
               </div>
             )}

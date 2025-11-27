@@ -216,7 +216,7 @@ const TariffManagement = () => {
         <div className="flex justify-between items-center">
           <div>
             <h2 className="text-2xl font-bold text-navy">Tarifas de Envío</h2>
-            <p className="text-muted-foreground">Administra las tarifas base, impuestos y costos de delivery</p>
+            <p className="text-muted-foreground">Administra las tarifas de transporte, manejo de aduanas y límites de impuestos</p>
           </div>
           <Button 
             className="bg-action-primary hover:bg-primary"
@@ -260,15 +260,15 @@ const TariffManagement = () => {
               <CardContent className="space-y-3">
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Tarifa por kg</span>
+                    <span className="text-sm text-muted-foreground">Transporte por kg</span>
                     <span className="font-semibold text-primary">${tariff.base_rate_per_kg}/kg</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Aduanas</span>
+                    <span className="text-sm text-muted-foreground">Manejo de Aduanas</span>
                     <span className="font-semibold">{tariff.customs_percentage}%</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Delivery</span>
+                    <span className="text-sm text-muted-foreground">Límite Exoneración</span>
                     <span className="font-semibold">${tariff.delivery_fee}</span>
                   </div>
                   {tariff.custom_charges && tariff.custom_charges.length > 0 && (
@@ -336,38 +336,47 @@ const TariffManagement = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="rate">Tarifa por Kilogramo (USD) *</Label>
+              <Label htmlFor="rate">Tarifa de Transporte por KG (USD) *</Label>
+              <p className="text-xs text-muted-foreground">
+                Se multiplica por el peso del paquete. Ej: 1kg × $8.50 = $8.50
+              </p>
               <Input
                 id="rate"
                 type="number"
                 step="0.01"
                 value={formData.base_rate_per_kg}
                 onChange={(e) => setFormData({ ...formData, base_rate_per_kg: e.target.value })}
-                placeholder="Ej: 8.50"
+                placeholder="Ej: 11.17"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="customs">Porcentaje de Aduanas (%) *</Label>
+              <Label htmlFor="customs">Manejo de Aduanas (% del valor declarado) *</Label>
+              <p className="text-xs text-muted-foreground">
+                Porcentaje aplicado sobre el valor declarado del producto
+              </p>
               <Input
                 id="customs"
                 type="number"
                 step="0.1"
                 value={formData.customs_percentage}
                 onChange={(e) => setFormData({ ...formData, customs_percentage: e.target.value })}
-                placeholder="Ej: 18"
+                placeholder="Ej: 5"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="delivery">Costo de Delivery (USD) *</Label>
+              <Label htmlFor="delivery">Límite de Exoneración de Impuestos (USD) *</Label>
+              <p className="text-xs text-muted-foreground">
+                Si el valor CIF supera este monto, se aplica 18% de impuestos
+              </p>
               <Input
                 id="delivery"
                 type="number"
                 step="0.01"
                 value={formData.delivery_fee}
                 onChange={(e) => setFormData({ ...formData, delivery_fee: e.target.value })}
-                placeholder="Ej: 15.00"
+                placeholder="Ej: 200.00"
               />
             </div>
 
