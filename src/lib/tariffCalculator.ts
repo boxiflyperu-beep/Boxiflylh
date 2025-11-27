@@ -97,9 +97,9 @@ const calculateAeropostGuarantee = (value: number): number => {
     return 2.15;
   }
   
-  // $100.01-$1,500: $1.50 por cada $100
+  // $101-$1,500: tarifa fija de $5.95
   if (value <= 1500) {
-    return (value / 100) * 1.50;
+    return 5.95;
   }
   
   // >$1,500: 2.5% del valor declarado
