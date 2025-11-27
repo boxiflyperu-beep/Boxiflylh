@@ -53,6 +53,7 @@ import ShippingCoverage from "./pages/ShippingCoverage";
 import TrackOrder from "./pages/TrackOrder";
 import OrderConfirmation from "./pages/OrderConfirmation";
 import LoyaltyPoints from "./pages/customer/LoyaltyPoints";
+import Profile from "./pages/customer/Profile";
 
 const queryClient = new QueryClient();
 
@@ -282,6 +283,13 @@ const App = () => {
             <Route path="/customer/loyalty-points" element={
               <ProtectedRoute requiredRole="customer">
                 <LoyaltyPoints />
+              </ProtectedRoute>
+            } />
+            
+            {/* Profile Route */}
+            <Route path="/customer/profile" element={
+              <ProtectedRoute requiredRole="customer">
+                <Profile />
               </ProtectedRoute>
             } />
             
