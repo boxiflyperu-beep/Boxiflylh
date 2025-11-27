@@ -6,14 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { ShoppingCart, Package, Search, Star, TrendingUp, MapPin } from "lucide-react";
+import { ShoppingCart, Package, Star, TrendingUp } from "lucide-react";
 import { TrustBadges } from "@/components/TrustBadges";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { ChatWidget } from "@/components/ChatWidget";
 import { GuaranteeSection } from "@/components/GuaranteeSection";
 import { useCart } from "@/hooks/useCart";
-import { CartButton } from "@/components/CartButton";
+import { ShopHeader } from "@/components/ShopHeader";
 
 interface ShopProps {
   onCartOpen?: () => void;
@@ -97,29 +96,34 @@ export default function Shop({ onCartOpen }: ShopProps) {
       <NewsletterPopup />
       <ChatWidget />
       
+      {/* Header with Search and Categories */}
+      <ShopHeader
+        onSearch={setSearchQuery}
+        onCategorySelect={setSelectedCategory}
+        categories={categories}
+        onCartOpen={onCartOpen}
+      />
+      
       <div className="min-h-screen bg-gradient-to-b from-background to-background/95">
         {/* Hero Section */}
         <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-background border-b animate-fade-in">
-          <div className="container mx-auto px-4 py-12 md:py-16">
+          <div className="container mx-auto px-4 py-8 md:py-12">
             <div className="max-w-3xl">
-              <Badge variant="secondary" className="mb-4 gap-2 animate-bounce-subtle">
+              <Badge variant="secondary" className="mb-3 gap-2 animate-bounce-subtle">
                 <TrendingUp className="h-3 w-3" />
                 Tienda Oficial Boxifly
               </Badge>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-4 animate-slide-up">
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3 animate-slide-up">
                 Descubre productos exclusivos
               </h1>
-              <p className="text-lg md:text-xl text-muted-foreground mb-6 animate-slide-up" style={{ animationDelay: '0.1s' }}>
+              <p className="text-base md:text-lg text-muted-foreground mb-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
                 Productos en stock en Perú con entrega a todo el país
               </p>
-              <div className="flex flex-wrap gap-4 items-center animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                <CartButton size="lg" variant="default" showText={true} />
-              </div>
             </div>
           </div>
           
           {/* Trust Badges */}
-          <div className="container mx-auto px-4 pb-8">
+          <div className="container mx-auto px-4 pb-6">
             <TrustBadges />
           </div>
         </div>
@@ -213,28 +217,12 @@ export default function Shop({ onCartOpen }: ShopProps) {
             </div>
           )}
 
-          {/* Filters and Search */}
+          {/* Filters */}
           <div className="mb-8 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+            <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl md:text-3xl font-bold">Todos los Productos</h2>
-              <Link to="/shipping-coverage">
-                <Button variant="outline" className="gap-2 hover-lift w-full sm:w-auto">
-                  <MapPin className="h-4 w-4" />
-                  Ver cobertura de envíos
-                </Button>
-              </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Buscar productos..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                 <SelectTrigger>
                   <SelectValue placeholder="Todas las categorías" />

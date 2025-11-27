@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, ShoppingCart, Package, Plus, Minus, Truck, Shield, RotateCcw, Star, Zap } from "lucide-react";
+import { ShoppingCart, Package, Plus, Minus, Truck, Shield, RotateCcw, Star, Zap } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { ProductVariantSelector } from "@/components/ProductVariantSelector";
@@ -14,6 +14,8 @@ import { ChatWidget } from "@/components/ChatWidget";
 import { ProductReviewForm } from "@/components/ProductReviewForm";
 import { ProductReviews } from "@/components/ProductReviews";
 import { useCart } from "@/hooks/useCart";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ShopHeader } from "@/components/ShopHeader";
 
 interface ProductDetailProps {
   onCartOpen?: () => void;
@@ -132,23 +134,25 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="animate-scale-in">
-          <CardContent className="p-8 md:p-16 text-center">
-            <Package className="h-12 md:h-16 w-12 md:w-16 text-muted-foreground mx-auto mb-4 animate-bounce-subtle" />
-            <h2 className="text-2xl md:text-3xl font-bold mb-4">Producto no encontrado</h2>
-            <p className="text-muted-foreground mb-6 text-sm md:text-base">
-              El producto que buscas no existe o no está disponible
-            </p>
-            <Link to="/shop">
-              <Button size="lg" className="hover-lift">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Volver a la tienda
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
+      <>
+        <ShopHeader categories={[]} onCartOpen={onCartOpen} />
+        <div className="min-h-screen bg-background flex items-center justify-center p-4">
+          <Card className="animate-scale-in">
+            <CardContent className="p-8 md:p-16 text-center">
+              <Package className="h-12 md:h-16 w-12 md:w-16 text-muted-foreground mx-auto mb-4 animate-bounce-subtle" />
+              <h2 className="text-2xl md:text-3xl font-bold mb-4">Producto no encontrado</h2>
+              <p className="text-muted-foreground mb-6 text-sm md:text-base">
+                El producto que buscas no existe o no está disponible
+              </p>
+              <Link to="/">
+                <Button size="lg" className="hover-lift">
+                  Volver a la tienda
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </>
     );
   }
 
@@ -163,16 +167,27 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
   return (
     <>
       <ChatWidget />
+      
+      {/* Header */}
+      <ShopHeader
+        categories={[]}
+        onCartOpen={onCartOpen}
+      />
+      
       <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
-        <Link to="/shop">
-          <Button variant="ghost" className="mb-6 hover:bg-primary/10 transition-all hover-lift">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver a la tienda
-          </Button>
-        </Link>
+        <div className="container mx-auto px-4 py-6">
+          {/* Breadcrumbs */}
+          <Breadcrumbs
+            items={[
+              { label: "Tienda", href: "/" },
+              ...(product.categories ? [{ label: product.categories.name, href: `/?category=${product.category_id}` }] : []),
+              { label: product.name }
+            ]}
+          />
+        </div>
 
-        <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
+        <div className="container mx-auto px-4 pb-8">
+          <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
           {/* Image Gallery */}
           <div className="space-y-4 animate-fade-in">
             <Card className="overflow-hidden shadow-xl hover:shadow-2xl transition-shadow">

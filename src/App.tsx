@@ -68,9 +68,23 @@ const App = () => {
             <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
             
             <Routes>
+            {/* Main routes */}
             <Route path="/landing" element={<Landing />} />
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
+            <Route path="/dashboard" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            
+            {/* E-commerce Routes */}
+            <Route path="/product/:id" element={<ProductDetail onCartOpen={() => setCartOpen(true)} />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/my-orders" element={
+              <ProtectedRoute>
+                <MyOrders />
+              </ProtectedRoute>
+            } />
+            
+            {/* Customer Routes */}
             <Route path="/new-prealert" element={
               <ProtectedRoute requiredRole="customer">
                 <NewPrealert />
@@ -228,17 +242,7 @@ const App = () => {
               </ProtectedRoute>
             } />
             
-            {/* E-commerce Routes */}
-            <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
-            <Route path="/product/:id" element={<ProductDetail onCartOpen={() => setCartOpen(true)} />} />
-            <Route path="/cart" element={<Cart />} />
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/my-orders" element={
-              <ProtectedRoute>
-                <MyOrders />
-              </ProtectedRoute>
-            } />
-            
+            {/* E-commerce Admin Routes */}
             <Route path="/admin/products" element={
               <ProtectedRoute allowedRoles={['admin', 'warehouse']}>
                 <ProductsManagement />

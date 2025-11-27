@@ -8,13 +8,13 @@ import B2BDashboard from './b2b/Dashboard';
 import TravelerDashboard from './traveler/Dashboard';
 import ShopperDashboard from './shopper/Dashboard';
 
-const Index = () => {
+export default function Index() {
   const { user, userRole, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate('/landing');
+      navigate('/auth');
     }
   }, [user, loading, navigate]);
 
@@ -50,6 +50,4 @@ const Index = () => {
     default:
       return <CustomerDashboard />;
   }
-};
-
-export default Index;
+}
