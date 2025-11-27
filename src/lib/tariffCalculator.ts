@@ -1,5 +1,23 @@
 import { supabase } from '@/integrations/supabase/client';
 
+export interface WeightRate {
+  weight_min: number;
+  weight_max: number;
+  rate: number;
+}
+
+export interface CustomsHandlingRate {
+  value_min: number;
+  value_max: number;
+  fee: number;
+}
+
+export interface GuaranteeRate {
+  value_min: number;
+  value_max: number;
+  percentage: number;
+}
+
 export interface TariffCalculation {
   weight_cost: number;
   guarantee_cost: number;
@@ -10,7 +28,7 @@ export interface TariffCalculation {
   declared_value: number;
   calculation_details: {
     weight: number;
-    rate_per_kg: number;
+    transport_rate: number;
     guarantee_percentage: number;
     customs_handling_fee: number;
     tax_threshold: number;
@@ -19,15 +37,43 @@ export interface TariffCalculation {
 }
 
 /**
- * Calcula el costo de transporte basado en el peso
- * Ejemplo: 1kg → $15.25, 20kg → $223.5 (aproximadamente $11.17 por kg)
+ * Encuentra la tarifa de transporte según el peso usando tabla de rangos
  */
-export const calculateTransportCost = (weightKg: number, ratePerKg: number): number => {
-  return weightKg * ratePerKg;
+const findWeightRate = (weight: number, rates: WeightRate[]): number => {
+  if (!rates || rates.length === 0) return 0;
+  
+  const sortedRates = [...rates].sort((a, b) => a.weight_min - b.weight_min);
+  const matchingRate = sortedRates.find(r => weight >= r.weight_min && weight <= r.weight_max);
+  
+  return matchingRate?.rate || 0;
 };
 
 /**
- * Calcula todas las tarifas del paquete estilo Aeropost
+ * Encuentra el cargo de manejo aduanal según el valor de factura
+ */
+const findCustomsHandlingFee = (value: number, rates: CustomsHandlingRate[]): number => {
+  if (!rates || rates.length === 0) return 0;
+  
+  const sortedRates = [...rates].sort((a, b) => a.value_min - b.value_min);
+  const matchingRate = sortedRates.find(r => value >= r.value_min && value <= r.value_max);
+  
+  return matchingRate?.fee || 0;
+};
+
+/**
+ * Encuentra el porcentaje de garantía según el valor declarado
+ */
+const findGuaranteePercentage = (value: number, rates: GuaranteeRate[]): number => {
+  if (!rates || rates.length === 0) return 2; // Default 2%
+  
+  const sortedRates = [...rates].sort((a, b) => a.value_min - b.value_min);
+  const matchingRate = sortedRates.find(r => value >= r.value_min && value <= r.value_max);
+  
+  return matchingRate?.percentage || 2;
+};
+
+/**
+ * Calcula todas las tarifas del paquete estilo Aeropost con tablas de rangos
  * Incluye: Transporte, Garantía y Devoluciones, Manejo de Aduanas, Impuestos
  */
 export const calculatePackageTariff = async (
@@ -36,7 +82,7 @@ export const calculatePackageTariff = async (
   declaredValue: number,
   deliveryType: string = 'pickup'
 ): Promise<TariffCalculation | null> => {
-  // Obtener tarifa activa
+  // Obtener tarifa activa con tablas de rangos
   const { data: tariff, error } = await supabase
     .from('tariffs')
     .select('*')
@@ -53,32 +99,28 @@ export const calculatePackageTariff = async (
     return null;
   }
 
-  // 1. Costo de Transporte (basado en peso y tarifa por kg)
-  const transportCost = calculateTransportCost(weight, tariff.base_rate_per_kg);
+  // 1. Costo de Transporte según tabla de rangos de peso
+  const weightRates = (tariff.weight_rates as unknown as WeightRate[]) || [];
+  const transportCost = findWeightRate(weight, weightRates);
 
-  // 2. Programa de Garantía y Devoluciones (2-10% del valor declarado según monto)
-  // Ejemplo: 2% para valores bajos, hasta 10% para valores altos
-  let guaranteePercentage = 2;
-  if (declaredValue > 500) guaranteePercentage = 5;
-  if (declaredValue > 1000) guaranteePercentage = 7;
-  if (declaredValue > 2000) guaranteePercentage = 10;
-  
+  // 2. Programa de Garantía según tabla de rangos de valor declarado
+  const guaranteeRates = (tariff.guarantee_rates as unknown as GuaranteeRate[]) || [];
+  const guaranteePercentage = findGuaranteePercentage(declaredValue, guaranteeRates);
   const guaranteeCost = declaredValue * (guaranteePercentage / 100);
 
-  // 3. Manejo de Aduanas (cargo fijo o semi-fijo según peso y valor)
-  // Usar el customs_percentage de la tarifa como base
-  const customsHandlingCost = declaredValue * (tariff.customs_percentage / 100);
+  // 3. Manejo de Aduanas según tabla de rangos de valor de factura
+  const customsRates = (tariff.customs_handling_rates as unknown as CustomsHandlingRate[]) || [];
+  const customsHandlingCost = findCustomsHandlingFee(declaredValue, customsRates);
 
   // 4. Valor CIF = Valor declarado + Transporte + Manejo de Aduanas + Garantía
   const cifValue = declaredValue + transportCost + customsHandlingCost + guaranteeCost;
 
-  // 5. Impuestos: 18% del CIF solo si supera el límite de exoneración
-  // Usando delivery_fee como threshold configurable (por defecto es el límite)
-  const taxThreshold = tariff.delivery_fee || 200; // Límite de exoneración
-  const taxPercentage = 18; // IGV 18%
+  // 5. Impuestos: 0 si CIF ≤ threshold, 18% sobre CIF si CIF > threshold
+  const taxThreshold = tariff.tax_threshold || 200;
+  const taxPercentage = 18;
   const taxCost = cifValue > taxThreshold ? cifValue * (taxPercentage / 100) : 0;
 
-  // 6. Total de Cargos
+  // 6. Total Cargos
   const finalCost = transportCost + guaranteeCost + customsHandlingCost + taxCost;
 
   return {
@@ -91,9 +133,9 @@ export const calculatePackageTariff = async (
     declared_value: parseFloat(declaredValue.toFixed(2)),
     calculation_details: {
       weight: weight,
-      rate_per_kg: tariff.base_rate_per_kg,
+      transport_rate: transportCost,
       guarantee_percentage: guaranteePercentage,
-      customs_handling_fee: tariff.customs_percentage,
+      customs_handling_fee: customsHandlingCost,
       tax_threshold: taxThreshold,
       tax_percentage: taxPercentage,
     },
