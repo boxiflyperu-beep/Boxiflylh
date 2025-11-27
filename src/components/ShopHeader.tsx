@@ -119,7 +119,7 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo */}
-          <Link to="/" className="flex items-center transition-transform hover:scale-105">
+          <Link to="/landing" className="flex items-center transition-transform hover:scale-105">
             <img src={logoFull} alt="Boxifly" className="h-12 md:h-16" />
           </Link>
 

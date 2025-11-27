@@ -116,7 +116,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
         {/* Logo */}
         <div className="p-4 border-b flex items-center justify-center">
           <button 
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/landing')}
             className="transition-all duration-300 hover:scale-105 cursor-pointer"
           >
             <img 
