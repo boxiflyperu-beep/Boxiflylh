@@ -4,6 +4,7 @@ export interface TariffCalculation {
   weight_cost: number;
   customs_cost: number;
   delivery_cost: number;
+  custom_charges_total: number;
   final_cost: number;
   billable_weight: number;
   calculation_details: {
@@ -13,6 +14,7 @@ export interface TariffCalculation {
     rate_per_kg: number;
     customs_percentage: number;
     estimated_value: number;
+    custom_charges: Array<{ name: string; amount: number }>;
   };
 }
 
@@ -76,12 +78,17 @@ export const calculatePackageTariff = async (
     deliveryCost = tariff.delivery_fee * 1.5; // Express cuesta 50% más
   }
 
-  const finalCost = weightCost + customsCost + deliveryCost;
+  // Calcular cargos personalizados
+  const customCharges = (tariff.custom_charges as any as Array<{ name: string; amount: number }>) || [];
+  const customChargesTotal = customCharges.reduce((sum, charge) => sum + charge.amount, 0);
+
+  const finalCost = weightCost + customsCost + deliveryCost + customChargesTotal;
 
   return {
     weight_cost: parseFloat(weightCost.toFixed(2)),
     customs_cost: parseFloat(customsCost.toFixed(2)),
     delivery_cost: parseFloat(deliveryCost.toFixed(2)),
+    custom_charges_total: parseFloat(customChargesTotal.toFixed(2)),
     final_cost: parseFloat(finalCost.toFixed(2)),
     billable_weight: parseFloat(billableWeight.toFixed(2)),
     calculation_details: {
@@ -91,6 +98,7 @@ export const calculatePackageTariff = async (
       rate_per_kg: tariff.base_rate_per_kg,
       customs_percentage: tariff.customs_percentage,
       estimated_value: estimatedValue,
+      custom_charges: customCharges,
     },
   };
 };
