@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Package, Filter, X, SlidersHorizontal } from "lucide-react";
+import { ShoppingCart, Package, Filter, X, SlidersHorizontal, TrendingUp, Flame } from "lucide-react";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { ChatWidget } from "@/components/ChatWidget";
 import { GuaranteeSection } from "@/components/GuaranteeSection";
 import { useCart } from "@/hooks/useCart";
 import { ShopHeader } from "@/components/ShopHeader";
+import { PromotionalBanner } from "@/components/PromotionalBanner";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -254,6 +255,9 @@ export default function Shop({ onCartOpen }: ShopProps) {
         onCartOpen={onCartOpen}
       />
       
+      {/* Promotional Banner */}
+      <PromotionalBanner />
+      
       <div className="min-h-screen bg-gradient-to-b from-background to-background/95">
         <div className="container mx-auto px-4 py-8">
           {/* Header with Filters */}
@@ -381,16 +385,6 @@ export default function Shop({ onCartOpen }: ShopProps) {
                         style={{ animationDelay: `${(index % 9) * 0.05}s` }}
                       >
                         <CardHeader className="p-0 relative overflow-hidden">
-                          {product.featured && (
-                            <Badge className="absolute top-2 left-2 z-10 bg-primary/90 backdrop-blur-sm animate-bounce-subtle">
-                              Destacado
-                            </Badge>
-                          )}
-                          {product.stock === 0 && (
-                            <Badge variant="destructive" className="absolute top-2 right-2 z-10 animate-fade-in">
-                              Agotado
-                            </Badge>
-                          )}
                           <Link to={`/product/${product.id}`}>
                             <div className="relative h-48 sm:h-56 overflow-hidden">
                               {primaryImage ? (
@@ -417,6 +411,28 @@ export default function Shop({ onCartOpen }: ShopProps) {
                               )}
                             </div>
                           </Link>
+                          
+                          {/* Urgency & Scarcity Badges */}
+                          <div className="absolute top-2 left-2 z-10 flex flex-col gap-1.5">
+                            {product.featured && (
+                              <Badge className="bg-gradient-to-r from-secondary to-orange-500 border-0 shadow-lg animate-pulse-ring">
+                                <TrendingUp className="h-3 w-3 mr-1" />
+                                Best Seller
+                              </Badge>
+                            )}
+                            {product.stock > 0 && product.stock <= 5 && (
+                              <Badge variant="destructive" className="shadow-lg animate-pulse">
+                                <Flame className="h-3 w-3 mr-1 fill-current" />
+                                ¡Solo {product.stock}!
+                              </Badge>
+                            )}
+                          </div>
+                          
+                          {product.stock === 0 && (
+                            <Badge variant="destructive" className="absolute top-2 right-2 z-10 animate-fade-in shadow-lg">
+                              Agotado
+                            </Badge>
+                          )}
                         </CardHeader>
                         <CardContent className="p-4">
                           <Link to={`/product/${product.id}`}>

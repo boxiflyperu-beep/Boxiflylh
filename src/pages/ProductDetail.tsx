@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ShoppingCart, Package, Plus, Minus, Truck, Shield, RotateCcw, Star, Zap, Play, ZoomIn } from "lucide-react";
+import { ShoppingCart, Package, Plus, Minus, Truck, Shield, RotateCcw, Star, Zap, Play, ZoomIn, Eye, TrendingUp, Flame } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { ProductVariantSelector } from "@/components/ProductVariantSelector";
@@ -17,6 +17,7 @@ import { useCart } from "@/hooks/useCart";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShopHeader } from "@/components/ShopHeader";
 import { AddToCartAnimation } from "@/components/AddToCartAnimation";
+import { CountdownTimer } from "@/components/CountdownTimer";
 import Zoom from 'react-medium-image-zoom';
 import 'react-medium-image-zoom/dist/styles.css';
 
@@ -37,6 +38,25 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
   const [showStickyButton, setShowStickyButton] = useState(false);
   const [showAddToCartAnimation, setShowAddToCartAnimation] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
+  const [viewersCount, setViewersCount] = useState(0);
+
+  // Simular contador de personas viendo el producto
+  useEffect(() => {
+    // Generar número aleatorio entre 5 y 23
+    const randomViewers = Math.floor(Math.random() * (23 - 5 + 1)) + 5;
+    setViewersCount(randomViewers);
+
+    // Actualizar periódicamente con pequeñas variaciones
+    const interval = setInterval(() => {
+      setViewersCount(prev => {
+        const change = Math.random() > 0.5 ? 1 : -1;
+        const newCount = prev + change;
+        return Math.max(3, Math.min(30, newCount));
+      });
+    }, 8000);
+
+    return () => clearInterval(interval);
+  }, [id]);
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", id],
@@ -300,11 +320,33 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
 
           {/* Product Info */}
           <div className="space-y-4 md:space-y-6 animate-fade-in" style={{ animationDelay: '0.1s' }}>
-            {product.categories && (
-              <Badge variant="secondary" className="text-xs md:text-sm">
-                {product.categories.name}
-              </Badge>
-            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              {product.categories && (
+                <Badge variant="secondary" className="text-xs md:text-sm">
+                  {product.categories.name}
+                </Badge>
+              )}
+              {product.featured && (
+                <Badge className="text-xs md:text-sm bg-gradient-to-r from-secondary to-orange-500 border-0 animate-pulse-ring">
+                  <TrendingUp className="h-3 w-3 mr-1" />
+                  Best Seller
+                </Badge>
+              )}
+              {product.stock <= 10 && product.stock > 0 && (
+                <Badge variant="destructive" className="text-xs md:text-sm animate-pulse">
+                  <Flame className="h-3 w-3 mr-1 fill-current" />
+                  ¡Últimas {product.stock} unidades!
+                </Badge>
+              )}
+            </div>
+
+            {/* Live Viewers Counter */}
+            <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/30 rounded-lg px-4 py-2 inline-flex items-center gap-2 animate-fade-in">
+              <Eye className="h-4 w-4 text-blue-600 animate-pulse" />
+              <span className="text-sm font-semibold text-blue-700">
+                <span className="tabular-nums">{viewersCount}</span> personas viendo este producto ahora
+              </span>
+            </div>
             
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">{product.name}</h1>
@@ -336,6 +378,13 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
               productId={product.id}
               onVariantSelect={handleVariantSelect}
             />
+
+            <Separator />
+
+            {/* Countdown Timer for Flash Sale */}
+            {product.featured && (
+              <CountdownTimer targetDate={new Date(Date.now() + 24 * 60 * 60 * 1000)} />
+            )}
 
             <Separator />
 
