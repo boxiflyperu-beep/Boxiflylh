@@ -2,12 +2,10 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingCart, User, Menu, X, Package, TrendingUp } from "lucide-react";
+import { Search, ShoppingCart, User, X, Package, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Card } from "@/components/ui/card";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/lib/auth";
@@ -25,7 +23,6 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
   const { cartCount } = useCart();
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -106,21 +103,21 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b animate-fade-in">
-      {/* Top Bar - Promoción */}
-      <div className="bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 py-1.5 sm:py-2">
-          <p className="text-center text-xs sm:text-sm font-medium truncate">
+      {/* Top Bar - Promoción - Más compacto en móvil */}
+      <div className="bg-primary text-primary-foreground hidden md:block">
+        <div className="container mx-auto px-4 py-2">
+          <p className="text-center text-sm font-medium">
             🎉 Envío gratis en compras mayores a S/ 150 | 24/7 Atención al cliente
           </p>
         </div>
       </div>
 
       {/* Main Navigation */}
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between gap-4">
-          {/* Logo */}
-          <Link to="/landing" className="flex items-center transition-transform hover:scale-105">
-            <img src={logoFull} alt="Boxifly" className="h-12 md:h-16" />
+      <div className="container mx-auto px-3 md:px-4">
+        <div className="flex h-14 md:h-16 items-center justify-between gap-2 md:gap-4">
+          {/* Logo - Más pequeño en móvil */}
+          <Link to="/landing" className="flex items-center transition-transform hover:scale-105 shrink-0">
+            <img src={logoFull} alt="Boxifly" className="h-8 md:h-16" />
           </Link>
 
           {/* Desktop Search Bar with Autocomplete */}
@@ -272,8 +269,8 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
             </Button>
           </div>
 
-          {/* Mobile Menu */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile Actions - Solo carrito, sin usuario */}
+          <div className="flex md:hidden items-center">
             <Button
               variant="ghost"
               size="sm"
@@ -290,61 +287,72 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
                 </Badge>
               )}
             </Button>
-
-            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="sm">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-                <div className="flex flex-col gap-4 mt-8">
-                  {user ? (
-                    <Button variant="outline" onClick={() => { navigate("/"); setMobileMenuOpen(false); }}>
-                      <User className="h-4 w-4 mr-2" />
-                      Mi cuenta
-                    </Button>
-                  ) : (
-                    <Button variant="outline" onClick={() => { navigate("/auth"); setMobileMenuOpen(false); }}>
-                      <User className="h-4 w-4 mr-2" />
-                      Ingresar
-                    </Button>
-                  )}
-                  <Separator />
-                  <h3 className="font-semibold text-sm text-muted-foreground">Categorías</h3>
-                  {categories?.map((category) => (
-                    <Button
-                      key={category.id}
-                      variant="ghost"
-                      className="justify-start"
-                      onClick={() => {
-                        if (onCategorySelect) onCategorySelect(category.id);
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      {category.name}
-                    </Button>
-                  ))}
-                </div>
-              </SheetContent>
-            </Sheet>
           </div>
         </div>
 
-        {/* Mobile Search */}
-        <form onSubmit={handleSearchSubmit} className="md:hidden pb-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Buscar productos..."
-              className="pl-10 pr-4 w-full"
-              value={searchQuery}
-              onChange={(e) => handleSearchChange(e.target.value)}
-            />
-          </div>
-        </form>
+        {/* Mobile Search - Mejorado con sugerencias */}
+        <div className="md:hidden pb-3" ref={searchRef}>
+          <form onSubmit={handleSearchSubmit}>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
+              <Input
+                type="search"
+                placeholder="Buscar productos..."
+                className="pl-10 pr-4 w-full"
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                onFocus={() => setShowSuggestions(searchQuery.length >= 2)}
+              />
+              
+              {/* Search Suggestions for Mobile */}
+              {showSuggestions && (
+                <Card className="absolute top-full left-0 right-0 mt-2 z-50 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 max-h-72 overflow-y-auto">
+                  {searchSuggestions && searchSuggestions.length > 0 ? (
+                    <div className="p-2">
+                      {searchSuggestions.map((product) => {
+                        const primaryImage = product.product_images?.find((img: any) => img.is_primary);
+                        return (
+                          <Link
+                            key={product.id}
+                            to={`/product/${product.id}`}
+                            onClick={handleSuggestionClick}
+                            className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/50 transition-colors"
+                          >
+                            <div className="w-10 h-10 rounded overflow-hidden shrink-0 bg-muted">
+                              {primaryImage ? (
+                                <img
+                                  src={primaryImage.image_url}
+                                  alt={product.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center">
+                                  <Package className="h-4 w-4 text-muted-foreground" />
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-medium line-clamp-1">{product.name}</p>
+                              <p className="text-xs font-bold text-primary">
+                                S/ {Number(product.price).toFixed(2)}
+                              </p>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : searchQuery.length >= 2 ? (
+                    <div className="p-4 text-center">
+                      <p className="text-xs text-muted-foreground">No se encontraron resultados</p>
+                    </div>
+                  ) : null}
+                </Card>
+              )}
+            </div>
+          </form>
+        </div>
       </div>
+
 
       {/* Categories Bar */}
       {categories && categories.length > 0 && (
