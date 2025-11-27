@@ -108,8 +108,8 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
     <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b animate-fade-in">
       {/* Top Bar - Promoción */}
       <div className="bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 py-2">
-          <p className="text-center text-sm font-medium">
+        <div className="container mx-auto px-4 py-1.5 sm:py-2">
+          <p className="text-center text-xs sm:text-sm font-medium truncate">
             🎉 Envío gratis en compras mayores a S/ 150 | 24/7 Atención al cliente
           </p>
         </div>

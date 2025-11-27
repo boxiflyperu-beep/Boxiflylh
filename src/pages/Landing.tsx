@@ -85,31 +85,31 @@ const Landing = () => {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary to-navy py-32 md:py-40">
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary to-navy py-16 sm:py-24 md:py-32 lg:py-40">
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,hsl(var(--secondary)/0.15),transparent_50%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,hsl(var(--primary)/0.2),transparent_50%)]" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto text-center text-white">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 mb-8">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 mb-6 sm:mb-8">
               <span className="w-2 h-2 bg-success rounded-full animate-pulse" />
-              <span className="text-sm font-medium">Más de 10,000 envíos exitosos</span>
+              <span className="text-xs sm:text-sm font-medium">Más de 10,000 envíos exitosos</span>
             </div>
             
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight tracking-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 leading-tight tracking-tight">
               Tu casillero en Miami
               <span className="block text-secondary mt-2">directo a Perú</span>
             </h1>
             
-            <p className="text-xl md:text-2xl mb-12 text-white/90 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-8 sm:mb-12 text-white/90 max-w-2xl mx-auto leading-relaxed px-4 sm:px-0">
               Compra lo que quieras en USA. Nosotros consolidamos, gestionamos aduanas y entregamos en tu puerta.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-stretch sm:items-center px-4 sm:px-0">
               <Button 
                 size="lg" 
-                className="bg-white text-primary hover:bg-white/95 hover:scale-105 transition-all text-lg px-10 py-6 h-auto shadow-2xl font-semibold"
+                className="bg-white text-primary hover:bg-white/95 hover:scale-105 transition-all text-base sm:text-lg px-6 sm:px-10 py-5 sm:py-6 h-auto shadow-2xl font-semibold w-full sm:w-auto"
                 onClick={() => navigate('/auth')}
               >
                 Empezar ahora - Es gratis
@@ -117,7 +117,7 @@ const Landing = () => {
               <Button 
                 size="lg" 
                 variant="ghost"
-                className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white text-lg px-10 py-6 h-auto backdrop-blur-sm"
+                className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white text-base sm:text-lg px-6 sm:px-10 py-5 sm:py-6 h-auto backdrop-blur-sm w-full sm:w-auto"
                 onClick={() => document.getElementById('calculadora')?.scrollIntoView({ behavior: 'smooth' })}
               >
                 Ver tarifas
@@ -125,18 +125,18 @@ const Landing = () => {
             </div>
 
             {/* Trust indicators */}
-            <div className="grid grid-cols-3 gap-8 mt-16 max-w-2xl mx-auto">
+            <div className="grid grid-cols-3 gap-4 sm:gap-8 mt-12 sm:mt-16 max-w-2xl mx-auto px-4 sm:px-0">
               <div className="text-center">
-                <div className="text-3xl font-bold mb-1">7-10</div>
-                <div className="text-sm text-white/70">días de entrega</div>
+                <div className="text-2xl sm:text-3xl font-bold mb-1">7-10</div>
+                <div className="text-xs sm:text-sm text-white/70">días de entrega</div>
               </div>
               <div className="text-center border-x border-white/20">
-                <div className="text-3xl font-bold mb-1">60%</div>
-                <div className="text-sm text-white/70">de ahorro promedio</div>
+                <div className="text-2xl sm:text-3xl font-bold mb-1">60%</div>
+                <div className="text-xs sm:text-sm text-white/70">de ahorro promedio</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold mb-1">24/7</div>
-                <div className="text-sm text-white/70">atención al cliente</div>
+                <div className="text-2xl sm:text-3xl font-bold mb-1">24/7</div>
+                <div className="text-xs sm:text-sm text-white/70">atención al cliente</div>
               </div>
             </div>
           </div>
@@ -200,51 +200,51 @@ const Landing = () => {
       </section>
 
       {/* Tariff Calculator */}
-      <section id="calculadora" className="py-24 bg-gradient-to-br from-muted/50 to-muted/30">
+      <section id="calculadora" className="py-16 sm:py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <span className="text-secondary font-semibold text-sm uppercase tracking-wider mb-3 block">Sin sorpresas</span>
-              <h2 className="text-4xl md:text-5xl font-bold mb-4">Calcula tu envío</h2>
-              <p className="text-xl text-muted-foreground">
+            <div className="text-center mb-8 sm:mb-12">
+              <span className="text-secondary font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2 sm:mb-3 block">Sin sorpresas</span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">Calcula tu envío</h2>
+              <p className="text-lg sm:text-xl text-muted-foreground px-4 sm:px-0">
                 Transparencia total desde el inicio
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden">
               <div className="grid md:grid-cols-2 gap-0">
-                <div className="p-8 md:p-12 bg-gradient-to-br from-primary/5 to-secondary/5">
-                  <h3 className="text-2xl font-bold mb-6">Cotiza ahora</h3>
-                  <div className="space-y-6">
-                    <div className="space-y-3">
-                      <Label htmlFor="weight" className="text-base font-semibold">Peso aproximado</Label>
+                <div className="p-6 sm:p-8 md:p-12 bg-gradient-to-br from-primary/5 to-secondary/5">
+                  <h3 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Cotiza ahora</h3>
+                  <div className="space-y-4 sm:space-y-6">
+                    <div className="space-y-2 sm:space-y-3">
+                      <Label htmlFor="weight" className="text-sm sm:text-base font-semibold">Peso aproximado</Label>
                       <div className="relative">
                         <Input 
                           id="weight" 
                           type="number" 
                           placeholder="0.0"
-                          className="text-lg h-14 pr-12"
+                          className="text-base sm:text-lg h-12 sm:h-14 pr-12"
                           value={calcWeight}
                           onChange={(e) => setCalcWeight(e.target.value)}
                         />
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">kg</span>
+                        <span className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium text-sm sm:text-base">kg</span>
                       </div>
                     </div>
-                    <div className="space-y-3">
-                      <Label htmlFor="value" className="text-base font-semibold">Valor declarado</Label>
+                    <div className="space-y-2 sm:space-y-3">
+                      <Label htmlFor="value" className="text-sm sm:text-base font-semibold">Valor declarado</Label>
                       <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">$</span>
+                        <span className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium text-sm sm:text-base">$</span>
                         <Input 
                           id="value" 
                           type="number" 
                           placeholder="0.00"
-                          className="text-lg h-14 pl-8"
+                          className="text-base sm:text-lg h-12 sm:h-14 pl-8"
                           value={calcValue}
                           onChange={(e) => setCalcValue(e.target.value)}
                         />
                       </div>
                     </div>
-                    <Button className="w-full h-14 text-lg font-semibold shadow-lg hover:shadow-xl transition-all" size="lg" onClick={calculateCost}>
+                    <Button className="w-full h-12 sm:h-14 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all" size="lg" onClick={calculateCost}>
                       Calcular ahora
                     </Button>
                   </div>
@@ -304,7 +304,7 @@ const Landing = () => {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto px-4 sm:px-0">
             {[
               {
                 icon: DollarSign,
@@ -332,12 +332,12 @@ const Landing = () => {
               }
             ].map((benefit, index) => (
               <div key={index} className="group">
-                <div className={`bg-gradient-to-br ${benefit.gradient} rounded-3xl p-8 h-full border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover:shadow-2xl hover:-translate-y-2`}>
-                  <div className={`w-20 h-20 rounded-2xl ${benefit.iconBg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                    <benefit.icon className={`w-10 h-10 ${benefit.iconColor}`} />
+                <div className={`bg-gradient-to-br ${benefit.gradient} rounded-2xl sm:rounded-3xl p-6 sm:p-8 h-full border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover:shadow-2xl hover:-translate-y-2`}>
+                  <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl ${benefit.iconBg} flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                    <benefit.icon className={`w-8 h-8 sm:w-10 sm:h-10 ${benefit.iconColor}`} />
                   </div>
-                  <h3 className="text-2xl font-bold mb-4">{benefit.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed text-lg">{benefit.description}</p>
+                  <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">{benefit.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed text-base sm:text-lg">{benefit.description}</p>
                 </div>
               </div>
             ))}
