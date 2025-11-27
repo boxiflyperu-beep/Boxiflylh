@@ -7,6 +7,9 @@ import { Badge } from '@/components/ui/badge';
 import NotificationBell from './NotificationBell';
 import { AppSidebar } from './AppSidebar';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { VIPBadge } from './VIPBadge';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -15,6 +18,24 @@ interface DashboardLayoutProps {
 
 const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
   const { user, userRole, signOut } = useAuth();
+
+  // Fetch user VIP tier
+  const { data: profile } = useQuery({
+    queryKey: ['profile-vip', user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('vip_tier')
+        .eq('id', user.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user && userRole === 'customer',
+  });
 
   const getRoleBadge = () => {
     const roleLabels = {
@@ -46,14 +67,24 @@ const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
                   <SidebarTrigger className="text-white hover:bg-white/10 flex-shrink-0" />
                   <div className="min-w-0 flex-1">
                     <h1 className="text-lg md:text-xl font-bold text-white truncate">{title}</h1>
-                    <Badge variant="secondary" className="hidden md:inline-flex mt-1 bg-secondary text-navy">
-                      {getRoleBadge()}
-                    </Badge>
+                    <div className="hidden md:flex items-center gap-2 mt-1">
+                      <Badge variant="secondary" className="bg-secondary text-navy">
+                        {getRoleBadge()}
+                      </Badge>
+                      {userRole === 'customer' && profile?.vip_tier && (
+                        <VIPBadge tier={profile.vip_tier} size="sm" />
+                      )}
+                    </div>
                   </div>
                 </div>
 
                 {/* Right: Actions */}
                 <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
+                  {userRole === 'customer' && profile?.vip_tier && (
+                    <div className="hidden lg:block">
+                      <VIPBadge tier={profile.vip_tier} size="md" />
+                    </div>
+                  )}
                   <div className="[&_button]:text-white [&_button]:hover:bg-white/10">
                     <NotificationBell />
                   </div>
@@ -70,10 +101,13 @@ const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
               </div>
 
               {/* Mobile Role Badge */}
-              <div className="md:hidden mt-2">
+              <div className="md:hidden mt-2 flex items-center gap-2">
                 <Badge variant="secondary" className="bg-secondary text-navy text-xs">
                   {getRoleBadge()}
                 </Badge>
+                {userRole === 'customer' && profile?.vip_tier && (
+                  <VIPBadge tier={profile.vip_tier} size="sm" />
+                )}
               </div>
             </div>
           </header>

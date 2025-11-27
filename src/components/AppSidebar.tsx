@@ -16,7 +16,8 @@ import {
   ShoppingCart,
   UserCheck,
   Plane,
-  MapPin
+  MapPin,
+  User
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import logoIcon from "@/assets/logo-boxifly-icon.png";
@@ -54,6 +55,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
           { title: "Shopping Requests", url: "/customer/shopping-requests", icon: ShoppingCart },
           { title: "Referidos", url: "/customer/referrals", icon: Gift },
           { title: "Mis Puntos", url: "/customer/loyalty-points", icon: Gift },
+          { title: "Mi Perfil", url: "/customer/profile", icon: User },
           { title: "Tienda", url: "/shop", icon: ShoppingBag },
           { title: "Mis Pedidos", url: "/my-orders", icon: ShoppingCart },
         ];
