@@ -46,6 +46,17 @@ export default function ShippingCalculator() {
   };
 
   const calculateCost = () => {
+    // Validaciones de input
+    if (!weight || weight <= 0) {
+      alert("Por favor ingresa un peso válido mayor a 0");
+      return;
+    }
+    
+    if (!value || value < 0) {
+      alert("Por favor ingresa un valor declarado válido (0 o mayor)");
+      return;
+    }
+
     const weightCost = calculateTransport(weight);
     const customsHandling = calculateCustomsHandling(value);
     const guaranteeCost = calculateGuarantee(value);
@@ -95,7 +106,8 @@ export default function ShippingCalculator() {
                 value={weight}
                 min={0.01}
                 step={0.01}
-                onChange={(e) => setWeight(parseFloat(e.target.value))}
+                onChange={(e) => setWeight(parseFloat(e.target.value) || 0)}
+                required
               />
             </div>
 
@@ -108,7 +120,8 @@ export default function ShippingCalculator() {
                 value={value}
                 min={0}
                 step={0.01}
-                onChange={(e) => setValue(parseFloat(e.target.value))}
+                onChange={(e) => setValue(parseFloat(e.target.value) || 0)}
+                required
               />
             </div>
 
