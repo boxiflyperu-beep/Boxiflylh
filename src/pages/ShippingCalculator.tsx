@@ -64,8 +64,8 @@ export default function ShippingCalculator() {
     // 🔥 CIF NO incluye garantía (solo valor + transporte + manejo)
     const cifValue = value + weightCost + customsHandling;
 
-    // Impuestos solo si CIF > 200 (estrictamente mayor)
-    const taxCost = cifValue > 200 ? cifValue * 0.18 : 0;
+    // Impuestos solo si CIF > 200 Y valor declarado > 200 (para envíos personales)
+    const taxCost = value > 200 && cifValue > 200 ? cifValue * 0.18 : 0;
 
     // Total = transporte + manejo + garantía + impuestos
     const totalCost = weightCost + customsHandling + guaranteeCost + taxCost;
