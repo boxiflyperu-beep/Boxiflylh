@@ -868,6 +868,9 @@ export type Database = {
           traveler_verified_at: string | null
           traveler_verified_by: string | null
           updated_at: string | null
+          vip_points_lifetime: number | null
+          vip_tier: string | null
+          vip_updated_at: string | null
           warehouse_code: string | null
         }
         Insert: {
@@ -891,6 +894,9 @@ export type Database = {
           traveler_verified_at?: string | null
           traveler_verified_by?: string | null
           updated_at?: string | null
+          vip_points_lifetime?: number | null
+          vip_tier?: string | null
+          vip_updated_at?: string | null
           warehouse_code?: string | null
         }
         Update: {
@@ -914,6 +920,9 @@ export type Database = {
           traveler_verified_at?: string | null
           traveler_verified_by?: string | null
           updated_at?: string | null
+          vip_points_lifetime?: number | null
+          vip_tier?: string | null
+          vip_updated_at?: string | null
           warehouse_code?: string | null
         }
         Relationships: []
@@ -1444,6 +1453,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calculate_vip_tier: { Args: { lifetime_points: number }; Returns: string }
       calculate_volumetric_weight: {
         Args: { dimensions_str: string }
         Returns: number
@@ -1454,6 +1464,17 @@ export type Database = {
       }
       generate_referral_code: { Args: never; Returns: string }
       get_user_points_balance: { Args: { p_user_id: string }; Returns: number }
+      get_vip_discount: { Args: { tier: string }; Returns: number }
+      get_vip_tier_info: {
+        Args: { p_user_id: string }
+        Returns: {
+          discount_percentage: number
+          lifetime_points: number
+          next_tier: string
+          points_to_next_tier: number
+          tier: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["user_role"]
