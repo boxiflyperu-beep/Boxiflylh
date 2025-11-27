@@ -70,7 +70,6 @@ const routeLabels: Record<string, string> = {
   'order-confirmation': 'Confirmación de Pedido',
   'track-order': 'Rastrear Pedido',
   'my-orders': 'Mis Pedidos',
-  'shipping-coverage': 'Cobertura de Envío',
 };
 
 export function useBreadcrumbs(): BreadcrumbItem[] {

@@ -50,7 +50,6 @@ import B2BReferrals from "./pages/b2b/Referrals";
 import CustomerShoppingRequests from "./pages/customer/ShoppingRequests";
 import ShopperVerification from "./pages/admin/ShopperVerification";
 import KYCVerification from "./pages/admin/KYCVerification";
-import ShippingCoverage from "./pages/ShippingCoverage";
 import TrackOrder from "./pages/TrackOrder";
 import OrderConfirmation from "./pages/OrderConfirmation";
 import LoyaltyPoints from "./pages/customer/LoyaltyPoints";
@@ -314,9 +313,6 @@ function AppContent() {
             <VIPBenefits />
           </ProtectedRoute>
         } />
-        
-        {/* Shipping Coverage */}
-        <Route path="/shipping-coverage" element={<ShippingCoverage />} />
         
         {/* Track Order for Guests */}
         <Route path="/track-order" element={<TrackOrder />} />
