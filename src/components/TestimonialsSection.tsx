@@ -188,7 +188,17 @@ export function TestimonialsSection() {
   const [isHovered, setIsHovered] = useState(false);
   const [hasAnimated, setHasAnimated] = useState(false);
   const statsRef = useRef<HTMLDivElement>(null);
-  const itemsPerView = 3; // Mostrar 3 testimonios a la vez en desktop
+  const [isMobile, setIsMobile] = useState(false);
+  
+  // Detectar si es móvil
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+  
+  const itemsPerView = isMobile ? 1 : 3; // 1 en móvil, 3 en desktop
 
   // Intersection Observer para activar animación de contadores
   useEffect(() => {
@@ -253,8 +263,8 @@ export function TestimonialsSection() {
         </div>
 
         {/* Contador animado de estadísticas */}
-        <div ref={statsRef} className="mb-20">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
+        <div ref={statsRef} className="mb-16 sm:mb-20">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 max-w-5xl mx-auto px-4 sm:px-0">
             {STATS.map((stat) => {
               const Icon = stat.icon;
               const animatedValue = useCountUp(
@@ -269,16 +279,16 @@ export function TestimonialsSection() {
                   key={stat.label}
                   className="text-center group animate-fade-in"
                 >
-                  <div className="flex justify-center mb-4">
-                    <div className="p-4 rounded-2xl bg-primary/10 group-hover:bg-primary/20 transition-colors duration-300">
-                      <Icon className="h-8 w-8 text-primary" />
+                  <div className="flex justify-center mb-3 sm:mb-4">
+                    <div className="p-3 sm:p-4 rounded-2xl bg-primary/10 group-hover:bg-primary/20 transition-colors duration-300">
+                      <Icon className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                     </div>
                   </div>
-                  <div className="text-5xl md:text-6xl font-bold text-primary mb-2 tabular-nums">
+                  <div className="text-4xl sm:text-5xl md:text-6xl font-bold text-primary mb-2 tabular-nums">
                     {animatedValue}
-                    <span className="text-4xl md:text-5xl">{stat.suffix}</span>
+                    <span className="text-3xl sm:text-4xl md:text-5xl">{stat.suffix}</span>
                   </div>
-                  <p className="text-sm md:text-base text-muted-foreground font-medium">
+                  <p className="text-xs sm:text-sm md:text-base text-muted-foreground font-medium px-2">
                     {stat.label}
                   </p>
                 </div>
@@ -326,20 +336,20 @@ export function TestimonialsSection() {
                 return (
                   <div
                     key={testimonial.name + testimonial.role}
-                    className="w-full lg:w-1/3 flex-shrink-0 px-3"
+                    className="w-full lg:w-1/3 flex-shrink-0 px-2 sm:px-3"
                   >
                     <Card
                       className={`h-full group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 ${
                         index === currentIndex ? "ring-2 ring-primary/20" : ""
                       }`}
                     >
-                      <CardContent className="p-6">
-                        <div className="flex items-center gap-4 mb-4">
-                          <Avatar className="h-14 w-14">
+                      <CardContent className="p-4 sm:p-6">
+                        <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                          <Avatar className="h-12 w-12 sm:h-14 sm:w-14 flex-shrink-0">
                             {testimonial.avatarUrl && (
                               <AvatarImage src={testimonial.avatarUrl} alt={testimonial.name} />
                             )}
-                            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
                               {testimonial.name
                                 .split(" ")
                                 .map((n) => n[0])
@@ -347,13 +357,13 @@ export function TestimonialsSection() {
                                 .slice(0, 2)}
                             </AvatarFallback>
                           </Avatar>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <h3 className="font-bold text-lg">{testimonial.name}</h3>
-                              <BadgeCheck className="h-5 w-5 text-primary fill-primary/20" />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+                              <h3 className="font-bold text-base sm:text-lg truncate">{testimonial.name}</h3>
+                              <BadgeCheck className="h-4 w-4 sm:h-5 sm:w-5 text-primary fill-primary/20 flex-shrink-0" />
                             </div>
                             {testimonial.role && (
-                              <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                              <p className="text-xs sm:text-sm text-muted-foreground truncate">{testimonial.role}</p>
                             )}
                             <Badge
                               variant="secondary"
@@ -364,22 +374,22 @@ export function TestimonialsSection() {
                           </div>
                         </div>
 
-                        <div className="flex gap-1 mb-3">
+                        <div className="flex gap-0.5 sm:gap-1 mb-2 sm:mb-3">
                           {Array.from({ length: testimonial.rating }).map((_, i) => (
-                            <Star key={i} className="h-4 w-4 fill-secondary text-secondary" />
+                            <Star key={i} className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-secondary text-secondary" />
                           ))}
                         </div>
 
-                        <p className="text-muted-foreground leading-relaxed mb-4">
+                        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3 sm:mb-4">
                           "{testimonial.comment}"
                         </p>
 
                         {/* Badge del servicio */}
                         <Badge
                           variant="outline"
-                          className={`${serviceBadge.color} font-medium`}
+                          className={`${serviceBadge.color} font-medium text-xs`}
                         >
-                          <BadgeIcon className="h-3.5 w-3.5 mr-1.5" />
+                          <BadgeIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
                           {serviceBadge.label}
                         </Badge>
                       </CardContent>
@@ -391,15 +401,15 @@ export function TestimonialsSection() {
           </div>
 
           {/* Indicadores de posición (dots) */}
-          <div className="flex justify-center gap-2 mt-8">
+          <div className="flex justify-center gap-1.5 sm:gap-2 mt-6 sm:mt-8 px-4">
             {LANDING_TESTIMONIALS.map((_, index) => (
               <button
                 key={index}
                 onClick={() => goToSlide(index)}
-                className={`h-2 rounded-full transition-all duration-300 ${
+                className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
                   index === currentIndex
-                    ? "w-8 bg-primary"
-                    : "w-2 bg-primary/30 hover:bg-primary/50"
+                    ? "w-6 sm:w-8 bg-primary"
+                    : "w-1.5 sm:w-2 bg-primary/30 hover:bg-primary/50"
                 }`}
                 aria-label={`Ir al testimonio ${index + 1}`}
               />
@@ -407,12 +417,12 @@ export function TestimonialsSection() {
           </div>
 
           {/* Controles móviles */}
-          <div className="flex justify-center gap-4 mt-6 lg:hidden">
-            <Button variant="outline" size="icon" onClick={handlePrev}>
-              <ChevronLeft className="h-5 w-5" />
+          <div className="flex justify-center gap-3 sm:gap-4 mt-4 sm:mt-6 lg:hidden">
+            <Button variant="outline" size="icon" onClick={handlePrev} className="h-9 w-9 sm:h-10 sm:w-10">
+              <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
-            <Button variant="outline" size="icon" onClick={handleNext}>
-              <ChevronRight className="h-5 w-5" />
+            <Button variant="outline" size="icon" onClick={handleNext} className="h-9 w-9 sm:h-10 sm:w-10">
+              <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
           </div>
         </div>
