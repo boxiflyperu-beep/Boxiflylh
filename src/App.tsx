@@ -62,15 +62,15 @@ const App = () => {
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
-        
-        {/* Fixed Cart Button */}
-        <div className="fixed top-4 right-4 z-50">
-          <CartButton onCartClick={() => setCartOpen(true)} />
-        </div>
 
         <BrowserRouter>
           <AuthProvider>
+            <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
+            
+            {/* Fixed Cart Button */}
+            <div className="fixed top-4 right-4 z-50">
+              <CartButton onCartClick={() => setCartOpen(true)} />
+            </div>
             <Routes>
             <Route path="/landing" element={<Landing />} />
             <Route path="/" element={<Index />} />
@@ -282,10 +282,10 @@ const App = () => {
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+          </AuthProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 };
 
