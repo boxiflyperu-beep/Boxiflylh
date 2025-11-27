@@ -67,10 +67,6 @@ const App = () => {
           <AuthProvider>
             <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
             
-            {/* Fixed Cart Button */}
-            <div className="fixed top-4 right-4 z-50">
-              <CartButton onCartClick={() => setCartOpen(true)} />
-            </div>
             <Routes>
             <Route path="/landing" element={<Landing />} />
             <Route path="/" element={<Index />} />
