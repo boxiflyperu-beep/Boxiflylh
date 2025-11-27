@@ -4,8 +4,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Award, TrendingUp, Users, Gift, AlertTriangle, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { Award, TrendingUp, Users, Gift, AlertTriangle, Download, FileSpreadsheet, FileText, Calendar as CalendarIcon, Filter } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format, subDays, subMonths, startOfMonth, endOfMonth, startOfQuarter, endOfQuarter } from 'date-fns';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -24,6 +28,13 @@ interface LoyaltyStats {
 
 const LoyaltyAnalytics = () => {
   const [loading, setLoading] = useState(true);
+  const [dateRange, setDateRange] = useState<{ from: Date; to: Date }>({
+    from: subMonths(new Date(), 1),
+    to: new Date(),
+  });
+  const [selectedPreset, setSelectedPreset] = useState('last_month');
+  const [customDateOpen, setCustomDateOpen] = useState(false);
+  
   const [stats, setStats] = useState<LoyaltyStats>({
     totalPointsEarned: 0,
     totalPointsSpent: 0,
@@ -42,17 +53,46 @@ const LoyaltyAnalytics = () => {
     platino: '#E5E4E2',
   };
 
+  const datePresets = [
+    { label: 'Última Semana', value: 'last_week', from: subDays(new Date(), 7), to: new Date() },
+    { label: 'Último Mes', value: 'last_month', from: subMonths(new Date(), 1), to: new Date() },
+    { label: 'Último Trimestre', value: 'last_quarter', from: startOfQuarter(subMonths(new Date(), 3)), to: endOfQuarter(subMonths(new Date(), 3)) },
+    { label: 'Este Mes', value: 'this_month', from: startOfMonth(new Date()), to: endOfMonth(new Date()) },
+    { label: 'Este Trimestre', value: 'this_quarter', from: startOfQuarter(new Date()), to: endOfQuarter(new Date()) },
+  ];
+
   useEffect(() => {
     fetchLoyaltyAnalytics();
-  }, []);
+  }, [dateRange]);
+
+  const handlePresetChange = (preset: string) => {
+    setSelectedPreset(preset);
+    const selected = datePresets.find(p => p.value === preset);
+    if (selected) {
+      setDateRange({ from: selected.from, to: selected.to });
+    }
+  };
+
+  const handleCustomDateChange = (from: Date | undefined, to: Date | undefined) => {
+    if (from && to) {
+      setDateRange({ from, to });
+      setSelectedPreset('custom');
+      setCustomDateOpen(false);
+    }
+  };
 
   const fetchLoyaltyAnalytics = async () => {
     setLoading(true);
     try {
-      // Fetch all loyalty points data
+      const fromDate = dateRange.from.toISOString();
+      const toDate = dateRange.to.toISOString();
+
+      // Fetch loyalty points data filtered by date range
       const { data: loyaltyPoints } = await supabase
         .from('loyalty_points')
-        .select('*');
+        .select('*')
+        .gte('created_at', fromDate)
+        .lte('created_at', toDate);
 
       // Fetch all profiles with VIP tier info
       const { data: profiles } = await supabase
@@ -191,6 +231,9 @@ const LoyaltyAnalytics = () => {
 
       // Sheet 1: KPIs Summary
       const kpisData = [
+        ['Reporte de Fidelidad Boxifly'],
+        [`Período: ${format(dateRange.from, 'dd/MM/yyyy')} - ${format(dateRange.to, 'dd/MM/yyyy')}`],
+        [],
         ['Métrica', 'Valor'],
         ['Puntos Ganados Total', stats.totalPointsEarned.toLocaleString()],
         ['Puntos Canjeados Total', stats.totalPointsSpent.toLocaleString()],
@@ -232,9 +275,11 @@ const LoyaltyAnalytics = () => {
       const topUsersSheet = XLSX.utils.aoa_to_sheet(topUsersData);
       XLSX.utils.book_append_sheet(wb, topUsersSheet, 'Top 10 Usuarios');
 
-      // Generate filename with current date
+      // Generate filename with current date and period
       const date = new Date().toISOString().split('T')[0];
-      const filename = `Reporte_Fidelidad_Boxifly_${date}.xlsx`;
+      const fromDate = format(dateRange.from, 'yyyy-MM-dd');
+      const toDate = format(dateRange.to, 'yyyy-MM-dd');
+      const filename = `Reporte_Fidelidad_${fromDate}_${toDate}.xlsx`;
 
       // Save file
       XLSX.writeFile(wb, filename);
@@ -250,6 +295,7 @@ const LoyaltyAnalytics = () => {
     try {
       const doc = new jsPDF();
       const date = new Date().toLocaleDateString('es-PE');
+      const periodText = `${format(dateRange.from, 'dd/MM/yyyy')} - ${format(dateRange.to, 'dd/MM/yyyy')}`;
       
       // Header
       doc.setFontSize(20);
@@ -259,14 +305,15 @@ const LoyaltyAnalytics = () => {
       doc.setFontSize(12);
       doc.setTextColor(100, 100, 100);
       doc.text(`Boxifly - ${date}`, 14, 28);
+      doc.text(`Período: ${periodText}`, 14, 34);
       
       // KPIs Section
       doc.setFontSize(14);
       doc.setTextColor(0, 0, 0);
-      doc.text('Métricas Principales', 14, 40);
+      doc.text('Métricas Principales', 14, 44);
       
       autoTable(doc, {
-        startY: 45,
+        startY: 49,
         head: [['Métrica', 'Valor']],
         body: [
           ['Puntos Ganados Total', stats.totalPointsEarned.toLocaleString()],
@@ -352,7 +399,9 @@ const LoyaltyAnalytics = () => {
       }
 
       // Save PDF
-      const filename = `Reporte_Fidelidad_Boxifly_${date.replace(/\//g, '-')}.pdf`;
+      const fromDate = format(dateRange.from, 'yyyy-MM-dd');
+      const toDate = format(dateRange.to, 'yyyy-MM-dd');
+      const filename = `Reporte_Fidelidad_${fromDate}_${toDate}.pdf`;
       doc.save(filename);
       
       toast.success('Reporte PDF generado exitosamente');
@@ -365,7 +414,7 @@ const LoyaltyAnalytics = () => {
   return (
     <DashboardLayout title="Analytics de Fidelidad">
       <div className="space-y-6">
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Analytics de Fidelidad</h1>
             <p className="text-muted-foreground">
@@ -391,6 +440,73 @@ const LoyaltyAnalytics = () => {
             </Button>
           </div>
         </div>
+
+        {/* Date Filters */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Filter className="h-5 w-5" />
+              Filtros de Período
+            </CardTitle>
+            <CardDescription>
+              Selecciona un período para generar reportes específicos
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap items-center gap-2">
+              {datePresets.map((preset) => (
+                <Button
+                  key={preset.value}
+                  variant={selectedPreset === preset.value ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => handlePresetChange(preset.value)}
+                >
+                  {preset.label}
+                </Button>
+              ))}
+              
+              <Popover open={customDateOpen} onOpenChange={setCustomDateOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={selectedPreset === 'custom' ? "default" : "outline"}
+                    size="sm"
+                    className="gap-2"
+                  >
+                    <CalendarIcon className="h-4 w-4" />
+                    Rango Personalizado
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <div className="p-4 space-y-4">
+                    <div>
+                      <p className="text-sm font-medium mb-2">Fecha de Inicio</p>
+                      <Calendar
+                        mode="single"
+                        selected={dateRange.from}
+                        onSelect={(date) => date && handleCustomDateChange(date, dateRange.to)}
+                        initialFocus
+                        className={cn("pointer-events-auto")}
+                      />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium mb-2">Fecha de Fin</p>
+                      <Calendar
+                        mode="single"
+                        selected={dateRange.to}
+                        onSelect={(date) => date && handleCustomDateChange(dateRange.from, date)}
+                        className={cn("pointer-events-auto")}
+                      />
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+
+              <Badge variant="secondary" className="ml-2">
+                {format(dateRange.from, 'dd/MM/yyyy')} - {format(dateRange.to, 'dd/MM/yyyy')}
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* KPI Cards */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
