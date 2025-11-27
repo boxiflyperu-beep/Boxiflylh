@@ -57,6 +57,7 @@ import LoyaltyPoints from "./pages/customer/LoyaltyPoints";
 import Profile from "./pages/customer/Profile";
 import VIPBenefits from "./pages/customer/VIPBenefits";
 import LoyaltyAnalytics from "./pages/admin/LoyaltyAnalytics";
+import GenerateProfileImages from "./pages/admin/GenerateProfileImages";
 
 const queryClient = new QueryClient();
 
@@ -141,6 +142,11 @@ function AppContent() {
         <Route path="/admin/loyalty-analytics" element={
           <ProtectedRoute requiredRole="admin">
             <LoyaltyAnalytics />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/generate-profile-images" element={
+          <ProtectedRoute requiredRole="admin">
+            <GenerateProfileImages />
           </ProtectedRoute>
         } />
         <Route path="/admin/users" element={

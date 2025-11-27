@@ -17,7 +17,8 @@ import {
   UserCheck,
   Plane,
   MapPin,
-  User
+  User,
+  ImagePlus
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import logoIcon from "@/assets/logo-boxifly-icon.png";
@@ -89,6 +90,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
           { title: "Pedidos", url: "/admin/orders", icon: ShoppingCart },
           { title: "Verificación KYC", url: "/admin/kyc-verification", icon: UserCheck },
           { title: "Analytics Fidelidad", url: "/admin/loyalty-analytics", icon: FileBarChart },
+          { title: "Generar Fotos Perfil", url: "/admin/generate-profile-images", icon: ImagePlus },
           { title: "Reportes", url: "/admin/reports", icon: FileBarChart },
           { title: "Auditoría", url: "/admin/audit-logs", icon: ShieldAlert },
         ];
