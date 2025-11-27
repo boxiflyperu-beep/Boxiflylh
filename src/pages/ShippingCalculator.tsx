@@ -1,89 +1,71 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { calculatePackageTariff } from "@/lib/tariffCalculator";
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+
+interface Calculation {
+  declaredValue: number;
+  weightCost: number;
+  customsHandling: number;
+  guaranteeCost: number;
+  cifValue: number;
+  taxCost: number;
+  totalCost: number;
+}
 
 export default function ShippingCalculator() {
-  const [weight, setWeight] = useState("");
-  const [weightUnit, setWeightUnit] = useState("kg");
-  const [declaredValue, setDeclaredValue] = useState("");
-  const [calculating, setCalculating] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [weight, setWeight] = useState<number>(1);
+  const [value, setValue] = useState<number>(200);
+  const [calculation, setCalculation] = useState<Calculation | null>(null);
 
-  // Listen for real-time updates to tariffs
-  useEffect(() => {
-    const recalculate = async () => {
-      if (weight && declaredValue) {
-        setCalculating(true);
-        try {
-          const weightInKg = weightUnit === "lb" ? parseFloat(weight) * 0.453592 : parseFloat(weight);
-          const value = parseFloat(declaredValue);
+  const calculateTransport = (kg: number) => {
+    if (kg <= 0.5) return 7.5;
+    if (kg <= 1) return 15.25;
+    if (kg <= 1.5) return 19.75;
+    if (kg <= 2) return 24.5;
+    if (kg <= 2.5) return 30.5;
+    if (kg <= 3) return 36.5;
+    if (kg <= 10) return 36.5 + Math.ceil((kg - 3) / 0.5) * 5.5;
+    if (kg <= 20) return 36.5 + ((10 - 3) / 0.5) * 5.5 + Math.ceil((kg - 10) / 0.5) * 5.5;
+    return 36.5 + ((10 - 3) / 0.5) * 5.5 + ((20 - 10) / 0.5) * 5.5 + Math.ceil((kg - 20) / 0.5) * 2;
+  };
 
-          const calculation = await calculatePackageTariff(weightInKg, null, value, "pickup");
-          
-          if (calculation) {
-            setResult(calculation);
-            toast.success("Calculadora actualizada con nuevas tarifas");
-          }
-        } catch (error) {
-          console.error("Error recalculating:", error);
-        } finally {
-          setCalculating(false);
-        }
-      }
-    };
+  const calculateCustomsHandling = (value: number) => {
+    if (value <= 100) return 3.75;
+    if (value <= 200) return 5.95;
+    if (value <= 1000) return 9.5;
+    if (value <= 2000) return 14.5;
+    return 165;
+  };
 
-    const channel = supabase
-      .channel('tariff-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'tariffs'
-        },
-        () => {
-          console.log('Tariff updated, recalculating...');
-          recalculate();
-        }
-      )
-      .subscribe();
+  const calculateGuarantee = (value: number) => {
+    if (value <= 100) return 2.15;
+    if (value <= 1500) return 5.95;
+    return value * 0.025;
+  };
 
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [weight, declaredValue, weightUnit]);
+  const calculateCost = () => {
+    const weightCost = calculateTransport(weight);
+    const customsHandling = calculateCustomsHandling(value);
+    const guaranteeCost = calculateGuarantee(value);
 
-  const handleCalculate = async () => {
-    if (!weight || !declaredValue) {
-      toast.error("Por favor completa todos los campos");
-      return;
-    }
+    const cifValue = value + weightCost + customsHandling + guaranteeCost;
 
-    setCalculating(true);
-    try {
-      const weightInKg = weightUnit === "lb" ? parseFloat(weight) * 0.453592 : parseFloat(weight);
-      const value = parseFloat(declaredValue);
+    // Impuestos solo si CIF > $200
+    const taxCost = cifValue > 200 ? cifValue * 0.18 : 0;
 
-      const calculation = await calculatePackageTariff(weightInKg, null, value, "pickup");
-      
-      if (calculation) {
-        setResult(calculation);
-      } else {
-        toast.error("No se pudo calcular. Verifica que las tablas de tarifas estén configuradas en el panel de Admin.");
-      }
-    } catch (error) {
-      console.error("Error calculating:", error);
-      toast.error("Error al calcular el envío");
-    } finally {
-      setCalculating(false);
-    }
+    const totalCost = weightCost + customsHandling + guaranteeCost + taxCost;
+
+    setCalculation({
+      declaredValue: value,
+      weightCost,
+      customsHandling,
+      guaranteeCost,
+      cifValue,
+      taxCost,
+      totalCost,
+    });
   };
 
   return (
@@ -100,82 +82,58 @@ export default function ShippingCalculator() {
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
             <CardTitle className="text-center text-2xl text-primary">
-              Calcula el precio de tu envío
+              Calculadora de Envíos Boxifly
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Weight Input */}
-            <div className="flex gap-2">
-              <div className="flex-1">
-                <Label htmlFor="weight">Peso</Label>
-                <Input
-                  id="weight"
-                  type="number"
-                  placeholder="1"
-                  value={weight}
-                  onChange={(e) => setWeight(e.target.value)}
-                  min="0.1"
-                  step="0.1"
-                />
-              </div>
-              <div className="w-24">
-                <Label htmlFor="unit">Unidad</Label>
-                <Select value={weightUnit} onValueChange={setWeightUnit}>
-                  <SelectTrigger id="unit">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="kg">KG</SelectItem>
-                    <SelectItem value="lb">LB</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            <div>
+              <Label htmlFor="weight">Peso aproximado (kg)</Label>
+              <Input
+                id="weight"
+                type="number"
+                value={weight}
+                min={0.01}
+                step={0.01}
+                onChange={(e) => setWeight(parseFloat(e.target.value))}
+              />
             </div>
 
             {/* Declared Value Input */}
             <div>
-              <Label htmlFor="value">Valor Declarado (USD)</Label>
+              <Label htmlFor="value">Valor declarado (USD)</Label>
               <Input
                 id="value"
                 type="number"
-                placeholder="20"
-                value={declaredValue}
-                onChange={(e) => setDeclaredValue(e.target.value)}
-                min="0"
-                step="0.01"
+                value={value}
+                min={0}
+                step={0.01}
+                onChange={(e) => setValue(parseFloat(e.target.value))}
               />
             </div>
 
             {/* Calculate Button */}
             <Button 
-              onClick={handleCalculate} 
+              onClick={calculateCost} 
               className="w-full h-12 text-lg"
-              disabled={calculating}
             >
-              {calculating ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Calculando...
-                </>
-              ) : (
-                "CALCULAR"
-              )}
+              Calcular ahora
             </Button>
 
             {/* Results */}
-            {result && (
+            {calculation && (
               <div className="space-y-6 pt-4">
                 {/* Summary Cards */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-muted p-4 rounded-lg">
                     <div className="text-2xl font-bold text-primary">
-                      ${result.declared_value.toFixed(2)}
+                      ${calculation.declaredValue.toFixed(2)}
                     </div>
                     <div className="text-sm text-muted-foreground">Valor Declarado</div>
                   </div>
                   <div className="bg-muted p-4 rounded-lg">
                     <div className="text-2xl font-bold text-primary">
-                      ${result.cif_value.toFixed(2)}
+                      ${calculation.cifValue.toFixed(2)}
                     </div>
                     <div className="text-sm text-muted-foreground flex items-center gap-1">
                       Valor CIF (valor aduanero)
@@ -194,52 +152,51 @@ export default function ShippingCalculator() {
                   <div className="divide-y">
                     <div className="flex justify-between items-center px-4 py-3 bg-muted/50">
                       <span className="text-sm font-medium">Valor Declarado</span>
-                      <span className="font-semibold">${result.declared_value.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.declaredValue.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center px-4 py-3 border-t">
                       <span className="text-sm text-muted-foreground">
-                        Transporte ({result.calculation_details.weight} kg)
+                        Transporte ({weight} kg)
                       </span>
-                      <span className="font-semibold">${result.weight_cost.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.weightCost.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center px-4 py-3 border-t">
                       <span className="text-sm text-muted-foreground">
                         Manejo Aduanal
                       </span>
-                      <span className="font-semibold">${result.customs_handling_cost.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.customsHandling.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center px-4 py-3 border-t">
                       <span className="text-sm text-muted-foreground">
                         Programa de Garantía y Devoluciones
                       </span>
-                      <span className="font-semibold">${result.guarantee_cost.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.guaranteeCost.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center px-4 py-3 bg-muted/50 border-t-2">
                       <span className="text-sm font-medium">Valor CIF</span>
-                      <span className="font-semibold">${result.cif_value.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.cifValue.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center px-4 py-3 border-t">
                       <span className="text-sm text-muted-foreground">
                         Impuestos (18%)
-                        {result.tax_cost === 0 && (
+                        {calculation.taxCost === 0 && (
                           <span className="text-xs ml-1"> - Exonerado</span>
                         )}
                       </span>
-                      <span className="font-semibold">${result.tax_cost.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.taxCost.toFixed(2)}</span>
                     </div>
                   </div>
                   
                   <div className="bg-primary text-primary-foreground px-4 py-4 flex justify-between font-bold text-lg border-t-2">
                     <span>Total Cargos</span>
-                    <span>${result.final_cost.toFixed(2)}</span>
+                    <span>${calculation.totalCost.toFixed(2)}</span>
                   </div>
                   
                   <div className="px-4 py-3 text-xs text-muted-foreground bg-muted/30 rounded-b-lg border-t">
                     <p className="flex items-start gap-2">
                       <span className="mt-0.5">⚠️</span>
                       <span>
-                        Los costos son estimaciones y pueden variar según Aduana o ajustes de valor de producto.
-                        Tarifas basadas en el modelo Aeropost.
+                        Tarifas basadas en el modelo Aeropost Perú. Los costos son estimaciones y pueden variar.
                       </span>
                     </p>
                   </div>
