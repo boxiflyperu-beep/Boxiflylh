@@ -120,7 +120,7 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo */}
           <Link to="/" className="flex items-center transition-transform hover:scale-105">
-            <img src={logoFull} alt="Boxifly" className="h-8 md:h-10" />
+            <img src={logoFull} alt="Boxifly" className="h-12 md:h-16" />
           </Link>
 
           {/* Desktop Search Bar with Autocomplete */}
