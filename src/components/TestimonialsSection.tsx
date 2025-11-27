@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Star, ChevronLeft, ChevronRight, Users, Package, TrendingUp, Award } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Star, ChevronLeft, ChevronRight, Users, Package, TrendingUp, Award, ShoppingBag, Plane, Truck, Store, Building2 } from "lucide-react";
 
 const LANDING_TESTIMONIALS = [
   {
@@ -12,6 +13,7 @@ const LANDING_TESTIMONIALS = [
     comment:
       "Necesitaba unos Nike Air Jordan que estaban agotados en Perú. Mi shopper los consiguió en 3 días y llegaron impecables. El proceso fue transparente y súper fácil. ¡100% recomendado!",
     avatarUrl: undefined as string | undefined,
+    service: "Personal Shopper" as const,
   },
   {
     name: "Carlos Mendoza",
@@ -20,6 +22,7 @@ const LANDING_TESTIMONIALS = [
     comment:
       "Viajé con 5 paquetes desde Miami sin complicaciones. La declaración jurada digital y el sistema de tracking son brutales. Gané $200 extra por viaje. Excelente oportunidad.",
     avatarUrl: undefined,
+    service: "Viajeros" as const,
   },
   {
     name: "Ana Rodríguez",
@@ -28,6 +31,7 @@ const LANDING_TESTIMONIALS = [
     comment:
       "Consolidé 4 paquetes de diferentes tiendas y me ahorré 60% en envío. Llegaron en 8 días directo a mi casa en Lima. El tracking en tiempo real me dio total tranquilidad.",
     avatarUrl: undefined,
+    service: "Courier" as const,
   },
   {
     name: "Luis Torres",
@@ -36,6 +40,7 @@ const LANDING_TESTIMONIALS = [
     comment:
       "La tienda online tiene productos originales a precios increíbles. Compré un MacBook y llegó en 5 días. El programa de puntos me dio $30 de descuento en mi segunda compra.",
     avatarUrl: undefined,
+    service: "Tienda" as const,
   },
   {
     name: "Patricia Silva",
@@ -44,6 +49,7 @@ const LANDING_TESTIMONIALS = [
     comment:
       "Llevo 6 meses usando Boxifly para todo: courier, personal shopper y la tienda. Ya soy VIP Gold y los beneficios son increíbles. Mejor que cualquier otra opción del mercado.",
     avatarUrl: undefined,
+    service: "Courier" as const,
   },
   {
     name: "Roberto Castillo",
@@ -52,8 +58,37 @@ const LANDING_TESTIMONIALS = [
     comment:
       "Importo productos para mi negocio y Boxifly me da tarifas corporativas competitivas. Consolidación rápida, facturación clara y atención personalizada. Ahorro 40% vs otros couriers.",
     avatarUrl: undefined,
+    service: "B2B" as const,
   },
 ];
+
+const SERVICE_BADGES = {
+  "Personal Shopper": {
+    icon: ShoppingBag,
+    color: "bg-purple-500/10 text-purple-700 border-purple-300 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500",
+    label: "Personal Shopper",
+  },
+  "Viajeros": {
+    icon: Plane,
+    color: "bg-sky-500/10 text-sky-700 border-sky-300 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-500",
+    label: "Viajeros",
+  },
+  "Courier": {
+    icon: Truck,
+    color: "bg-orange-500/10 text-orange-700 border-orange-300 dark:bg-orange-500/20 dark:text-orange-300 dark:border-orange-500",
+    label: "Courier",
+  },
+  "Tienda": {
+    icon: Store,
+    color: "bg-green-500/10 text-green-700 border-green-300 dark:bg-green-500/20 dark:text-green-300 dark:border-green-500",
+    label: "Tienda Online",
+  },
+  "B2B": {
+    icon: Building2,
+    color: "bg-blue-500/10 text-blue-700 border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500",
+    label: "B2B Empresarial",
+  },
+} as const;
 
 const STATS = [
   { icon: Users, label: "Clientes Satisfechos", value: 15000, suffix: "+" },
@@ -230,49 +265,65 @@ export function TestimonialsSection() {
                 transform: `translateX(-${currentIndex * (100 / itemsPerView)}%)`,
               }}
             >
-              {LANDING_TESTIMONIALS.map((testimonial, index) => (
-                <div
-                  key={testimonial.name + testimonial.role}
-                  className="w-full lg:w-1/3 flex-shrink-0 px-3"
-                >
-                  <Card
-                    className={`h-full group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 ${
-                      index === currentIndex ? "ring-2 ring-primary/20" : ""
-                    }`}
+              {LANDING_TESTIMONIALS.map((testimonial, index) => {
+                const serviceBadge = SERVICE_BADGES[testimonial.service];
+                const BadgeIcon = serviceBadge.icon;
+
+                return (
+                  <div
+                    key={testimonial.name + testimonial.role}
+                    className="w-full lg:w-1/3 flex-shrink-0 px-3"
                   >
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-4 mb-4">
-                        <Avatar className="h-14 w-14">
-                          {testimonial.avatarUrl && (
-                            <AvatarImage src={testimonial.avatarUrl} alt={testimonial.name} />
-                          )}
-                          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-                            {testimonial.name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")
-                              .slice(0, 2)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <h3 className="font-bold text-lg">{testimonial.name}</h3>
-                          {testimonial.role && (
-                            <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                          )}
+                    <Card
+                      className={`h-full group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 ${
+                        index === currentIndex ? "ring-2 ring-primary/20" : ""
+                      }`}
+                    >
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-4 mb-4">
+                          <Avatar className="h-14 w-14">
+                            {testimonial.avatarUrl && (
+                              <AvatarImage src={testimonial.avatarUrl} alt={testimonial.name} />
+                            )}
+                            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                              {testimonial.name
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .slice(0, 2)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1">
+                            <h3 className="font-bold text-lg">{testimonial.name}</h3>
+                            {testimonial.role && (
+                              <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                            )}
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="flex gap-1 mb-3">
-                        {Array.from({ length: testimonial.rating }).map((_, i) => (
-                          <Star key={i} className="h-4 w-4 fill-secondary text-secondary" />
-                        ))}
-                      </div>
+                        <div className="flex gap-1 mb-3">
+                          {Array.from({ length: testimonial.rating }).map((_, i) => (
+                            <Star key={i} className="h-4 w-4 fill-secondary text-secondary" />
+                          ))}
+                        </div>
 
-                      <p className="text-muted-foreground leading-relaxed">"{testimonial.comment}"</p>
-                    </CardContent>
-                  </Card>
-                </div>
-              ))}
+                        <p className="text-muted-foreground leading-relaxed mb-4">
+                          "{testimonial.comment}"
+                        </p>
+
+                        {/* Badge del servicio */}
+                        <Badge
+                          variant="outline"
+                          className={`${serviceBadge.color} font-medium`}
+                        >
+                          <BadgeIcon className="h-3.5 w-3.5 mr-1.5" />
+                          {serviceBadge.label}
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
