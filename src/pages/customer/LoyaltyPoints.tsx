@@ -142,15 +142,6 @@ export default function LoyaltyPoints() {
               </div>
             </div>
 
-            {/* Discount info */}
-            {vipInfo.discount_percentage > 0 && (
-              <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
-                <p className="text-sm font-semibold text-primary flex items-center gap-2">
-                  <Award className="h-4 w-4" />
-                  Descuento VIP activo: {vipInfo.discount_percentage}% en todas tus compras
-                </p>
-              </div>
-            )}
 
             {/* All tiers overview */}
             <div className="pt-4 border-t">

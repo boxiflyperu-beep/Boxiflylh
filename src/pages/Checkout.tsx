@@ -229,9 +229,8 @@ export default function Checkout() {
         return sum + (Number(item.products?.price || 0) * item.quantity);
       }, 0);
 
-      const vipDiscountAmount = (orderTotal * (vipInfo?.discount_percentage || 0)) / 100;
       const pointsDiscount = pointsToUse; // 1 point = S/1
-      const finalTotal = orderTotal - vipDiscountAmount - couponDiscount - pointsDiscount;
+      const finalTotal = orderTotal - couponDiscount - pointsDiscount;
 
       // For guest checkout, store order with guest info in notes
       const guestInfo = !user ? `\nPedido de invitado:\nNombre: ${guestName}\nEmail: ${guestEmail}\nTeléfono: ${guestPhone}` : "";
@@ -373,16 +372,12 @@ export default function Checkout() {
     return sum + (Number(item.products?.price || 0) * item.quantity);
   }, 0) || 0;
 
-  // Calculate VIP discount (automatic based on tier)
-  const vipDiscountPercentage = vipInfo?.discount_percentage || 0;
-  const vipDiscount = (subtotal * vipDiscountPercentage) / 100;
-
   const pointsDiscount = pointsToUse; // 1 point = S/1
-  const total = subtotal - vipDiscount - couponDiscount - pointsDiscount;
+  const total = subtotal - couponDiscount - pointsDiscount;
   const itemCount = cartItems?.reduce((sum, item) => sum + item.quantity, 0) || 0;
 
-  // Calculate max points that can be used (can't exceed total after VIP discount)
-  const maxPointsUsable = Math.min(userPoints || 0, Math.floor(subtotal - vipDiscount - couponDiscount));
+  // Calculate max points that can be used (can't exceed total after coupon discount)
+  const maxPointsUsable = Math.min(userPoints || 0, Math.floor(subtotal - couponDiscount));
 
   const handleCouponApplied = (discount: number, code: string) => {
     setCouponDiscount(discount);
@@ -902,17 +897,6 @@ export default function Checkout() {
                     </span>
                     <span className="font-medium">S/ {subtotal.toFixed(2)}</span>
                   </div>
-                  
-                  {vipInfo && vipDiscount > 0 && (
-                    <div className="flex justify-between text-sm animate-fade-in p-2 bg-gradient-to-r from-primary/10 to-purple-500/10 rounded-md border border-primary/20">
-                      <span className="flex items-center gap-2 font-medium">
-                        <Crown className="h-3.5 w-3.5 text-primary" />
-                        <span>Descuento VIP</span>
-                        <VIPBadge tier={vipInfo.tier || 'bronce'} size="sm" showLabel={false} />
-                      </span>
-                      <span className="font-bold text-primary">-S/ {vipDiscount.toFixed(2)}</span>
-                    </div>
-                  )}
                   
                   {couponDiscount > 0 && (
                     <div className="flex justify-between text-sm text-success animate-fade-in">
