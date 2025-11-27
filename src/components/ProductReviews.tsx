@@ -185,35 +185,10 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="pb-4 space-y-3">
+              <CardContent className="pb-4">
                 <p className="text-muted-foreground leading-relaxed">
                   {review.comment}
                 </p>
-                
-                {/* Simulated customer photo from review - using unsplash random product images */}
-                {review.rating >= 4 && (
-                  <div className="pt-3">
-                    <p className="text-xs font-semibold text-muted-foreground mb-2">Foto del cliente:</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      <div className="aspect-square rounded-lg overflow-hidden border-2 border-border hover:border-primary transition-colors cursor-pointer group">
-                        <img 
-                          src={`https://source.unsplash.com/300x300/?product,review&sig=${index * 2}`}
-                          alt="Foto del cliente"
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                        />
-                      </div>
-                      {review.rating === 5 && (
-                        <div className="aspect-square rounded-lg overflow-hidden border-2 border-border hover:border-primary transition-colors cursor-pointer group">
-                          <img 
-                            src={`https://source.unsplash.com/300x300/?product,quality&sig=${index * 3}`}
-                            alt="Foto del cliente"
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
               </CardContent>
             </Card>
           );
