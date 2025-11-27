@@ -5,50 +5,50 @@ import { Star } from "lucide-react";
 const LANDING_TESTIMONIALS = [
   {
     name: "María González",
-    role: "Usuario Personal Shopper",
+    role: "Personal Shopper",
     rating: 5,
     comment:
-      "El servicio de Personal Shopper es increíble. Me ayudaron a conseguir productos que no encontraba en Perú. Todo el proceso fue súper fácil y transparente.",
+      "Necesitaba unos Nike Air Jordan que estaban agotados en Perú. Mi shopper los consiguió en 3 días y llegaron impecables. El proceso fue transparente y súper fácil. ¡100% recomendado!",
     avatarUrl: undefined as string | undefined,
   },
   {
     name: "Carlos Mendoza",
-    role: "Viajero Boxifly",
+    role: "Viajero",
     rating: 5,
     comment:
-      "Viajé con paquetes de Boxifly desde Miami y la experiencia fue excelente. La declaración jurada y todo el flujo están súper claros y ordenados.",
+      "Viajé con 5 paquetes desde Miami sin complicaciones. La declaración jurada digital y el sistema de tracking son brutales. Gané $200 extra por viaje. Excelente oportunidad.",
     avatarUrl: undefined,
   },
   {
     name: "Ana Rodríguez",
-    role: "Cliente Courier",
+    role: "Servicio Courier",
     rating: 5,
     comment:
-      "El servicio de courier es muy confiable. Mis paquetes llegaron de USA a Lima en tiempo récord y la consolidación me ahorró bastante en envío.",
+      "Consolidé 4 paquetes de diferentes tiendas y me ahorré 60% en envío. Llegaron en 8 días directo a mi casa en Lima. El tracking en tiempo real me dio total tranquilidad.",
     avatarUrl: undefined,
   },
   {
     name: "Luis Torres",
-    role: "Cliente Tienda Online",
+    role: "Tienda Online",
     rating: 5,
     comment:
-      "La tienda online de Boxifly es un golazo. Los precios son excelentes, el pago es sencillo y todo llegó en perfectas condiciones.",
+      "La tienda online tiene productos originales a precios increíbles. Compré un MacBook y llegó en 5 días. El programa de puntos me dio $30 de descuento en mi segunda compra.",
     avatarUrl: undefined,
   },
   {
     name: "Patricia Silva",
-    role: "Cliente Multiservicio",
+    role: "Cliente Frecuente",
     rating: 5,
     comment:
-      "He usado tanto el courier como el Personal Shopper y ambos servicios son espectaculares. La plataforma es intuitiva y el soporte responde rapidísimo.",
+      "Llevo 6 meses usando Boxifly para todo: courier, personal shopper y la tienda. Ya soy VIP Gold y los beneficios son increíbles. Mejor que cualquier otra opción del mercado.",
     avatarUrl: undefined,
   },
   {
     name: "Roberto Castillo",
-    role: "Cliente B2B",
+    role: "Empresario B2B",
     rating: 5,
     comment:
-      "Como empresa, Boxifly nos ha simplificado la importación. Las tarifas B2B son competitivas y el servicio corporativo es de primera.",
+      "Importo productos para mi negocio y Boxifly me da tarifas corporativas competitivas. Consolidación rápida, facturación clara y atención personalizada. Ahorro 40% vs otros couriers.",
     avatarUrl: undefined,
   },
 ];
