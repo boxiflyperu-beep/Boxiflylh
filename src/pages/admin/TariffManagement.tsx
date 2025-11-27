@@ -8,8 +8,13 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, DollarSign } from 'lucide-react';
+import { Plus, Edit, Trash2, DollarSign, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+
+interface CustomCharge {
+  name: string;
+  amount: number;
+}
 
 interface Tariff {
   id: string;
@@ -17,6 +22,7 @@ interface Tariff {
   base_rate_per_kg: number;
   customs_percentage: number;
   delivery_fee: number;
+  custom_charges: CustomCharge[];
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -32,6 +38,7 @@ const TariffManagement = () => {
     base_rate_per_kg: '',
     customs_percentage: '',
     delivery_fee: '',
+    custom_charges: [] as CustomCharge[],
     is_active: true
   });
 
@@ -46,7 +53,11 @@ const TariffManagement = () => {
       .order('created_at', { ascending: false });
 
     if (!error && data) {
-      setTariffs(data);
+      const mappedTariffs = data.map(t => ({
+        ...t,
+        custom_charges: (t.custom_charges as any as CustomCharge[]) || []
+      }));
+      setTariffs(mappedTariffs);
     }
   };
 
@@ -58,6 +69,7 @@ const TariffManagement = () => {
         base_rate_per_kg: tariff.base_rate_per_kg.toString(),
         customs_percentage: tariff.customs_percentage.toString(),
         delivery_fee: tariff.delivery_fee.toString(),
+        custom_charges: tariff.custom_charges || [],
         is_active: tariff.is_active
       });
     } else {
@@ -67,6 +79,7 @@ const TariffManagement = () => {
         base_rate_per_kg: '',
         customs_percentage: '',
         delivery_fee: '',
+        custom_charges: [],
         is_active: true
       });
     }
@@ -83,11 +96,12 @@ const TariffManagement = () => {
       return;
     }
 
-    const tariffData = {
+    const tariffData: any = {
       name: formData.name,
       base_rate_per_kg: parseFloat(formData.base_rate_per_kg),
       customs_percentage: parseFloat(formData.customs_percentage),
       delivery_fee: parseFloat(formData.delivery_fee),
+      custom_charges: formData.custom_charges,
       is_active: formData.is_active
     };
 
@@ -257,6 +271,19 @@ const TariffManagement = () => {
                     <span className="text-sm text-muted-foreground">Delivery</span>
                     <span className="font-semibold">${tariff.delivery_fee}</span>
                   </div>
+                  {tariff.custom_charges && tariff.custom_charges.length > 0 && (
+                    <>
+                      <div className="border-t pt-2 mt-2">
+                        <span className="text-xs text-muted-foreground font-medium">Cargos Adicionales:</span>
+                      </div>
+                      {tariff.custom_charges.map((charge, idx) => (
+                        <div key={idx} className="flex justify-between items-center">
+                          <span className="text-sm text-muted-foreground">{charge.name}</span>
+                          <span className="font-semibold">${charge.amount}</span>
+                        </div>
+                      ))}
+                    </>
+                  )}
                 </div>
 
                 <div className="pt-3 border-t flex items-center justify-between">
@@ -342,6 +369,68 @@ const TariffManagement = () => {
                 onChange={(e) => setFormData({ ...formData, delivery_fee: e.target.value })}
                 placeholder="Ej: 15.00"
               />
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <Label>Cargos Adicionales</Label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setFormData({
+                      ...formData,
+                      custom_charges: [...formData.custom_charges, { name: '', amount: 0 }]
+                    });
+                  }}
+                >
+                  <Plus className="h-3 w-3 mr-1" />
+                  Agregar Cargo
+                </Button>
+              </div>
+              
+              {formData.custom_charges.map((charge, index) => (
+                <div key={index} className="flex gap-2 items-start">
+                  <div className="flex-1">
+                    <Input
+                      placeholder="Nombre del cargo"
+                      value={charge.name}
+                      onChange={(e) => {
+                        const updated = [...formData.custom_charges];
+                        updated[index].name = e.target.value;
+                        setFormData({ ...formData, custom_charges: updated });
+                      }}
+                    />
+                  </div>
+                  <div className="w-32">
+                    <Input
+                      type="number"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={charge.amount}
+                      onChange={(e) => {
+                        const updated = [...formData.custom_charges];
+                        updated[index].amount = parseFloat(e.target.value) || 0;
+                        setFormData({ ...formData, custom_charges: updated });
+                      }}
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => {
+                      setFormData({
+                        ...formData,
+                        custom_charges: formData.custom_charges.filter((_, i) => i !== index)
+                      });
+                    }}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
             </div>
 
             <div className="flex items-center justify-between p-3 bg-muted rounded-lg">

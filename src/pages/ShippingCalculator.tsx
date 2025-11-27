@@ -172,29 +172,27 @@ export default function ShippingCalculator() {
                     <span>USD</span>
                   </div>
                   
-                  <div className="divide-y">
-                    <div className="px-4 py-3 flex justify-between">
-                      <span>Transporte ({result.billable_weight} kg)</span>
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">Transporte ({result.billable_weight} kg)</span>
                       <span className="font-semibold">${result.weight_cost.toFixed(2)}</span>
                     </div>
-                    <div className="px-4 py-3 flex justify-between">
-                      <span>Programa de Garantía</span>
-                      <span className="font-semibold">$0.00</span>
-                    </div>
-                    <div className="px-4 py-3 flex justify-between">
-                      <span>Combustible</span>
-                      <span className="font-semibold">$0.00</span>
-                    </div>
-                    <div className="px-4 py-3 flex justify-between">
-                      <span>Manejo de Aduanas</span>
+                    {result.calculation_details.custom_charges.map((charge, idx) => (
+                      <div key={idx} className="flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">{charge.name}</span>
+                        <span className="font-semibold">${charge.amount.toFixed(2)}</span>
+                      </div>
+                    ))}
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">Manejo de Aduanas</span>
                       <span className="font-semibold">${result.customs_cost.toFixed(2)}</span>
                     </div>
-                    <div className="px-4 py-3 flex justify-between">
-                      <span>Delivery</span>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">Delivery</span>
                       <span className="font-semibold">${result.delivery_cost.toFixed(2)}</span>
                     </div>
-                    <div className="px-4 py-3 flex justify-between">
-                      <span>Impuestos</span>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">Impuestos</span>
                       <span className="font-semibold">$0.00</span>
                     </div>
                   </div>
@@ -202,7 +200,7 @@ export default function ShippingCalculator() {
                   <div className="bg-muted px-4 py-3 flex justify-between">
                     <span>Total Cargos Boxifly</span>
                     <span className="font-semibold">
-                      ${(result.weight_cost + result.customs_cost + result.delivery_cost).toFixed(2)}
+                      ${(result.weight_cost + result.customs_cost + result.delivery_cost + result.custom_charges_total).toFixed(2)}
                     </span>
                   </div>
                   <div className="bg-muted px-4 py-3 flex justify-between">

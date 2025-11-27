@@ -1124,6 +1124,7 @@ export type Database = {
         Row: {
           base_rate_per_kg: number
           created_at: string | null
+          custom_charges: Json | null
           customs_percentage: number | null
           delivery_fee: number | null
           id: string
@@ -1134,6 +1135,7 @@ export type Database = {
         Insert: {
           base_rate_per_kg: number
           created_at?: string | null
+          custom_charges?: Json | null
           customs_percentage?: number | null
           delivery_fee?: number | null
           id?: string
@@ -1144,6 +1146,7 @@ export type Database = {
         Update: {
           base_rate_per_kg?: number
           created_at?: string | null
+          custom_charges?: Json | null
           customs_percentage?: number | null
           delivery_fee?: number | null
           id?: string
