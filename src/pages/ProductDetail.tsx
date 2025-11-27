@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ShoppingCart, Package, Plus, Minus, Truck, Shield, RotateCcw, Star, Zap } from "lucide-react";
+import { ShoppingCart, Package, Plus, Minus, Truck, Shield, RotateCcw, Star, Zap, Play, ZoomIn } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { ProductVariantSelector } from "@/components/ProductVariantSelector";
@@ -17,6 +17,8 @@ import { useCart } from "@/hooks/useCart";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShopHeader } from "@/components/ShopHeader";
 import { AddToCartAnimation } from "@/components/AddToCartAnimation";
+import Zoom from 'react-medium-image-zoom';
+import 'react-medium-image-zoom/dist/styles.css';
 
 interface ProductDetailProps {
   onCartOpen?: () => void;
@@ -34,6 +36,7 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
   const [priceModifier, setPriceModifier] = useState(0);
   const [showStickyButton, setShowStickyButton] = useState(false);
   const [showAddToCartAnimation, setShowAddToCartAnimation] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", id],
@@ -209,24 +212,46 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
 
         <div className="container mx-auto px-4 pb-8">
           <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
-          {/* Image Gallery */}
+          {/* Image Gallery with Zoom & Video */}
           <div className="space-y-4 animate-fade-in">
-            <Card className="overflow-hidden shadow-xl hover:shadow-2xl transition-shadow">
+            <Card className="overflow-hidden shadow-xl hover:shadow-2xl transition-shadow relative group">
               <div className="relative aspect-square bg-gradient-to-br from-muted/50 to-muted">
-                {selectedImage || images[0] ? (
-                  <img
-                    src={selectedImage || images[0]?.image_url}
-                    alt={product.name}
-                    loading="eager"
-                    className="w-full h-full object-cover"
-                  />
+                {!showVideo ? (
+                  <>
+                    {selectedImage || images[0] ? (
+                      <Zoom>
+                        <img
+                          src={selectedImage || images[0]?.image_url}
+                          alt={product.name}
+                          loading="eager"
+                          className="w-full h-full object-cover cursor-zoom-in"
+                        />
+                      </Zoom>
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <Package className="h-24 md:h-32 w-24 md:w-32 text-muted-foreground" />
+                      </div>
+                    )}
+                    {/* Zoom hint badge */}
+                    <Badge className="absolute top-4 right-4 bg-black/70 backdrop-blur-sm text-white border-white/20 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ZoomIn className="h-3 w-3 mr-1" />
+                      Click para ampliar
+                    </Badge>
+                  </>
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <Package className="h-24 md:h-32 w-24 md:w-32 text-muted-foreground" />
+                  <div className="w-full h-full bg-black flex items-center justify-center">
+                    <video
+                      src="https://www.w3schools.com/html/mov_bbb.mp4"
+                      controls
+                      autoPlay
+                      className="w-full h-full object-contain"
+                    >
+                      Tu navegador no soporta videos
+                    </video>
                   </div>
                 )}
-                {product.featured && (
-                  <Badge className="absolute top-4 left-4 bg-primary/90 backdrop-blur-sm animate-bounce-subtle">
+                {product.featured && !showVideo && (
+                  <Badge className="absolute top-4 left-4 bg-primary/90 backdrop-blur-sm animate-bounce-subtle z-10">
                     <Star className="h-3 w-3 mr-1 fill-current" />
                     Destacado
                   </Badge>
@@ -234,29 +259,43 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
               </div>
             </Card>
             
-            {images.length > 1 && (
-              <div className="grid grid-cols-4 gap-2 md:gap-3 animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                {images.map((img: any, index: number) => (
-                  <Card
-                    key={img.id}
-                    className={`cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-primary hover-lift ${
-                      selectedImage === img.image_url ? "ring-2 ring-primary shadow-lg animate-scale-in" : "ring-1 ring-border"
-                    }`}
-                    style={{ animationDelay: `${0.3 + index * 0.05}s` }}
-                    onClick={() => setSelectedImage(img.image_url)}
-                  >
-                    <div className="aspect-square">
-                      <img
-                        src={img.image_url}
-                        alt={`${product.name} - Vista ${img.display_order + 1}`}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            )}
+            {/* Thumbnails with Video Option */}
+            <div className="grid grid-cols-5 gap-2 md:gap-3 animate-slide-up" style={{ animationDelay: '0.2s' }}>
+              {/* Video thumbnail - demo purposes */}
+              <Card
+                className="cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-primary hover-lift ring-1 ring-border group relative"
+                onClick={() => setShowVideo(true)}
+              >
+                <div className="aspect-square bg-black/80 flex items-center justify-center">
+                  <Play className="h-8 w-8 text-white group-hover:scale-110 transition-transform" />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <span className="absolute bottom-1 left-1 text-[10px] text-white font-semibold">Video</span>
+              </Card>
+              
+              {images.slice(0, 4).map((img: any, index: number) => (
+                <Card
+                  key={img.id}
+                  className={`cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-primary hover-lift ${
+                    selectedImage === img.image_url && !showVideo ? "ring-2 ring-primary shadow-lg animate-scale-in" : "ring-1 ring-border"
+                  }`}
+                  style={{ animationDelay: `${0.3 + index * 0.05}s` }}
+                  onClick={() => {
+                    setShowVideo(false);
+                    setSelectedImage(img.image_url);
+                  }}
+                >
+                  <div className="aspect-square">
+                    <img
+                      src={img.image_url}
+                      alt={`${product.name} - Vista ${img.display_order + 1}`}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </Card>
+              ))}
+            </div>
           </div>
 
           {/* Product Info */}
@@ -444,46 +483,81 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
           </div>
         </div>
 
-        {/* Related Products */}
+        {/* Related Products - Premium Section */}
         {relatedProducts && relatedProducts.length > 0 && (
           <div className="mt-16 md:mt-20 animate-fade-in">
-            <h2 className="text-2xl md:text-3xl font-bold mb-6 md:mb-8">Productos Relacionados</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="flex items-center justify-between mb-6 md:mb-8">
+              <h2 className="text-2xl md:text-3xl font-bold">También te puede interesar</h2>
+              <Link to="/">
+                <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80">
+                  Ver todo
+                </Button>
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
               {relatedProducts.map((relatedProduct, index) => {
                 const primaryImage = relatedProduct.product_images?.find((img: any) => img.is_primary)?.image_url;
+                const isLowStock = relatedProduct.stock > 0 && relatedProduct.stock <= 5;
                 
                 return (
                   <Card 
                     key={relatedProduct.id} 
-                    className="group overflow-hidden hover:shadow-xl transition-all hover-lift animate-slide-up"
+                    className="group overflow-hidden hover:shadow-2xl transition-all hover:-translate-y-2 animate-slide-up border-2 border-transparent hover:border-primary/20"
                     style={{ animationDelay: `${index * 0.1}s` }}
                   >
                     <Link to={`/product/${relatedProduct.id}`}>
-                      <div className="aspect-square overflow-hidden">
+                      <div className="aspect-square overflow-hidden relative">
                         {primaryImage ? (
                           <img
                             src={primaryImage}
                             alt={relatedProduct.name}
                             loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                           />
                         ) : (
                           <div className="w-full h-full bg-muted flex items-center justify-center">
                             <Package className="h-10 md:h-12 w-10 md:w-12 text-muted-foreground" />
                           </div>
                         )}
+                        {isLowStock && (
+                          <Badge variant="destructive" className="absolute top-2 left-2 text-xs animate-pulse">
+                            ¡Últimas unidades!
+                          </Badge>
+                        )}
+                        {relatedProduct.featured && (
+                          <Badge className="absolute top-2 right-2 bg-secondary/90 text-xs">
+                            <Star className="h-3 w-3 mr-1 fill-current" />
+                            Top
+                          </Badge>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4">
+                          <Button size="sm" className="shadow-lg">
+                            Ver detalles
+                          </Button>
+                        </div>
                       </div>
                     </Link>
-                    <CardContent className="p-3 md:p-4">
+                    <CardContent className="p-3 md:p-4 space-y-2">
                       <Link to={`/product/${relatedProduct.id}`}>
-                        <h3 className="font-semibold text-sm md:text-base line-clamp-2 group-hover:text-primary transition-colors">
+                        <h3 className="font-semibold text-sm md:text-base line-clamp-2 group-hover:text-primary transition-colors min-h-[2.5rem]">
                           {relatedProduct.name}
                         </h3>
                       </Link>
-                      <p className="text-lg md:text-xl font-bold text-primary mt-2">
-                        S/ {Number(relatedProduct.price).toFixed(2)}
-                      </p>
-                     </CardContent>
+                      <div className="flex items-center justify-between">
+                        <p className="text-lg md:text-xl font-bold text-primary">
+                          S/ {Number(relatedProduct.price).toFixed(2)}
+                        </p>
+                        {relatedProduct.stock > 0 ? (
+                          <Badge variant="outline" className="text-xs">
+                            Stock: {relatedProduct.stock}
+                          </Badge>
+                        ) : (
+                          <Badge variant="destructive" className="text-xs">
+                            Agotado
+                          </Badge>
+                        )}
+                      </div>
+                    </CardContent>
                   </Card>
                 );
               })}
