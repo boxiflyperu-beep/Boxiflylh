@@ -66,14 +66,14 @@ export function NewsletterPopup() {
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
-      <Card className="max-w-md w-full shadow-2xl animate-in zoom-in duration-300">
+      <Card className="max-w-md w-full shadow-2xl animate-in zoom-in duration-300 relative">
         <Button
           variant="ghost"
           size="icon"
-          className="absolute top-2 right-2 z-10"
+          className="absolute top-3 right-3 z-10 h-8 w-8 rounded-full bg-white/90 hover:bg-white shadow-md transition-all hover:scale-110"
           onClick={handleClose}
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5 text-gray-700" />
         </Button>
 
         <CardHeader className="bg-gradient-to-br from-primary to-primary/80 text-white text-center pb-8">
