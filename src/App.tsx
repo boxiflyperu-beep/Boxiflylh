@@ -73,8 +73,8 @@ function AppContent() {
       
       <Routes>
         {/* Main routes */}
+        <Route path="/" element={<Landing />} />
         <Route path="/landing" element={<Landing />} />
-        <Route path="/" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/dashboard" element={<Index />} />
         <Route path="/auth" element={<Auth />} />

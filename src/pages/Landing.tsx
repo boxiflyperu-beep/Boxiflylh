@@ -25,7 +25,6 @@ import logoFull from '@/assets/logo-boxifly-full.png';
 import { TestimonialsSection } from '@/components/TestimonialsSection';
 import { GuaranteeSection } from '@/components/GuaranteeSection';
 import { ChatWidget } from '@/components/ChatWidget';
-import { CartButton } from '@/components/CartButton';
 
 const Landing = () => {
   const navigate = useNavigate();
