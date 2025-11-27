@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight, Users, Package, TrendingUp, Award } from "lucide-react";
 
 const LANDING_TESTIMONIALS = [
   {
@@ -55,10 +55,71 @@ const LANDING_TESTIMONIALS = [
   },
 ];
 
+const STATS = [
+  { icon: Users, label: "Clientes Satisfechos", value: 15000, suffix: "+" },
+  { icon: Package, label: "Paquetes Entregados", value: 50000, suffix: "+" },
+  { icon: TrendingUp, label: "Ahorro Promedio", value: 45, suffix: "%" },
+  { icon: Award, label: "Calificación", value: 4.9, suffix: "/5", decimals: 1 },
+];
+
+function useCountUp(end: number, duration: number = 2000, start: boolean = false, decimals: number = 0) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!start) return;
+
+    let startTime: number;
+    let animationFrame: number;
+
+    const animate = (currentTime: number) => {
+      if (!startTime) startTime = currentTime;
+      const progress = Math.min((currentTime - startTime) / duration, 1);
+
+      // Easing function para suavizar
+      const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+      const currentCount = easeOutQuart * end;
+
+      setCount(currentCount);
+
+      if (progress < 1) {
+        animationFrame = requestAnimationFrame(animate);
+      }
+    };
+
+    animationFrame = requestAnimationFrame(animate);
+
+    return () => cancelAnimationFrame(animationFrame);
+  }, [end, duration, start]);
+
+  return decimals > 0 ? count.toFixed(decimals) : Math.floor(count).toLocaleString();
+}
+
 export function TestimonialsSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [hasAnimated, setHasAnimated] = useState(false);
+  const statsRef = useRef<HTMLDivElement>(null);
   const itemsPerView = 3; // Mostrar 3 testimonios a la vez en desktop
+
+  // Intersection Observer para activar animación de contadores
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !hasAnimated) {
+            setHasAnimated(true);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    if (statsRef.current) {
+      observer.observe(statsRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasAnimated]);
 
   // Auto-rotación cada 5 segundos
   useEffect(() => {
@@ -100,6 +161,41 @@ export function TestimonialsSection() {
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Opiniones reales sobre nuestros servicios de Personal Shopper, Viajeros, Courier y Tienda Online
           </p>
+        </div>
+
+        {/* Contador animado de estadísticas */}
+        <div ref={statsRef} className="mb-20">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
+            {STATS.map((stat) => {
+              const Icon = stat.icon;
+              const animatedValue = useCountUp(
+                stat.value,
+                2500,
+                hasAnimated,
+                stat.decimals || 0
+              );
+
+              return (
+                <div
+                  key={stat.label}
+                  className="text-center group animate-fade-in"
+                >
+                  <div className="flex justify-center mb-4">
+                    <div className="p-4 rounded-2xl bg-primary/10 group-hover:bg-primary/20 transition-colors duration-300">
+                      <Icon className="h-8 w-8 text-primary" />
+                    </div>
+                  </div>
+                  <div className="text-5xl md:text-6xl font-bold text-primary mb-2 tabular-nums">
+                    {animatedValue}
+                    <span className="text-4xl md:text-5xl">{stat.suffix}</span>
+                  </div>
+                  <p className="text-sm md:text-base text-muted-foreground font-medium">
+                    {stat.label}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         <div
