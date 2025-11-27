@@ -1,6 +1,8 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Star, ChevronLeft, ChevronRight } from "lucide-react";
 
 const LANDING_TESTIMONIALS = [
   {
@@ -54,6 +56,35 @@ const LANDING_TESTIMONIALS = [
 ];
 
 export function TestimonialsSection() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const itemsPerView = 3; // Mostrar 3 testimonios a la vez en desktop
+
+  // Auto-rotación cada 5 segundos
+  useEffect(() => {
+    if (isHovered) return;
+
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % LANDING_TESTIMONIALS.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [isHovered]);
+
+  const handlePrev = () => {
+    setCurrentIndex((prev) =>
+      prev === 0 ? LANDING_TESTIMONIALS.length - 1 : prev - 1
+    );
+  };
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => (prev + 1) % LANDING_TESTIMONIALS.length);
+  };
+
+  const goToSlide = (index: number) => {
+    setCurrentIndex(index);
+  };
+
   if (!LANDING_TESTIMONIALS.length) return null;
 
   return (
@@ -71,44 +102,109 @@ export function TestimonialsSection() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {LANDING_TESTIMONIALS.map((testimonial) => (
-            <Card
-              key={testimonial.name + testimonial.role}
-              className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+        <div
+          className="relative max-w-7xl mx-auto"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          {/* Controles de navegación */}
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handlePrev}
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 hidden lg:flex bg-background/95 backdrop-blur hover:bg-background shadow-lg border-2"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </Button>
+
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleNext}
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 hidden lg:flex bg-background/95 backdrop-blur hover:bg-background shadow-lg border-2"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </Button>
+
+          {/* Carrusel de testimonios */}
+          <div className="overflow-hidden">
+            <div
+              className="flex transition-transform duration-700 ease-in-out"
+              style={{
+                transform: `translateX(-${currentIndex * (100 / itemsPerView)}%)`,
+              }}
             >
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4 mb-4">
-                  <Avatar className="h-14 w-14">
-                    {testimonial.avatarUrl && (
-                      <AvatarImage src={testimonial.avatarUrl} alt={testimonial.name} />
-                    )}
-                    <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-                      {testimonial.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")
-                        .slice(0, 2)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-lg">{testimonial.name}</h3>
-                    {testimonial.role && (
-                      <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                    )}
-                  </div>
-                </div>
+              {LANDING_TESTIMONIALS.map((testimonial, index) => (
+                <div
+                  key={testimonial.name + testimonial.role}
+                  className="w-full lg:w-1/3 flex-shrink-0 px-3"
+                >
+                  <Card
+                    className={`h-full group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 ${
+                      index === currentIndex ? "ring-2 ring-primary/20" : ""
+                    }`}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4 mb-4">
+                        <Avatar className="h-14 w-14">
+                          {testimonial.avatarUrl && (
+                            <AvatarImage src={testimonial.avatarUrl} alt={testimonial.name} />
+                          )}
+                          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                            {testimonial.name
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")
+                              .slice(0, 2)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <h3 className="font-bold text-lg">{testimonial.name}</h3>
+                          {testimonial.role && (
+                            <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                          )}
+                        </div>
+                      </div>
 
-                <div className="flex gap-1 mb-3">
-                  {Array.from({ length: testimonial.rating }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-secondary text-secondary" />
-                  ))}
-                </div>
+                      <div className="flex gap-1 mb-3">
+                        {Array.from({ length: testimonial.rating }).map((_, i) => (
+                          <Star key={i} className="h-4 w-4 fill-secondary text-secondary" />
+                        ))}
+                      </div>
 
-                <p className="text-muted-foreground leading-relaxed">"{testimonial.comment}"</p>
-              </CardContent>
-            </Card>
-          ))}
+                      <p className="text-muted-foreground leading-relaxed">"{testimonial.comment}"</p>
+                    </CardContent>
+                  </Card>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Indicadores de posición (dots) */}
+          <div className="flex justify-center gap-2 mt-8">
+            {LANDING_TESTIMONIALS.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => goToSlide(index)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  index === currentIndex
+                    ? "w-8 bg-primary"
+                    : "w-2 bg-primary/30 hover:bg-primary/50"
+                }`}
+                aria-label={`Ir al testimonio ${index + 1}`}
+              />
+            ))}
+          </div>
+
+          {/* Controles móviles */}
+          <div className="flex justify-center gap-4 mt-6 lg:hidden">
+            <Button variant="outline" size="icon" onClick={handlePrev}>
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+            <Button variant="outline" size="icon" onClick={handleNext}>
+              <ChevronRight className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
       </div>
     </section>
