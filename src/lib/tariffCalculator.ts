@@ -37,15 +37,52 @@ export interface TariffCalculation {
 }
 
 /**
- * Encuentra la tarifa de transporte según el peso usando tabla de rangos
+ * Calcula la tarifa de transporte según el peso estilo Aeropost
+ * Con tarifas fijas hasta 3kg y luego incrementos progresivos
  */
 const findWeightRate = (weight: number, rates: WeightRate[]): number => {
   if (!rates || rates.length === 0) return 0;
   
   const sortedRates = [...rates].sort((a, b) => a.weight_min - b.weight_min);
-  const matchingRate = sortedRates.find(r => weight >= r.weight_min && weight <= r.weight_max);
   
-  return matchingRate?.rate || 0;
+  // Buscar rango base (hasta 3kg normalmente son tarifas fijas)
+  const baseRate = sortedRates.find(r => weight >= r.weight_min && weight <= r.weight_max);
+  if (baseRate) {
+    return baseRate.rate;
+  }
+  
+  // Si el peso excede 3kg, calcular con incrementos progresivos
+  // Encontrar el último rango base (hasta 3kg)
+  const lastBaseRange = sortedRates.find(r => r.weight_max === 3);
+  if (!lastBaseRange) return 0;
+  
+  let cost = lastBaseRange.rate;
+  let remainingWeight = weight - 3;
+  
+  // Aplicar incrementos según rangos
+  // 3.01-10kg: $5.50 cada 0.5kg
+  if (remainingWeight > 0) {
+    const weightIn3to10Range = Math.min(remainingWeight, 7); // máximo 7kg en este rango
+    const increments3to10 = Math.ceil(weightIn3to10Range / 0.5);
+    cost += increments3to10 * 5.50;
+    remainingWeight -= weightIn3to10Range;
+  }
+  
+  // 10.01-20kg: $5.50 cada 0.5kg
+  if (remainingWeight > 0) {
+    const weightIn10to20Range = Math.min(remainingWeight, 10); // máximo 10kg en este rango
+    const increments10to20 = Math.ceil(weightIn10to20Range / 0.5);
+    cost += increments10to20 * 5.50;
+    remainingWeight -= weightIn10to20Range;
+  }
+  
+  // >20kg: $2.00 cada 0.5kg
+  if (remainingWeight > 0) {
+    const incrementsAbove20 = Math.ceil(remainingWeight / 0.5);
+    cost += incrementsAbove20 * 2.00;
+  }
+  
+  return cost;
 };
 
 /**
@@ -61,15 +98,26 @@ const findCustomsHandlingFee = (value: number, rates: CustomsHandlingRate[]): nu
 };
 
 /**
- * Encuentra el porcentaje de garantía según el valor declarado
+ * Calcula el costo del programa de garantía según el valor declarado
+ * Estilo Aeropost con 3 tramos diferentes
  */
-const findGuaranteePercentage = (value: number, rates: GuaranteeRate[]): number => {
-  if (!rates || rates.length === 0) return 2; // Default 2%
+const findGuaranteeCost = (value: number, rates: GuaranteeRate[]): number => {
+  if (!rates || rates.length === 0) return value * 0.02; // Default 2%
   
   const sortedRates = [...rates].sort((a, b) => a.value_min - b.value_min);
-  const matchingRate = sortedRates.find(r => value >= r.value_min && value <= r.value_max);
   
-  return matchingRate?.percentage || 2;
+  // $0-$100: tarifa fija de $2.15
+  if (value <= 100) {
+    return 2.15;
+  }
+  
+  // $100.01-$1,500: $1.50 por cada $100
+  if (value <= 1500) {
+    return (value / 100) * 1.50;
+  }
+  
+  // >$1,500: 2.5% del valor declarado
+  return value * 0.025;
 };
 
 /**
@@ -112,10 +160,9 @@ export const calculatePackageTariff = async (
 
   // 2. Programa de Garantía según tabla de rangos de valor declarado
   const guaranteeRates = (tariff.guarantee_rates as unknown as GuaranteeRate[]) || [];
-  const guaranteePercentage = guaranteeRates.length > 0
-    ? findGuaranteePercentage(declaredValue, guaranteeRates)
-    : 2;
-  const guaranteeCost = declaredValue * (guaranteePercentage / 100);
+  const guaranteeCost = guaranteeRates.length > 0
+    ? findGuaranteeCost(declaredValue, guaranteeRates)
+    : declaredValue * 0.02;
 
   // 3. Manejo de Aduanas según tabla de rangos de valor de factura
   const customsRates = (tariff.customs_handling_rates as unknown as CustomsHandlingRate[]) || [];
@@ -145,7 +192,7 @@ export const calculatePackageTariff = async (
     calculation_details: {
       weight: weight,
       transport_rate: transportCost,
-      guarantee_percentage: guaranteePercentage,
+      guarantee_percentage: (guaranteeCost / declaredValue) * 100,
       customs_handling_fee: customsHandlingCost,
       tax_threshold: taxThreshold,
       tax_percentage: taxPercentage,

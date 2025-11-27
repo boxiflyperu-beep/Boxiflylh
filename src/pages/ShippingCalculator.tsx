@@ -200,7 +200,7 @@ export default function ShippingCalculator() {
                     </div>
                     <div className="flex justify-between items-center px-4 py-3">
                       <span className="text-sm text-muted-foreground">
-                        Programa de Garantía y Devoluciones ({result.calculation_details.guarantee_percentage}%)
+                        Programa de Garantía y Devoluciones
                       </span>
                       <span className="font-semibold">${result.guarantee_cost.toFixed(2)}</span>
                     </div>
