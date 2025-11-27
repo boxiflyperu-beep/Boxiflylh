@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -5,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { CartButton } from "@/components/CartButton";
+import { CartDrawer } from "@/components/CartDrawer";
 import Index from "./pages/Index";
 import Landing from "./pages/Landing";
 import Auth from "./pages/Auth";
@@ -51,14 +54,24 @@ import TrackOrder from "./pages/TrackOrder";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AuthProvider>
-          <Routes>
+const App = () => {
+  const [cartOpen, setCartOpen] = useState(false);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
+        
+        {/* Fixed Cart Button */}
+        <div className="fixed top-4 right-4 z-50">
+          <CartButton onCartClick={() => setCartOpen(true)} />
+        </div>
+
+        <BrowserRouter>
+          <AuthProvider>
+            <Routes>
             <Route path="/landing" element={<Landing />} />
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -220,8 +233,8 @@ const App = () => (
             } />
             
             {/* E-commerce Routes */}
-            <Route path="/shop" element={<Shop />} />
-            <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
+            <Route path="/product/:id" element={<ProductDetail onCartOpen={() => setCartOpen(true)} />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/my-orders" element={
@@ -273,6 +286,7 @@ const App = () => (
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;
