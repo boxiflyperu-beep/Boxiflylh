@@ -56,10 +56,7 @@ export function useGeolocation() {
   }, []);
 
   const reverseGeocode = useCallback(async (latitude: number, longitude: number) => {
-    const mapboxToken = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN;
-    if (!mapboxToken) {
-      throw new Error('Mapbox token no configurado');
-    }
+    const mapboxToken = 'pk.eyJ1IjoicmljaGJlbnoiLCJhIjoiY21paDhoYWhxMGZmajNrcTh4a3V3aWdzMCJ9.agJrShbzsLt57716q4PGuQ';
 
     try {
       const response = await fetch(
