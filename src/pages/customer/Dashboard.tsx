@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/auth';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, Plus, Clock, CheckCircle, Truck, AlertCircle } from 'lucide-react';
+import { Package, Plus, Clock, CheckCircle, Truck, AlertCircle, Gift } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
@@ -130,6 +130,15 @@ const CustomerDashboard = () => {
         >
           <Package className="mr-2 h-5 w-5" />
           Compras por Encargo
+        </Button>
+        <Button 
+          variant="outline" 
+          size="lg"
+          onClick={() => navigate('/customer/loyalty-points')}
+          className="border-primary/20 hover:bg-primary/10"
+        >
+          <Gift className="mr-2 h-5 w-5" />
+          Mis Puntos
         </Button>
         <Button 
           variant="outline" 

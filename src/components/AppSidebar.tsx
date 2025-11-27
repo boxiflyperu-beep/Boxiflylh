@@ -53,6 +53,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
           { title: "Disputas", url: "/customer/disputes", icon: AlertCircle },
           { title: "Shopping Requests", url: "/customer/shopping-requests", icon: ShoppingCart },
           { title: "Referidos", url: "/customer/referrals", icon: Gift },
+          { title: "Mis Puntos", url: "/customer/loyalty-points", icon: Gift },
           { title: "Tienda", url: "/shop", icon: ShoppingBag },
           { title: "Mis Pedidos", url: "/my-orders", icon: ShoppingCart },
         ];
