@@ -54,6 +54,7 @@ import TrackOrder from "./pages/TrackOrder";
 import OrderConfirmation from "./pages/OrderConfirmation";
 import LoyaltyPoints from "./pages/customer/LoyaltyPoints";
 import Profile from "./pages/customer/Profile";
+import VIPBenefits from "./pages/customer/VIPBenefits";
 
 const queryClient = new QueryClient();
 
@@ -290,6 +291,13 @@ const App = () => {
             <Route path="/customer/profile" element={
               <ProtectedRoute requiredRole="customer">
                 <Profile />
+              </ProtectedRoute>
+            } />
+            
+            {/* VIP Benefits Route */}
+            <Route path="/customer/vip-benefits" element={
+              <ProtectedRoute requiredRole="customer">
+                <VIPBenefits />
               </ProtectedRoute>
             } />
             
