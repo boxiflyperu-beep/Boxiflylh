@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, ChevronLeft, ChevronRight, Users, Package, TrendingUp, Award, ShoppingBag, Plane, Truck, Store, Building2 } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight, Users, Package, TrendingUp, Award, ShoppingBag, Plane, Truck, Store, Building2, BadgeCheck } from "lucide-react";
 
 const LANDING_TESTIMONIALS = [
   {
@@ -294,10 +294,19 @@ export function TestimonialsSection() {
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1">
-                            <h3 className="font-bold text-lg">{testimonial.name}</h3>
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-bold text-lg">{testimonial.name}</h3>
+                              <BadgeCheck className="h-5 w-5 text-primary fill-primary/20" />
+                            </div>
                             {testimonial.role && (
                               <p className="text-sm text-muted-foreground">{testimonial.role}</p>
                             )}
+                            <Badge
+                              variant="secondary"
+                              className="text-xs mt-1 bg-primary/5 text-primary border-primary/20"
+                            >
+                              Cliente Verificado
+                            </Badge>
                           </div>
                         </div>
 
