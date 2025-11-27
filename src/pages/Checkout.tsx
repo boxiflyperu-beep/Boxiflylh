@@ -15,7 +15,6 @@ import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { CouponInput } from "@/components/CouponInput";
 import { useGuestCart } from "@/hooks/useGuestCart";
-import { ShippingCoverageModal } from "@/components/ShippingCoverageModal";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AddressMapPicker } from "@/components/AddressMapPicker";
@@ -584,24 +583,17 @@ export default function Checkout() {
             {/* Shipping Information */}
             <Card className="shadow-md hover:shadow-lg transition-shadow">
               <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                      <Truck className="h-5 w-5 text-primary" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-xl">Dirección de envío</CardTitle>
-                      <p className="text-sm text-muted-foreground mt-0.5">Entrega en todo Perú</p>
-                    </div>
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Truck className="h-5 w-5 text-primary" />
                   </div>
-                  <ShippingCoverageModal variant="ghost" className="hidden md:flex text-xs" />
+                  <div>
+                    <CardTitle className="text-xl">Dirección de envío</CardTitle>
+                    <p className="text-sm text-muted-foreground mt-0.5">Entrega en todo Perú</p>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="md:hidden">
-                  <ShippingCoverageModal variant="outline" className="w-full text-sm" />
-                </div>
-                
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="md:col-span-2 relative">
                     <Label htmlFor="address" className="text-sm font-medium">Dirección completa</Label>
