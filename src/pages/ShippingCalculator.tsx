@@ -192,38 +192,56 @@ export default function ShippingCalculator() {
                   </div>
                   
                   <div className="divide-y">
-                    <div className="flex justify-between items-center px-4 py-3">
+                    <div className="flex justify-between items-center px-4 py-3 bg-muted/50">
+                      <span className="text-sm font-medium">Valor Declarado</span>
+                      <span className="font-semibold">${result.declared_value.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between items-center px-4 py-3 border-t">
                       <span className="text-sm text-muted-foreground">
                         Transporte ({result.calculation_details.weight} kg)
                       </span>
                       <span className="font-semibold">${result.weight_cost.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between items-center px-4 py-3">
+                    <div className="flex justify-between items-center px-4 py-3 border-t">
+                      <span className="text-sm text-muted-foreground">
+                        Manejo Aduanal
+                      </span>
+                      <span className="font-semibold">${result.customs_handling_cost.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between items-center px-4 py-3 border-t">
                       <span className="text-sm text-muted-foreground">
                         Programa de Garantía y Devoluciones
                       </span>
                       <span className="font-semibold">${result.guarantee_cost.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between items-center px-4 py-3">
-                      <span className="text-sm text-muted-foreground">
-                        Manejo de Aduanas
-                      </span>
-                      <span className="font-semibold">${result.customs_handling_cost.toFixed(2)}</span>
+                    <div className="flex justify-between items-center px-4 py-3 bg-muted/50 border-t-2">
+                      <span className="text-sm font-medium">Valor CIF</span>
+                      <span className="font-semibold">${result.cif_value.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between items-center px-4 py-3">
+                    <div className="flex justify-between items-center px-4 py-3 border-t">
                       <span className="text-sm text-muted-foreground">
-                        Impuestos ({result.calculation_details.tax_percentage}%)
+                        Impuestos (18%)
                         {result.tax_cost === 0 && (
-                          <span className="text-xs ml-1">(exonerado)</span>
+                          <span className="text-xs ml-1"> - Exonerado</span>
                         )}
                       </span>
                       <span className="font-semibold">${result.tax_cost.toFixed(2)}</span>
                     </div>
                   </div>
                   
-                  <div className="bg-primary text-primary-foreground px-4 py-3 flex justify-between font-bold text-lg">
+                  <div className="bg-primary text-primary-foreground px-4 py-4 flex justify-between font-bold text-lg border-t-2">
                     <span>Total Cargos</span>
                     <span>${result.final_cost.toFixed(2)}</span>
+                  </div>
+                  
+                  <div className="px-4 py-3 text-xs text-muted-foreground bg-muted/30 rounded-b-lg border-t">
+                    <p className="flex items-start gap-2">
+                      <span className="mt-0.5">⚠️</span>
+                      <span>
+                        Los costos son estimaciones y pueden variar según Aduana o ajustes de valor de producto.
+                        Tarifas basadas en el modelo Aeropost.
+                      </span>
+                    </p>
                   </div>
                 </div>
 
