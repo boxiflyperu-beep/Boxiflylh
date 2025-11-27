@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ChevronRight, Home } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 
 interface BreadcrumbItem {
   label: string;
@@ -11,11 +12,52 @@ interface BreadcrumbsProps {
 }
 
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
+  // Calculate navigation depth (home + items)
+  const totalDepth = items.length + 1;
+  const maxDepth = 5; // Maximum expected depth for scaling
+  const progressPercentage = Math.min((totalDepth / maxDepth) * 100, 100);
+
   return (
     <nav 
       aria-label="breadcrumb" 
-      className="animate-fade-in"
+      className="animate-fade-in space-y-3"
     >
+      {/* Progress Bar Indicator */}
+      <div className="flex items-center gap-3">
+        <div className="flex-1 relative group">
+          <Progress 
+            value={progressPercentage} 
+            className="h-1.5 animate-scale-in transition-all duration-300 group-hover:h-2"
+          />
+          {/* Animated progress dot */}
+          <div 
+            className="absolute top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-primary shadow-lg transition-all duration-500 ease-out animate-pulse"
+            style={{ 
+              left: `calc(${progressPercentage}% - 5px)`,
+              animationDuration: "2s",
+              boxShadow: `0 0 10px hsl(var(--primary))`,
+            }}
+          >
+            {/* Inner glow */}
+            <div className="absolute inset-0 rounded-full bg-primary opacity-50 animate-ping" style={{ animationDuration: "2s" }} />
+          </div>
+          {/* Depth indicator labels */}
+          <div className="absolute -bottom-5 left-0 right-0 flex justify-between text-[10px] text-muted-foreground/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <span>Inicio</span>
+            <span className="hidden sm:inline">Navegación profunda</span>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-muted px-2.5 py-1.5 rounded-lg animate-scale-in shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105">
+          <div className="flex items-baseline gap-1">
+            <span className="text-primary font-bold text-sm tabular-nums">{totalDepth}</span>
+            <span className="text-muted-foreground/50">/</span>
+            <span className="tabular-nums">{maxDepth}</span>
+          </div>
+          <span className="hidden sm:inline ml-0.5 text-muted-foreground/70">niveles</span>
+        </div>
+      </div>
+
+      {/* Breadcrumb Trail */}
       <ol className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
         {/* Home Link - Always visible with animation */}
         <li 
