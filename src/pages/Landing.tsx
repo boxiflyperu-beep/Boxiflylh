@@ -63,7 +63,7 @@ const Landing = () => {
       <ChatWidget />
       <div className="min-h-screen bg-background">
       {/* Navbar */}
-      <nav className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+      <nav className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50 animate-fade-in">
         <div className="container mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
           <img src={logoFull} alt="Boxifly" className="h-8 md:h-10" />
           
@@ -93,7 +93,7 @@ const Landing = () => {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary to-navy py-16 sm:py-24 md:py-32 lg:py-40">
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary to-navy py-16 sm:py-24 md:py-32 lg:py-40 animate-fade-in">
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,hsl(var(--secondary)/0.15),transparent_50%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,hsl(var(--primary)/0.2),transparent_50%)]" />
@@ -153,9 +153,8 @@ const Landing = () => {
 
       {/* How It Works Section */}
       <section 
-        ref={howItWorks.ref}
         id="como-funciona" 
-        className={`py-16 sm:py-20 md:py-24 bg-white scroll-fade-up ${howItWorks.isVisible ? 'visible' : ''}`}
+        className="py-16 sm:py-20 md:py-24 bg-white animate-fade-in"
       >
         <div className="container mx-auto px-4">
           <div className="text-center mb-16 sm:mb-20">
@@ -166,7 +165,7 @@ const Landing = () => {
             </p>
           </div>
 
-          <div className={`grid sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto px-4 sm:px-0 stagger-children ${howItWorks.isVisible ? 'visible' : ''}`}>
+          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto px-4 sm:px-0">
             {[
               {
                 icon: Package,
@@ -212,7 +211,10 @@ const Landing = () => {
       </section>
 
       {/* Tariff Calculator */}
-      <section id="calculadora" className="py-16 sm:py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30">
+      <section 
+        id="calculadora" 
+        className="py-16 sm:py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 animate-fade-in"
+      >
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-8 sm:mb-12">
@@ -223,9 +225,9 @@ const Landing = () => {
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden">
+            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden hover-lift">
               <div className="grid md:grid-cols-2 gap-0">
-                <div className="p-6 sm:p-8 md:p-12 bg-gradient-to-br from-primary/5 to-secondary/5">
+                <div className="p-6 sm:p-8 md:p-10 lg:p-12 bg-gradient-to-br from-primary/5 to-secondary/5">
                   <h3 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Cotiza ahora</h3>
                   <div className="space-y-4 sm:space-y-6">
                     <div className="space-y-2 sm:space-y-3">
@@ -262,7 +264,7 @@ const Landing = () => {
                   </div>
                 </div>
 
-                <div className="p-8 md:p-12 bg-white flex flex-col justify-center">
+                <div className="p-6 sm:p-8 md:p-10 lg:p-12 bg-white flex flex-col justify-center">
                   {estimatedCost !== null ? (
                     <div className="text-center animate-in fade-in zoom-in duration-500">
                       <div className="mb-6">
@@ -307,9 +309,8 @@ const Landing = () => {
 
       {/* Benefits Section */}
       <section 
-        ref={benefits.ref}
         id="beneficios" 
-        className={`py-16 sm:py-20 md:py-24 bg-white scroll-fade-up ${benefits.isVisible ? 'visible' : ''}`}
+        className="py-16 sm:py-20 md:py-24 bg-white animate-fade-in"
       >
         <div className="container mx-auto px-4">
           <div className="text-center mb-16 sm:mb-20">
@@ -320,7 +321,7 @@ const Landing = () => {
             </p>
           </div>
 
-          <div className={`grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto px-4 sm:px-0 stagger-children ${benefits.isVisible ? 'visible' : ''}`}>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto px-4 sm:px-0">
             {[
               {
                 icon: DollarSign,
@@ -369,9 +370,8 @@ const Landing = () => {
 
       {/* FAQ Section */}
       <section 
-        ref={faq.ref}
         id="faq" 
-        className={`py-16 sm:py-20 bg-muted/30 scroll-fade-up ${faq.isVisible ? 'visible' : ''}`}
+        className="py-16 sm:py-20 bg-muted/30 animate-fade-in"
       >
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
@@ -432,8 +432,7 @@ const Landing = () => {
 
       {/* CTA Section */}
       <section 
-        ref={cta.ref}
-        className={`py-16 sm:py-20 md:py-24 relative overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/90 scroll-scale-in ${cta.isVisible ? 'visible' : ''}`}
+        className="py-16 sm:py-20 md:py-24 relative overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/90 animate-fade-in"
       >
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(245,166,35,0.2),transparent_50%)]" />
