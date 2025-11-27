@@ -80,9 +80,10 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                   const subtotal = Number(product?.price || 0) * item.quantity;
 
                   return (
-                    <div
+                  <div
                       key={item.id}
-                      className="flex gap-4 p-4 rounded-lg border bg-card hover:shadow-md transition-all"
+                      className="flex gap-4 p-4 rounded-lg border bg-card hover:shadow-md transition-all animate-fade-in hover-lift"
+                      style={{ animationDelay: `${cartItems.indexOf(item) * 0.05}s` }}
                     >
                       <div className="relative w-20 h-20 rounded-md overflow-hidden flex-shrink-0 bg-muted">
                         {primaryImage ? (
@@ -170,7 +171,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
               <DrawerFooter className="px-6 py-4">
                 <Button
                   size="lg"
-                  className="w-full h-12 text-base shadow-lg hover:shadow-xl transition-all group"
+                  className="w-full h-12 text-base shadow-lg hover:shadow-xl transition-all group hover:scale-105 active:scale-95"
                   onClick={handleCheckout}
                 >
                   Finalizar Compra
@@ -179,7 +180,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="w-full"
+                  className="w-full hover-lift"
                   onClick={handleContinueShopping}
                 >
                   Seguir Comprando
