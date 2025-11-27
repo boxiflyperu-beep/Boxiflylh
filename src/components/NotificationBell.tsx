@@ -1,4 +1,4 @@
-import { Bell, Package, CheckCheck } from 'lucide-react';
+import { Bell, Package, CheckCheck, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Popover,
@@ -74,9 +74,15 @@ const NotificationBell = () => {
                     <div className={`mt-1 p-2 rounded-full ${
                       !notification.is_read ? 'bg-primary/10' : 'bg-muted'
                     }`}>
-                      <Package className={`h-4 w-4 ${
-                        !notification.is_read ? 'text-primary' : 'text-muted-foreground'
-                      }`} />
+                      {notification.title.toLowerCase().includes('punto') ? (
+                        <Gift className={`h-4 w-4 ${
+                          !notification.is_read ? 'text-primary' : 'text-muted-foreground'
+                        }`} />
+                      ) : (
+                        <Package className={`h-4 w-4 ${
+                          !notification.is_read ? 'text-primary' : 'text-muted-foreground'
+                        }`} />
+                      )}
                     </div>
                     
                     <div className="flex-1 min-w-0">

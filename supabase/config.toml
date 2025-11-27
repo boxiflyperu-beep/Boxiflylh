@@ -2,3 +2,6 @@ project_id = "ivkfyzdsfpcjymlzerxf"
 
 [functions.payment-webhook]
 verify_jwt = false
+
+[functions.loyalty-points-expiration-check]
+verify_jwt = false
