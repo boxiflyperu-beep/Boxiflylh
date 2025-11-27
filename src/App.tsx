@@ -63,13 +63,17 @@ const queryClient = new QueryClient();
 
 function AppContent() {
   const [cartOpen, setCartOpen] = useState(false);
+  const location = window.location;
   
   // Enable real-time loyalty points notifications
   useLoyaltyNotifications();
+  
+  // Hide cart on landing page
+  const isLandingPage = location.pathname === '/landing' || location.pathname === '/';
 
   return (
     <>
-      <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
+      {!isLandingPage && <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />}
       
       <Routes>
         {/* Main routes */}

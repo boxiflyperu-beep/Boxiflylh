@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -40,6 +40,11 @@ const Landing = () => {
   const benefits = useScrollAnimation({ threshold: 0.2 });
   const faq = useScrollAnimation({ threshold: 0.2 });
   const cta = useScrollAnimation({ threshold: 0.3 });
+  
+  // Force mobile cache refresh
+  useEffect(() => {
+    sessionStorage.setItem('landing-cache-v3', Date.now().toString());
+  }, []);
 
   const calculateCost = () => {
     if (!calcWeight || !calcValue) return;
