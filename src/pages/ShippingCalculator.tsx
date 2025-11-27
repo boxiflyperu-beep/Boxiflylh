@@ -18,6 +18,27 @@ export default function ShippingCalculator() {
 
   // Listen for real-time updates to tariffs
   useEffect(() => {
+    const recalculate = async () => {
+      if (weight && declaredValue) {
+        setCalculating(true);
+        try {
+          const weightInKg = weightUnit === "lb" ? parseFloat(weight) * 0.453592 : parseFloat(weight);
+          const value = parseFloat(declaredValue);
+
+          const calculation = await calculatePackageTariff(weightInKg, null, value, "pickup");
+          
+          if (calculation) {
+            setResult(calculation);
+            toast.success("Calculadora actualizada con nuevas tarifas");
+          }
+        } catch (error) {
+          console.error("Error recalculating:", error);
+        } finally {
+          setCalculating(false);
+        }
+      }
+    };
+
     const channel = supabase
       .channel('tariff-changes')
       .on(
@@ -28,10 +49,8 @@ export default function ShippingCalculator() {
           table: 'tariffs'
         },
         () => {
-          // Recalculate if we have current values
-          if (weight && declaredValue) {
-            handleCalculate();
-          }
+          console.log('Tariff updated, recalculating...');
+          recalculate();
         }
       )
       .subscribe();
@@ -57,7 +76,7 @@ export default function ShippingCalculator() {
       if (calculation) {
         setResult(calculation);
       } else {
-        toast.error("No se pudo calcular el costo. Por favor intenta nuevamente.");
+        toast.error("No se pudo calcular. Verifica que las tablas de tarifas estén configuradas en el panel de Admin.");
       }
     } catch (error) {
       console.error("Error calculating:", error);

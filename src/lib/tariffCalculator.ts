@@ -101,16 +101,27 @@ export const calculatePackageTariff = async (
 
   // 1. Costo de Transporte según tabla de rangos de peso
   const weightRates = (tariff.weight_rates as unknown as WeightRate[]) || [];
-  const transportCost = findWeightRate(weight, weightRates);
+  
+  if (weightRates.length === 0) {
+    console.warn('No hay rangos de peso configurados. Usando tarifa base.');
+  }
+  
+  const transportCost = weightRates.length > 0 
+    ? findWeightRate(weight, weightRates)
+    : weight * (tariff.base_rate_per_kg || 0);
 
   // 2. Programa de Garantía según tabla de rangos de valor declarado
   const guaranteeRates = (tariff.guarantee_rates as unknown as GuaranteeRate[]) || [];
-  const guaranteePercentage = findGuaranteePercentage(declaredValue, guaranteeRates);
+  const guaranteePercentage = guaranteeRates.length > 0
+    ? findGuaranteePercentage(declaredValue, guaranteeRates)
+    : 2;
   const guaranteeCost = declaredValue * (guaranteePercentage / 100);
 
   // 3. Manejo de Aduanas según tabla de rangos de valor de factura
   const customsRates = (tariff.customs_handling_rates as unknown as CustomsHandlingRate[]) || [];
-  const customsHandlingCost = findCustomsHandlingFee(declaredValue, customsRates);
+  const customsHandlingCost = customsRates.length > 0
+    ? findCustomsHandlingFee(declaredValue, customsRates)
+    : declaredValue * ((tariff.customs_percentage || 0) / 100);
 
   // 4. Valor CIF = Valor declarado + Transporte + Manejo de Aduanas + Garantía
   const cifValue = declaredValue + transportCost + customsHandlingCost + guaranteeCost;
