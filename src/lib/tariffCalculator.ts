@@ -107,8 +107,18 @@ const calculateAeropostGuarantee = (value: number): number => {
 };
 
 /**
- * Calcula todas las tarifas del paquete estilo Aeropost HARDCODED
- * No depende de la base de datos, usa tarifas fijas de Aeropost
+ * Busca una tarifa en el rango especificado
+ */
+const findRateInRange = (rates: any[], value: number, minKey: string, maxKey: string): any => {
+  return rates.find(rate => 
+    value >= rate[minKey] && value <= rate[maxKey]
+  );
+};
+
+/**
+ * Calcula todas las tarifas del paquete
+ * Primero intenta usar tarifas dinámicas del Admin
+ * Si no hay tarifas activas, usa tarifas Aeropost hardcodeadas como fallback
  */
 export const calculatePackageTariff = async (
   weight: number,
@@ -120,6 +130,88 @@ export const calculatePackageTariff = async (
     console.error('Peso o valor declarado inválido');
     return null;
   }
+
+  // Intentar obtener tarifa activa del Admin
+  const { data: activeTariff, error } = await supabase
+    .from('tariffs')
+    .select('*')
+    .eq('is_active', true)
+    .single();
+
+  // Si hay tarifa activa en el Admin, usarla
+  if (activeTariff && !error) {
+    console.log('Usando tarifas dinámicas del Admin:', activeTariff.name);
+
+    // 1. Calcular transporte desde weight_rates
+    let transportCost = 0;
+    if (activeTariff.weight_rates && Array.isArray(activeTariff.weight_rates)) {
+      const weightRate = findRateInRange(
+        activeTariff.weight_rates,
+        weight,
+        'weight_min',
+        'weight_max'
+      );
+      transportCost = weightRate?.rate || 0;
+    }
+
+    // 2. Calcular programa de garantía desde guarantee_rates
+    let guaranteeCost = 0;
+    if (activeTariff.guarantee_rates && Array.isArray(activeTariff.guarantee_rates)) {
+      const guaranteeRate = findRateInRange(
+        activeTariff.guarantee_rates,
+        declaredValue,
+        'value_min',
+        'value_max'
+      );
+      if (guaranteeRate) {
+        guaranteeCost = (declaredValue * guaranteeRate.percentage) / 100;
+      }
+    }
+
+    // 3. Calcular manejo aduanal desde customs_handling_rates
+    let customsHandlingCost = 0;
+    if (activeTariff.customs_handling_rates && Array.isArray(activeTariff.customs_handling_rates)) {
+      const customsRate = findRateInRange(
+        activeTariff.customs_handling_rates,
+        declaredValue,
+        'value_min',
+        'value_max'
+      );
+      customsHandlingCost = customsRate?.fee || 0;
+    }
+
+    // 4. Valor CIF = Valor declarado + Transporte + Manejo Aduanal + Programa Garantía
+    const cifValue = declaredValue + transportCost + customsHandlingCost + guaranteeCost;
+
+    // 5. Impuestos (según tax_threshold y customs_percentage del Admin)
+    const taxThreshold = activeTariff.tax_threshold || 200;
+    const taxPercentage = activeTariff.customs_percentage || 18;
+    const taxCost = cifValue > taxThreshold ? cifValue * (taxPercentage / 100) : 0;
+
+    // 6. Total cargos
+    const finalCost = transportCost + customsHandlingCost + guaranteeCost + taxCost;
+
+    return {
+      weight_cost: parseFloat(transportCost.toFixed(2)),
+      guarantee_cost: parseFloat(guaranteeCost.toFixed(2)),
+      customs_handling_cost: parseFloat(customsHandlingCost.toFixed(2)),
+      tax_cost: parseFloat(taxCost.toFixed(2)),
+      final_cost: parseFloat(finalCost.toFixed(2)),
+      cif_value: parseFloat(cifValue.toFixed(2)),
+      declared_value: parseFloat(declaredValue.toFixed(2)),
+      calculation_details: {
+        weight: weight,
+        transport_rate: transportCost,
+        guarantee_percentage: guaranteeCost > 0 ? (guaranteeCost / declaredValue) * 100 : 0,
+        customs_handling_fee: customsHandlingCost,
+        tax_threshold: taxThreshold,
+        tax_percentage: taxPercentage,
+      },
+    };
+  }
+
+  // FALLBACK: Si no hay tarifa activa, usar tarifas Aeropost hardcodeadas
+  console.log('No hay tarifa activa en Admin. Usando tarifas Aeropost hardcodeadas');
 
   // 1. Transporte según tabla Aeropost
   const transportCost = calculateAeropostTransport(weight);
