@@ -27,6 +27,7 @@ import { GuaranteeSection } from '@/components/GuaranteeSection';
 import { ChatWidget } from '@/components/ChatWidget';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { useAuth } from '@/lib/auth';
+import { calculatePackageTariff, type TariffCalculation } from '@/lib/tariffCalculator';
 
 const Landing = () => {
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ const Landing = () => {
   const [trackingCode, setTrackingCode] = useState('');
   const [calcWeight, setCalcWeight] = useState('');
   const [calcValue, setCalcValue] = useState('');
-  const [estimatedCost, setEstimatedCost] = useState<number | null>(null);
+  const [calculation, setCalculation] = useState<TariffCalculation | null>(null);
 
   // Redirect authenticated users to their dashboard
   useEffect(() => {
@@ -55,15 +56,16 @@ const Landing = () => {
     sessionStorage.setItem('landing-cache-v3', Date.now().toString());
   }, []);
 
-  const calculateCost = () => {
+  const calculateCost = async () => {
     if (!calcWeight || !calcValue) return;
     const weight = parseFloat(calcWeight);
     const value = parseFloat(calcValue);
-    const baseRate = 8.5; // USD per kg
-    const customs = value * 0.15; // 15% customs
-    const delivery = 15; // Fixed delivery
-    const total = (weight * baseRate) + customs + delivery;
-    setEstimatedCost(total);
+    
+    // Usar las tarifas Aeropost hardcodeadas
+    const result = await calculatePackageTariff(weight, null, value, 'pickup');
+    if (result) {
+      setCalculation(result);
+    }
   };
 
   const handleTrackPackage = () => {
@@ -279,7 +281,7 @@ const Landing = () => {
                 </div>
 
                 <div className="p-6 sm:p-8 md:p-10 lg:p-12 bg-white flex flex-col justify-center">
-                  {estimatedCost !== null ? (
+                  {calculation !== null ? (
                     <div className="text-center animate-in fade-in zoom-in duration-500">
                       <div className="mb-6">
                         <div className="inline-flex items-center gap-2 bg-success/10 text-success rounded-full px-4 py-2 mb-4">
@@ -290,23 +292,41 @@ const Landing = () => {
                       <div className="mb-8">
                         <p className="text-sm text-muted-foreground mb-2">Total estimado</p>
                         <p className="text-6xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                          ${estimatedCost.toFixed(2)}
+                          ${calculation.final_cost.toFixed(2)}
                         </p>
                       </div>
                       <div className="space-y-3 text-left bg-muted/30 rounded-xl p-6">
                         <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Envío internacional</span>
-                          <span className="font-semibold">${(parseFloat(calcWeight || '0') * 8.5).toFixed(2)}</span>
+                          <span className="text-muted-foreground">Valor Declarado</span>
+                          <span className="font-semibold">${calculation.declared_value.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Aduanas (15%)</span>
-                          <span className="font-semibold">${(parseFloat(calcValue || '0') * 0.15).toFixed(2)}</span>
+                          <span className="text-muted-foreground">Transporte</span>
+                          <span className="font-semibold">${calculation.weight_cost.toFixed(2)}</span>
                         </div>
-                        <div className="flex justify-between text-sm border-t pt-3">
-                          <span className="text-muted-foreground">Entrega a domicilio</span>
-                          <span className="font-semibold">$15.00</span>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Manejo Aduanal</span>
+                          <span className="font-semibold">${calculation.customs_handling_cost.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Programa de Garantía</span>
+                          <span className="font-semibold">${calculation.guarantee_cost.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm border-t pt-3 bg-muted/50 -mx-6 px-6">
+                          <span className="font-medium">Valor CIF</span>
+                          <span className="font-semibold">${calculation.cif_value.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">
+                            Impuestos (18%)
+                            {calculation.tax_cost === 0 && <span className="text-xs ml-1">- Exonerado</span>}
+                          </span>
+                          <span className="font-semibold">${calculation.tax_cost.toFixed(2)}</span>
                         </div>
                       </div>
+                      <p className="text-xs text-muted-foreground mt-4">
+                        Tarifas basadas en el modelo Aeropost
+                      </p>
                     </div>
                   ) : (
                     <div className="text-center text-muted-foreground">
