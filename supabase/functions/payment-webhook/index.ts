@@ -5,13 +5,82 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-interface PaymentWebhookData {
-  paymentId: string;
-  transactionId: string;
-  status: 'pending' | 'paid' | 'failed';
-  method: 'yape' | 'plin' | 'bank_transfer';
-  amount: number;
-  metadata?: any;
+interface CulqiWebhookEvent {
+  object: string;
+  type: string;
+  data: {
+    object: {
+      id: string;
+      object: string;
+      creation_date: number;
+      amount: number;
+      amount_refunded: number;
+      currency_code: string;
+      email: string;
+      description: string;
+      source: {
+        object: string;
+        id: string;
+        type: string;
+        creation_date: number;
+        email: string;
+        card_number: string;
+        last_four: string;
+        active: boolean;
+        iin: {
+          object: string;
+          bin: string;
+          card_brand: string;
+          card_type: string;
+          card_category: string;
+          issuer: {
+            name: string;
+            country: string;
+            country_code: string;
+            website: string;
+            phone_number: string;
+          };
+          installments_allowed: number[];
+        };
+        client: {
+          ip: string;
+          ip_country: string;
+          ip_country_code: string;
+          browser: string;
+          device_fingerprint: string;
+          device_type: string;
+        };
+        metadata: Record<string, any>;
+      };
+      outcome: {
+        type: string;
+        code: string;
+        merchant_message: string;
+        user_message: string;
+      };
+      reference_code: string;
+      authorization_code: string;
+      metadata: Record<string, any>;
+      total_fee: number;
+      fee_details: {
+        fixed_fee: {
+          total: number;
+          currency_code: string;
+        };
+        variable_fee: {
+          total: number;
+          currency_code: string;
+        };
+      };
+      net: number;
+      dispute: boolean;
+      capture: boolean;
+      captured_at: number | null;
+      refunded: boolean;
+      refunds: any[];
+      merchant: string;
+    };
+  };
 }
 
 Deno.serve(async (req) => {
@@ -21,97 +90,72 @@ Deno.serve(async (req) => {
   }
 
   try {
-    console.log('Payment webhook received');
+    console.log('Culqi webhook received');
 
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const body: PaymentWebhookData = await req.json();
-    const { paymentId, transactionId, status, method, amount, metadata } = body;
+    const webhookEvent: CulqiWebhookEvent = await req.json();
+    console.log('Webhook event type:', webhookEvent.type);
+    console.log('Webhook event data:', JSON.stringify(webhookEvent.data, null, 2));
 
-    console.log('Processing payment webhook:', { paymentId, status, method });
-
-    // Update payment status
-    const { data: payment, error: paymentError } = await supabaseClient
-      .from('payments')
-      .update({
-        payment_status: status,
-        transaction_id: transactionId,
-        payment_method: method,
-        paid_at: status === 'paid' ? new Date().toISOString() : null,
-      })
-      .eq('id', paymentId)
-      .select('*, packages(id, tracking_number, user_id, current_status)')
-      .single();
-
-    if (paymentError) {
-      console.error('Error updating payment:', paymentError);
-      throw paymentError;
+    // Extract charge data
+    const charge = webhookEvent.data.object;
+    const eventType = webhookEvent.type;
+    const chargeId = charge.id;
+    const amount = charge.amount;
+    
+    // Determine status based on event type
+    let status = 'pending';
+    if (eventType === 'charge.creation.succeeded' || eventType === 'charge.update.succeeded') {
+      status = 'succeeded';
+    } else if (eventType === 'charge.update.failed') {
+      status = 'failed';
     }
 
-    console.log('Payment updated successfully:', payment);
+    // Save webhook event to database
+    const { error: insertError } = await supabaseClient
+      .from('payments_webhooks')
+      .insert({
+        event_type: eventType,
+        charge_id: chargeId,
+        amount: amount,
+        status: status,
+        raw: webhookEvent as any,
+      });
 
-    // If payment is successful, update package status
-    if (status === 'paid' && payment.packages) {
-      const pkg = Array.isArray(payment.packages) ? payment.packages[0] : payment.packages;
-      
-      // Only update if package is in ready_delivery status
-      if (pkg.current_status === 'ready_delivery') {
-        const { error: packageError } = await supabaseClient
-          .from('packages')
-          .update({ current_status: 'delivered' })
-          .eq('id', pkg.id);
-
-        if (packageError) {
-          console.error('Error updating package status:', packageError);
-        } else {
-          console.log('Package status updated to delivered');
+    if (insertError) {
+      console.error('Error saving webhook event:', insertError);
+      // Still return 200 OK even if save fails
+      return new Response(
+        JSON.stringify({ ok: false }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 200,
         }
-      }
-
-      // Create notification
-      const { error: notificationError } = await supabaseClient
-        .from('notifications')
-        .insert({
-          user_id: pkg.user_id,
-          package_id: pkg.id,
-          title: 'Pago Confirmado',
-          message: `Tu pago de $${amount.toFixed(2)} por el paquete ${pkg.tracking_number} ha sido confirmado. Tu paquete está en camino.`,
-        });
-
-      if (notificationError) {
-        console.error('Error creating notification:', notificationError);
-      }
+      );
     }
 
+    console.log('Webhook event saved successfully:', { eventType, chargeId, amount, status });
+
+    // Return success response
     return new Response(
-      JSON.stringify({
-        success: true,
-        message: 'Webhook processed successfully',
-        data: {
-          paymentId,
-          status,
-          processedAt: new Date().toISOString(),
-        },
-      }),
+      JSON.stringify({ ok: true }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 200,
       }
     );
   } catch (error) {
-    console.error('Error in payment webhook:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    console.error('Error processing Culqi webhook:', error);
+    // Always return 200 OK to Culqi, even on error
     return new Response(
-      JSON.stringify({
-        success: false,
-        error: errorMessage,
-      }),
+      JSON.stringify({ ok: false }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500,
+        status: 200,
       }
     );
   }
