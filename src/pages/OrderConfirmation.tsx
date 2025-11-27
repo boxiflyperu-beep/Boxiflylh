@@ -94,7 +94,7 @@ export default function OrderConfirmation() {
 
   const calculatePointsEarned = () => {
     if (!order) return 0;
-    return Math.floor(order.total_amount / 10);
+    return Math.floor(order.total_amount / 33);
   };
 
   if (!orderId) {
@@ -274,7 +274,7 @@ export default function OrderConfirmation() {
                       </div>
                     </div>
                     <p className="text-xs text-muted-foreground mt-4 text-center">
-                      Los puntos se acreditarán cuando tu pedido sea entregado
+                      Ganas 1 punto por cada S/33 gastados. Cada punto = S/1 de descuento en compras de tienda online. Los puntos se acreditarán cuando tu pedido sea entregado.
                     </p>
                   </CardContent>
                 </Card>
