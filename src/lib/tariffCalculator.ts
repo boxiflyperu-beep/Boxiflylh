@@ -84,8 +84,8 @@ const calculateAeropostCustomsHandling = (value: number): number => {
   if (value <= 100) return 3.75;
   if (value <= 200) return 5.95;
   if (value <= 1000) return 9.50;
-  if (value <= 2000) return 14.50;
-  return 165;
+  if (value <= 2000) return 17.50;
+  return value * 0.025; // 2.5% del valor declarado para >$2000
 };
 
 /**
@@ -225,10 +225,10 @@ export const calculatePackageTariff = async (
   // 4. Valor CIF = Valor declarado + Transporte + Manejo Aduanal (SIN Garantía)
   const cifValue = declaredValue + transportCost + customsHandlingCost;
 
-  // 5. Impuestos (18% del CIF si CIF > $200, sino 0)
+  // 5. Impuestos (18% del CIF solo si VALOR DECLARADO > $200, sino 0)
   const taxThreshold = 200;
   const taxPercentage = 18;
-  const taxCost = cifValue > taxThreshold ? cifValue * (taxPercentage / 100) : 0;
+  const taxCost = declaredValue > taxThreshold ? cifValue * (taxPercentage / 100) : 0;
 
   // 6. Total cargos = Transporte + Manejo Aduanal + Programa Garantía + Impuestos
   const finalCost = transportCost + customsHandlingCost + guaranteeCost + taxCost;

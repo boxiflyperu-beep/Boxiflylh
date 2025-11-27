@@ -35,8 +35,8 @@ export default function ShippingCalculator() {
     if (value <= 100) return 3.75;
     if (value <= 200) return 5.95;
     if (value <= 1000) return 9.5;
-    if (value <= 2000) return 14.5;
-    return 165;
+    if (value <= 2000) return 17.5;
+    return value * 0.025; // 2.5% del valor declarado para >$2000
   };
 
   const calculateGuarantee = (value: number) => {
@@ -64,8 +64,8 @@ export default function ShippingCalculator() {
     // 🔥 CIF NO incluye garantía (solo valor + transporte + manejo)
     const cifValue = value + weightCost + customsHandling;
 
-    // Impuestos solo si CIF > 200 Y valor declarado > 200 (para envíos personales)
-    const taxCost = value > 200 && cifValue > 200 ? cifValue * 0.18 : 0;
+    // Impuestos 18% solo si VALOR DECLARADO > 200 (envíos personales exentos hasta $200)
+    const taxCost = value > 200 ? cifValue * 0.18 : 0;
 
     // Total = transporte + manejo + garantía + impuestos
     const totalCost = weightCost + customsHandling + guaranteeCost + taxCost;
