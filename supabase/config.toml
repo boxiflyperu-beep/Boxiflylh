@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.vip-upgrade-notification]
 verify_jwt = false
+
+[functions.generate-profile-images]
+verify_jwt = true
