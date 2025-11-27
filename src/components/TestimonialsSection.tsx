@@ -26,7 +26,7 @@ const LANDING_TESTIMONIALS = [
   },
   {
     name: "Ana Rodríguez",
-    role: "Servicio Courier",
+    role: "Cliente",
     rating: 5,
     comment:
       "Consolidé 4 paquetes de diferentes tiendas y me ahorré 60% en envío. Llegaron en 8 días directo a mi casa en Lima. El tracking en tiempo real me dio total tranquilidad.",
@@ -35,7 +35,7 @@ const LANDING_TESTIMONIALS = [
   },
   {
     name: "Luis Torres",
-    role: "Tienda Online",
+    role: "Cliente",
     rating: 5,
     comment:
       "La tienda online tiene productos originales a precios increíbles. Compré un MacBook y llegó en 5 días. El programa de puntos me dio $30 de descuento en mi segunda compra.",
@@ -44,7 +44,7 @@ const LANDING_TESTIMONIALS = [
   },
   {
     name: "Patricia Silva",
-    role: "Cliente Frecuente",
+    role: "Cliente VIP",
     rating: 5,
     comment:
       "Llevo 6 meses usando Boxifly para todo: courier, personal shopper y la tienda. Ya soy VIP Gold y los beneficios son increíbles. Mejor que cualquier otra opción del mercado.",
@@ -59,6 +59,60 @@ const LANDING_TESTIMONIALS = [
       "Importo productos para mi negocio y Boxifly me da tarifas corporativas competitivas. Consolidación rápida, facturación clara y atención personalizada. Ahorro 40% vs otros couriers.",
     avatarUrl: undefined,
     service: "B2B" as const,
+  },
+  {
+    name: "Sofia Ramírez",
+    role: "Cliente",
+    rating: 5,
+    comment:
+      "Primera vez usando courier internacional y fue perfecto. Me ayudaron con todas mis dudas, las fotos del paquete en warehouse me dieron tranquilidad. Llegó en perfecto estado a Arequipa.",
+    avatarUrl: undefined,
+    service: "Courier" as const,
+  },
+  {
+    name: "Diego Paredes",
+    role: "Cliente",
+    rating: 5,
+    comment:
+      "Compré productos de Amazon USA y los consolidaron todos en un solo envío. Me ahorraron $120 en shipping. El proceso es súper claro y el seguimiento es en tiempo real.",
+    avatarUrl: undefined,
+    service: "Courier" as const,
+  },
+  {
+    name: "Valentina Cruz",
+    role: "Cliente",
+    rating: 5,
+    comment:
+      "Mi personal shopper encontró exactamente lo que buscaba en Miami. Me mandó fotos antes de comprar, negociaron el precio y llegó en una semana. Servicio 10/10.",
+    avatarUrl: undefined,
+    service: "Personal Shopper" as const,
+  },
+  {
+    name: "Marco Gutiérrez",
+    role: "Cliente",
+    rating: 5,
+    comment:
+      "La tienda tiene precios que no encuentras en ningún lado. Compré un iPhone 15 Pro y llegó con garantía. El empaquetado impecable y atención al cliente rápida.",
+    avatarUrl: undefined,
+    service: "Tienda" as const,
+  },
+  {
+    name: "Isabella Fernández",
+    role: "Cliente",
+    rating: 5,
+    comment:
+      "Llevaba años buscando un servicio confiable de courier. Boxifly superó mis expectativas. Recibí notificaciones en cada paso, cero sorpresas con costos. Ya van 3 envíos sin problemas.",
+    avatarUrl: undefined,
+    service: "Courier" as const,
+  },
+  {
+    name: "Andrés Morales",
+    role: "Cliente",
+    rating: 5,
+    comment:
+      "Compré suplementos que no se consiguen aquí. El personal shopper me asesoró sobre las mejores marcas y precios. Todo llegó sellado y con factura. Confianza total.",
+    avatarUrl: undefined,
+    service: "Personal Shopper" as const,
   },
 ];
 
