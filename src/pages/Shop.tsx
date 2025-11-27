@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Package, Star, TrendingUp } from "lucide-react";
-import { TrustBadges } from "@/components/TrustBadges";
+import { ShoppingCart, Package, Star } from "lucide-react";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { ChatWidget } from "@/components/ChatWidget";
 import { GuaranteeSection } from "@/components/GuaranteeSection";
@@ -109,29 +108,6 @@ export default function Shop({ onCartOpen }: ShopProps) {
       />
       
       <div className="min-h-screen bg-gradient-to-b from-background to-background/95">
-        {/* Hero Section */}
-        <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-background border-b animate-fade-in">
-          <div className="container mx-auto px-4 py-8 md:py-12">
-            <div className="max-w-3xl">
-              <Badge variant="secondary" className="mb-3 gap-2 animate-bounce-subtle">
-                <TrendingUp className="h-3 w-3" />
-                Tienda Oficial Boxifly
-              </Badge>
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3 animate-slide-up">
-                Descubre productos exclusivos
-              </h1>
-              <p className="text-base md:text-lg text-muted-foreground mb-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-                Productos en stock en Perú con entrega a todo el país
-              </p>
-            </div>
-          </div>
-          
-          {/* Trust Badges */}
-          <div className="container mx-auto px-4 pb-6">
-            <TrustBadges />
-          </div>
-        </div>
-
         <div className="container mx-auto px-4 py-8">
           {/* Featured Products */}
           {featuredProducts && featuredProducts.length > 0 && (
