@@ -68,6 +68,7 @@ const Landing = () => {
             <a href="#testimonios" className="text-sm hover:text-primary transition-colors">Testimonios</a>
             <a href="#faq" className="text-sm hover:text-primary transition-colors">FAQ</a>
             <Button variant="ghost" onClick={() => navigate('/shop')} size="sm">Tienda</Button>
+            <Button variant="ghost" onClick={() => navigate('/track-order')} size="sm">Rastrear pedido</Button>
             <CartButton variant="ghost" size="sm" showText={false} />
             <Button variant="outline" onClick={() => navigate('/auth')} size="sm">Iniciar Sesión</Button>
             <Button onClick={() => navigate('/auth')} size="sm">Registrarse</Button>

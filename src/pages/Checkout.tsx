@@ -143,6 +143,8 @@ export default function Checkout() {
           shipping_city: shippingCity,
           notes: orderNotes,
           payment_method: paymentMethod,
+          customer_email: user ? user.email : guestEmail,
+          customer_phone: user ? null : guestPhone,
         })
         .select()
         .single();
