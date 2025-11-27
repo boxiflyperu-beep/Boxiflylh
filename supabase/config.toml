@@ -1,1 +1,4 @@
 project_id = "ivkfyzdsfpcjymlzerxf"
+
+[functions.payment-webhook]
+verify_jwt = false

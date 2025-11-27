@@ -637,6 +637,36 @@ export type Database = {
           },
         ]
       }
+      payments_webhooks: {
+        Row: {
+          amount: number
+          charge_id: string
+          created_at: string | null
+          event_type: string
+          id: string
+          raw: Json
+          status: string
+        }
+        Insert: {
+          amount: number
+          charge_id: string
+          created_at?: string | null
+          event_type: string
+          id?: string
+          raw: Json
+          status: string
+        }
+        Update: {
+          amount?: number
+          charge_id?: string
+          created_at?: string | null
+          event_type?: string
+          id?: string
+          raw?: Json
+          status?: string
+        }
+        Relationships: []
+      }
       product_images: {
         Row: {
           created_at: string
