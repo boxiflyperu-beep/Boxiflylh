@@ -87,6 +87,7 @@ function AppContent() {
         <Route path="/restricted-products" element={<RestrictedProducts />} />
         <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/dashboard" element={<Index />} />
+        <Route path="/cliente/dashboard" element={<Index />} />
         <Route path="/auth" element={<Auth />} />
         
         {/* E-commerce Routes */}
@@ -101,23 +102,8 @@ function AppContent() {
           </ProtectedRoute>
         } />
         
-        {/* Customer Routes */}
-        <Route path="/new-prealert" element={
-          <ProtectedRoute requiredRole="customer">
-            <NewPrealert />
-          </ProtectedRoute>
-        } />
-        <Route path="/package/:id" element={
-          <ProtectedRoute>
-            <PackageDetail />
-          </ProtectedRoute>
-        } />
-        <Route path="/payment/:id" element={
-          <ProtectedRoute requiredRole="customer">
-            <Payment />
-          </ProtectedRoute>
-        } />
-        <Route path="/customer/disputes" element={
+        {/* Cliente Routes */}
+        <Route path="/cliente/disputes" element={
           <ProtectedRoute requiredRole="customer">
             <Disputes />
           </ProtectedRoute>
@@ -292,7 +278,7 @@ function AppContent() {
         } />
         
         {/* Referrals Routes */}
-        <Route path="/customer/referrals" element={
+        <Route path="/cliente/referrals" element={
           <ProtectedRoute requiredRole="customer">
             <CustomerReferrals />
           </ProtectedRoute>
@@ -304,28 +290,28 @@ function AppContent() {
         } />
 
         {/* Shopping Requests Routes */}
-        <Route path="/customer/shopping-requests" element={
+        <Route path="/cliente/shopping-requests" element={
           <ProtectedRoute requiredRole="customer">
             <CustomerShoppingRequests />
           </ProtectedRoute>
         } />
         
         {/* Loyalty Points Route */}
-        <Route path="/customer/loyalty-points" element={
+        <Route path="/cliente/loyalty-points" element={
           <ProtectedRoute requiredRole="customer">
             <LoyaltyPoints />
           </ProtectedRoute>
         } />
         
         {/* Profile Route */}
-        <Route path="/customer/profile" element={
+        <Route path="/cliente/profile" element={
           <ProtectedRoute requiredRole="customer">
             <Profile />
           </ProtectedRoute>
         } />
         
         {/* VIP Benefits Route */}
-        <Route path="/customer/vip-benefits" element={
+        <Route path="/cliente/vip-benefits" element={
           <ProtectedRoute requiredRole="customer">
             <VIPBenefits />
           </ProtectedRoute>
