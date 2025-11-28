@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { 
@@ -16,9 +17,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Menu, Package, Building2, Plane, ShoppingBag, ChevronRight, User, LogOut, ShoppingCart as ShoppingCartIcon } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
 import logoFull from '@/assets/logo-boxifly-full.png';
 
 const services = [
@@ -54,6 +57,31 @@ export function MainNavigation() {
   const { user, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // Fetch user profile for avatar
+  const { data: profile } = useQuery({
+    queryKey: ["profile", user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("avatar_url, full_name")
+        .eq("id", user.id)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const getInitials = (name: string) => {
+    return name
+      ?.split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2) || "U";
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -163,9 +191,16 @@ export function MainNavigation() {
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="text-sm font-medium h-10 px-4">
-                      <User className="h-4 w-4 mr-2" />
-                      Mi Cuenta
+                    <Button variant="ghost" className="flex items-center gap-2 h-10 px-3">
+                      <Avatar className="h-8 w-8 border-2 border-primary/20">
+                        {profile?.avatar_url && (
+                          <AvatarImage src={profile.avatar_url} alt={profile.full_name || "Usuario"} />
+                        )}
+                        <AvatarFallback className="text-xs bg-primary text-primary-foreground">
+                          {getInitials(profile?.full_name || "Usuario")}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="text-sm font-medium hidden lg:inline">Mi Cuenta</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
