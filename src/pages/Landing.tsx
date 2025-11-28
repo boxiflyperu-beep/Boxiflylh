@@ -302,7 +302,7 @@ const Landing = () => {
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-muted-foreground">Transporte</span>
-                          <span className="font-semibold">${calculation.weight_cost.toFixed(2)}</span>
+                          <span className="font-semibold">${calculation.transport_cost.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-muted-foreground">Manejo Aduanal</span>
@@ -318,10 +318,10 @@ const Landing = () => {
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-muted-foreground">
-                            Impuestos (18%)
-                            {calculation.tax_cost === 0 && <span className="text-xs ml-1">- Exonerado</span>}
+                            Impuestos Totales
+                            {calculation.total_government_charges === 0 && <span className="text-xs ml-1">- Exonerado</span>}
                           </span>
-                          <span className="font-semibold">${calculation.tax_cost.toFixed(2)}</span>
+                          <span className="font-semibold">${calculation.total_government_charges.toFixed(2)}</span>
                         </div>
                       </div>
                       <p className="text-xs text-muted-foreground mt-4">
