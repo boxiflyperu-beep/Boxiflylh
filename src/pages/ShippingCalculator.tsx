@@ -225,7 +225,7 @@ export default function ShippingCalculator() {
                           </td>
                         </tr>
                         {includeGuarantee && calculation.guarantee_cost > 0 && <tr className="bg-accent/30 hover:bg-accent/50 transition-colors">
-                            <td className="py-3 px-4">Programa de Garantía y Devoluciones</td>
+                            <td className="py-3 px-4">Protección del envío </td>
                             <td className="py-3 px-4 text-right font-medium">
                               ${calculation.guarantee_cost.toFixed(2)}
                             </td>
