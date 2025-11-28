@@ -19,7 +19,6 @@ export default function ShippingCalculator() {
   const [deliveryType, setDeliveryType] = useState<'pickup' | 'delivery'>('pickup');
   const [deliveryCity, setDeliveryCity] = useState("");
   const [includeGuarantee, setIncludeGuarantee] = useState(false);
-  const [includeMiamiPickup, setIncludeMiamiPickup] = useState(false);
   const [calculation, setCalculation] = useState<TariffCalculation | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [showHighValueModal, setShowHighValueModal] = useState(false);
@@ -57,7 +56,7 @@ export default function ShippingCalculator() {
           deliveryType,
           deliveryCity,
           includeGuarantee,
-          includeMiamiPickup
+          false
         );
 
         if (result) {
@@ -75,7 +74,7 @@ export default function ShippingCalculator() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [weight, declaredValue, deliveryType, deliveryCity, includeGuarantee, includeMiamiPickup, isValid, weightNum, valueNum]);
+  }, [weight, declaredValue, deliveryType, deliveryCity, includeGuarantee, isValid, weightNum, valueNum]);
 
   const handleSendEmail = async () => {
     if (!calculation || !customerEmail) {
@@ -175,6 +174,33 @@ export default function ShippingCalculator() {
                   />
                 </div>
 
+                {/* Declared Value */}
+                <div className="space-y-2">
+                  <Label htmlFor="declaredValue" className="text-base font-medium flex items-center gap-2">
+                    Valor declarado (USD)
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <Info className="h-4 w-4 text-muted-foreground" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p className="max-w-xs">Valor total del producto en dólares estadounidenses</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </Label>
+                  <Input
+                    id="declaredValue"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="100.00"
+                    value={declaredValue}
+                    onChange={(e) => setDeclaredValue(e.target.value)}
+                    className="text-lg h-12 transition-all focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+
                 {/* Delivery Type */}
                 <div className="space-y-3">
                   <Label className="text-base font-medium">Tipo de entrega</Label>
@@ -183,7 +209,7 @@ export default function ShippingCalculator() {
                       <RadioGroupItem value="pickup" id="pickup" />
                       <Label htmlFor="pickup" className="flex items-center gap-2 cursor-pointer flex-1">
                         <Building2 className="h-5 w-5 text-primary" />
-                        <span className="font-medium">Retiro en tienda</span>
+                        <span className="font-medium">Retiro en oficina</span>
                       </Label>
                     </div>
                     <div className="flex items-center space-x-3 border rounded-lg p-4 hover:bg-accent/50 hover:border-primary/50 transition-all cursor-pointer">
@@ -238,23 +264,6 @@ export default function ShippingCalculator() {
                       </p>
                     </div>
                   </div>
-
-                  <div className="flex items-start space-x-3 border rounded-lg p-4 hover:bg-accent/50 hover:border-primary/50 transition-all">
-                    <Checkbox 
-                      id="miami" 
-                      checked={includeMiamiPickup}
-                      onCheckedChange={(checked) => setIncludeMiamiPickup(checked as boolean)}
-                    />
-                    <div className="flex-1">
-                      <Label htmlFor="miami" className="flex items-center gap-2 cursor-pointer font-medium">
-                        <Package className="h-4 w-4 text-primary" />
-                        Recojo en Miami
-                      </Label>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Recolección en almacén
-                      </p>
-                    </div>
-                  </div>
                 </div>
               </div>
             </Card>
@@ -298,7 +307,7 @@ export default function ShippingCalculator() {
                       <div className="space-y-1 bg-accent/30 rounded-lg p-3 col-span-2 md:col-span-1">
                         <p className="text-xs text-muted-foreground font-medium">Entrega</p>
                         <p className="text-base font-bold">
-                          {calculation.deliveryType === 'pickup' ? 'Retiro en tienda' : calculation.deliveryCity}
+                          {calculation.deliveryType === 'pickup' ? 'Retiro en oficina' : calculation.deliveryCity}
                         </p>
                       </div>
                     </div>
@@ -431,7 +440,7 @@ export default function ShippingCalculator() {
                   )}
 
                   {/* Additional Services */}
-                  {(calculation.guarantee_cost > 0 || calculation.miami_pickup_cost > 0 || calculation.delivery_cost > 0) && (
+                  {(calculation.guarantee_cost > 0 || calculation.delivery_cost > 0) && (
                     <div className="space-y-3 bg-accent/20 rounded-lg p-4">
                       <h3 className="font-semibold text-base flex items-center gap-2">
                         <Shield className="h-5 w-5 text-primary" />
@@ -454,24 +463,6 @@ export default function ShippingCalculator() {
                               </TooltipProvider>
                             </span>
                             <span className="font-semibold">${calculation.guarantee_cost.toFixed(2)}</span>
-                          </div>
-                        )}
-                        {calculation.miami_pickup_cost > 0 && (
-                          <div className="flex justify-between items-center text-sm">
-                            <span className="text-muted-foreground flex items-center gap-1.5">
-                              Recojo Miami
-                              <TooltipProvider>
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <Info className="h-3.5 w-3.5" />
-                                  </TooltipTrigger>
-                                  <TooltipContent className="max-w-xs">
-                                    <p className="text-xs">{calculation.miami_pickup_formula}</p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
-                            </span>
-                            <span className="font-semibold">${calculation.miami_pickup_cost.toFixed(2)}</span>
                           </div>
                         )}
                         {calculation.delivery_cost > 0 && (
