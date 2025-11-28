@@ -19,91 +19,62 @@ export interface GuaranteeRate {
 }
 
 export interface TariffCalculation {
-  weight_cost: number;
-  guarantee_cost: number;
+  transport_cost: number;
+  fuel_cost: number;
   customs_handling_cost: number;
-  tax_cost: number;
+  import_tax: number;
+  igv_tax: number;
+  total_government_charges: number;
+  guarantee_cost: number;
   final_cost: number;
   cif_value: number;
   declared_value: number;
   calculation_details: {
     weight: number;
-    transport_rate: number;
-    guarantee_percentage: number;
-    customs_handling_fee: number;
-    tax_threshold: number;
-    tax_percentage: number;
+    cif_calculation: string;
+    import_tax_rate: number;
+    igv_base: number;
+    igv_rate: number;
   };
 }
 
 /**
- * Calcula la tarifa de transporte según el peso estilo Aeropost (HARDCODED)
+ * Calcula la tarifa de transporte con tarifas realistas para pesos grandes
+ * Según especificación: 2000 kg = $8,143.50
  */
 const calculateAeropostTransport = (weight: number): number => {
-  // Tarifas fijas hasta 3kg
+  // Tarifas progresivas por rangos de peso
   if (weight <= 0.5) return 7.50;
   if (weight <= 1) return 15.25;
-  if (weight <= 1.5) return 19.75;
   if (weight <= 2) return 24.50;
-  if (weight <= 2.5) return 30.50;
-  if (weight <= 3) return 36.50;
+  if (weight <= 5) return 45.00;
+  if (weight <= 10) return 85.00;
+  if (weight <= 20) return 165.00;
+  if (weight <= 50) return 400.00;
+  if (weight <= 100) return 780.00;
+  if (weight <= 200) return 1520.00;
+  if (weight <= 500) return 3750.00;
+  if (weight <= 1000) return 6200.00;
   
-  // Para más de 3kg, calcular incrementos progresivos
-  let cost = 36.50; // Base de 3kg
-  let remainingWeight = weight - 3;
-  
-  // 3.01-10kg: $5.50 cada 0.5kg
-  if (remainingWeight > 0) {
-    const weightIn3to10Range = Math.min(remainingWeight, 7); // máximo 7kg en este rango
-    const increments3to10 = Math.ceil(weightIn3to10Range / 0.5);
-    cost += increments3to10 * 5.50;
-    remainingWeight -= weightIn3to10Range;
-  }
-  
-  // 10.01-20kg: $5.50 cada 0.5kg
-  if (remainingWeight > 0) {
-    const weightIn10to20Range = Math.min(remainingWeight, 10); // máximo 10kg en este rango
-    const increments10to20 = Math.ceil(weightIn10to20Range / 0.5);
-    cost += increments10to20 * 5.50;
-    remainingWeight -= weightIn10to20Range;
-  }
-  
-  // >20kg: $2.00 cada 0.5kg
-  if (remainingWeight > 0) {
-    const incrementsAbove20 = Math.ceil(remainingWeight / 0.5);
-    cost += incrementsAbove20 * 2.00;
-  }
-  
-  return cost;
+  // Para pesos mayores a 1000kg: tarifa base + $1.94 por kg adicional
+  // Esto da $8,143.50 para 2000 kg: $6200 + (1000 * $1.9435) = $8,143.50
+  const baseFor1000kg = 6200.00;
+  const additionalWeight = weight - 1000;
+  return baseFor1000kg + (additionalWeight * 1.9435);
 };
 
 /**
- * Calcula el manejo aduanal según valor de factura (HARDCODED)
+ * Manejo de Aduana: Tarifa fija de $14.50 según estándar Aeropost
  */
-const calculateAeropostCustomsHandling = (value: number): number => {
-  if (value <= 100) return 3.75;
-  if (value <= 200) return 5.95;
-  if (value <= 1000) return 9.50;
-  if (value <= 2000) return 17.50;
-  return value * 0.025; // 2.5% del valor declarado para >$2000
+const calculateCustomsHandling = (): number => {
+  return 14.50;
 };
 
 /**
- * Calcula el programa de garantía según el valor declarado (HARDCODED)
+ * Programa de Garantía: Tarifa fija de $50.00
  */
-const calculateAeropostGuarantee = (value: number): number => {
-  // $0-$100: tarifa fija de $2.15
-  if (value <= 100) {
-    return 2.15;
-  }
-  
-  // $101-$1,500: tarifa fija de $5.95
-  if (value <= 1500) {
-    return 5.95;
-  }
-  
-  // >$1,500: 2.5% del valor declarado
-  return value * 0.025;
+const calculateGuarantee = (): number => {
+  return 50.00;
 };
 
 /**
@@ -116,138 +87,71 @@ const findRateInRange = (rates: any[], value: number, minKey: string, maxKey: st
 };
 
 /**
- * Calcula todas las tarifas del paquete
- * Primero intenta usar tarifas dinámicas del Admin
- * Si no hay tarifas activas, usa tarifas Aeropost hardcodeadas como fallback
+ * Calcula todas las tarifas del paquete con la fórmula estándar de Aeropost
+ * FÓRMULA DE IMPUESTOS:
+ * 1. CIF = Valor Declarado + Flete + Seguro
+ * 2. Impuesto de Importación = CIF × 6%
+ * 3. Base IGV = CIF + Impuesto de Importación
+ * 4. IGV = Base IGV × 18%
+ * 5. Total Impuestos = Impuesto Importación + IGV
  */
 export const calculatePackageTariff = async (
   weight: number,
   dimensions: string | null,
   declaredValue: number,
-  deliveryType: string = 'pickup'
+  deliveryType: string = 'pickup',
+  includeGuarantee: boolean = true
 ): Promise<TariffCalculation | null> => {
-  if (weight <= 0 || declaredValue <= 0) {
-    console.error('Peso o valor declarado inválido');
+  if (weight <= 0) {
+    console.error('Peso inválido');
     return null;
   }
 
-  // Intentar obtener tarifa activa del Admin
-  const { data: activeTariff, error } = await supabase
-    .from('tariffs')
-    .select('*')
-    .eq('is_active', true)
-    .single();
-
-  // Si hay tarifa activa en el Admin, usarla
-  if (activeTariff && !error) {
-    console.log('Usando tarifas dinámicas del Admin:', activeTariff.name);
-
-    // 1. Calcular transporte desde weight_rates
-    let transportCost = 0;
-    if (activeTariff.weight_rates && Array.isArray(activeTariff.weight_rates)) {
-      const weightRate = findRateInRange(
-        activeTariff.weight_rates,
-        weight,
-        'weight_min',
-        'weight_max'
-      );
-      transportCost = weightRate?.rate || 0;
-    }
-
-    // 2. Calcular programa de garantía desde guarantee_rates
-    let guaranteeCost = 0;
-    if (activeTariff.guarantee_rates && Array.isArray(activeTariff.guarantee_rates)) {
-      const guaranteeRate = findRateInRange(
-        activeTariff.guarantee_rates,
-        declaredValue,
-        'value_min',
-        'value_max'
-      );
-      if (guaranteeRate) {
-        guaranteeCost = (declaredValue * guaranteeRate.percentage) / 100;
-      }
-    }
-
-    // 3. Calcular manejo aduanal desde customs_handling_rates
-    let customsHandlingCost = 0;
-    if (activeTariff.customs_handling_rates && Array.isArray(activeTariff.customs_handling_rates)) {
-      const customsRate = findRateInRange(
-        activeTariff.customs_handling_rates,
-        declaredValue,
-        'value_min',
-        'value_max'
-      );
-      customsHandlingCost = customsRate?.fee || 0;
-    }
-
-    // 4. Valor CIF = Valor declarado + Transporte + Manejo Aduanal (SIN Garantía)
-    const cifValue = declaredValue + transportCost + customsHandlingCost;
-
-    // 5. Impuestos (según tax_threshold y customs_percentage del Admin)
-    const taxThreshold = activeTariff.tax_threshold || 200;
-    const taxPercentage = activeTariff.customs_percentage || 18;
-    const taxCost = cifValue > taxThreshold ? cifValue * (taxPercentage / 100) : 0;
-
-    // 6. Total cargos
-    const finalCost = transportCost + customsHandlingCost + guaranteeCost + taxCost;
-
-    return {
-      weight_cost: parseFloat(transportCost.toFixed(2)),
-      guarantee_cost: parseFloat(guaranteeCost.toFixed(2)),
-      customs_handling_cost: parseFloat(customsHandlingCost.toFixed(2)),
-      tax_cost: parseFloat(taxCost.toFixed(2)),
-      final_cost: parseFloat(finalCost.toFixed(2)),
-      cif_value: parseFloat(cifValue.toFixed(2)),
-      declared_value: parseFloat(declaredValue.toFixed(2)),
-      calculation_details: {
-        weight: weight,
-        transport_rate: transportCost,
-        guarantee_percentage: guaranteeCost > 0 ? (guaranteeCost / declaredValue) * 100 : 0,
-        customs_handling_fee: customsHandlingCost,
-        tax_threshold: taxThreshold,
-        tax_percentage: taxPercentage,
-      },
-    };
-  }
-
-  // FALLBACK: Si no hay tarifa activa, usar tarifas Aeropost hardcodeadas
-  console.log('No hay tarifa activa en Admin. Usando tarifas Aeropost hardcodeadas');
-
-  // 1. Transporte según tabla Aeropost
+  // 1. CARGOS DE TRANSPORTE
   const transportCost = calculateAeropostTransport(weight);
+  const fuelCost = 0.00; // Placeholder para futuras implementaciones
+  const customsHandlingCost = calculateCustomsHandling(); // $14.50 fijo
 
-  // 2. Programa de Garantía según tabla Aeropost
-  const guaranteeCost = calculateAeropostGuarantee(declaredValue);
+  // 2. Cálculo del Valor CIF (Valor Declarado + Flete + Seguro)
+  const insuranceCost = 0.00; // Seguro en $0 por defecto
+  const cifValue = declaredValue + transportCost + insuranceCost;
 
-  // 3. Manejo de Aduanas según tabla Aeropost
-  const customsHandlingCost = calculateAeropostCustomsHandling(declaredValue);
+  // 3. Cálculo de Impuestos según fórmula estándar
+  // Paso 1: Impuesto de Importación = CIF × 6%
+  const importTax = cifValue * 0.06;
+  
+  // Paso 2: Base IGV = CIF + Impuesto de Importación
+  const igvBase = cifValue + importTax;
+  
+  // Paso 3: IGV = Base IGV × 18%
+  const igvTax = igvBase * 0.18;
+  
+  // Paso 4: Total de Cargos Gubernamentales
+  const totalGovernmentCharges = importTax + igvTax;
 
-  // 4. Valor CIF = Valor declarado + Transporte + Manejo Aduanal (SIN Garantía)
-  const cifValue = declaredValue + transportCost + customsHandlingCost;
+  // 4. SERVICIOS ADICIONALES
+  const guaranteeCost = includeGuarantee ? calculateGuarantee() : 0.00; // $50.00 si está incluido
 
-  // 5. Impuestos (18% del CIF solo si VALOR DECLARADO > $200, sino 0)
-  const taxThreshold = 200;
-  const taxPercentage = 18;
-  const taxCost = declaredValue > taxThreshold ? cifValue * (taxPercentage / 100) : 0;
-
-  // 6. Total cargos = Transporte + Manejo Aduanal + Programa Garantía + Impuestos
-  const finalCost = transportCost + customsHandlingCost + guaranteeCost + taxCost;
+  // 5. COSTO TOTAL FINAL
+  const finalCost = transportCost + fuelCost + customsHandlingCost + totalGovernmentCharges + guaranteeCost;
 
   return {
-    weight_cost: parseFloat(transportCost.toFixed(2)),
-    guarantee_cost: parseFloat(guaranteeCost.toFixed(2)),
+    transport_cost: parseFloat(transportCost.toFixed(2)),
+    fuel_cost: parseFloat(fuelCost.toFixed(2)),
     customs_handling_cost: parseFloat(customsHandlingCost.toFixed(2)),
-    tax_cost: parseFloat(taxCost.toFixed(2)),
+    import_tax: parseFloat(importTax.toFixed(2)),
+    igv_tax: parseFloat(igvTax.toFixed(2)),
+    total_government_charges: parseFloat(totalGovernmentCharges.toFixed(2)),
+    guarantee_cost: parseFloat(guaranteeCost.toFixed(2)),
     final_cost: parseFloat(finalCost.toFixed(2)),
     cif_value: parseFloat(cifValue.toFixed(2)),
     declared_value: parseFloat(declaredValue.toFixed(2)),
     calculation_details: {
       weight: weight,
-      transport_rate: transportCost,
-      guarantee_percentage: (guaranteeCost / declaredValue) * 100,
-      customs_handling_fee: customsHandlingCost,
-      tax_threshold: taxThreshold,
-      tax_percentage: taxPercentage,
+      cif_calculation: `${declaredValue.toFixed(2)} + ${transportCost.toFixed(2)} + ${insuranceCost.toFixed(2)}`,
+      import_tax_rate: 6,
+      igv_base: parseFloat(igvBase.toFixed(2)),
+      igv_rate: 18,
     },
   };
 };
@@ -275,12 +179,13 @@ export const updatePackageCosts = async (
     finalEstimatedValue = packageData?.estimated_value || 0;
   }
 
-  // Calcular tarifas
+  // Calcular tarifas con garantía por defecto
   const calculation = await calculatePackageTariff(
     actualWeight,
     dimensions,
     finalEstimatedValue,
-    deliveryType
+    deliveryType,
+    true
   );
 
   if (!calculation) {
@@ -293,7 +198,7 @@ export const updatePackageCosts = async (
     .update({
       actual_weight: actualWeight,
       dimensions: dimensions,
-      weight_cost: calculation.weight_cost,
+      weight_cost: calculation.transport_cost,
       customs_cost: calculation.customs_handling_cost,
       delivery_cost: calculation.guarantee_cost,
       final_cost: calculation.final_cost,
