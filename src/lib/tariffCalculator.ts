@@ -234,7 +234,8 @@ const calculateDelivery = (
   // Calcular adicional (peso > 3kg)
   const lastTier = routeConfig[routeConfig.length - 1];
   if (lastTier.additionalKgRate) {
-    const baseFee = 4.50; // Ruta 30 base 3kg
+    // Obtener tarifa base del tier de 3kg según la ruta
+    const baseFee = route === 'route30' ? 4.50 : 8.75;
     const baseWeight = lastTier.baseWeight || 3.0;
     const additionalWeight = roundedWeight - baseWeight;
     const additionalCost = additionalWeight * lastTier.additionalKgRate;
@@ -242,7 +243,7 @@ const calculateDelivery = (
     
     return {
       cost: totalCost,
-      formula: `${route.toUpperCase()} - ${city}: Base $${baseFee.toFixed(2)} + (${additionalWeight}kg × $${lastTier.additionalKgRate.toFixed(2)}/kg) = $${totalCost.toFixed(2)}`,
+      formula: `${route.toUpperCase()} - ${city}: Base $${baseFee.toFixed(2)} (3kg) + (${additionalWeight}kg × $${lastTier.additionalKgRate.toFixed(2)}/kg) = $${totalCost.toFixed(2)}`,
     };
   }
   
