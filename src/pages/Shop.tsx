@@ -12,7 +12,6 @@ import { ChatWidget } from "@/components/ChatWidget";
 import { GuaranteeSection } from "@/components/GuaranteeSection";
 import { useCart } from "@/hooks/useCart";
 import { ShopHeader } from "@/components/ShopHeader";
-import { PromotionalBanner } from "@/components/PromotionalBanner";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -256,9 +255,6 @@ export default function Shop({ onCartOpen }: ShopProps) {
         categories={categories}
         onCartOpen={onCartOpen}
       />
-      
-      {/* Promotional Banner */}
-      <PromotionalBanner />
       
       <div className="min-h-screen bg-gradient-to-b from-background to-background/95">
         <div className="container mx-auto px-4 py-8">
