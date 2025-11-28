@@ -31,17 +31,22 @@ serve(async (req) => {
     const updates = [];
     
     for (const testimonial of testimonials || []) {
-      // Determinar género basado en el nombre (simple heurística)
+      // Determinar género basado en el nombre (heurística mejorada)
       const firstName = testimonial.customer_name.split(" ")[0].toLowerCase();
-      const femaleNames = ["maría", "maria", "ana", "patricia", "carmen", "rosa", "laura", "sofia", "isabella"];
+      const femaleNames = [
+        "maría", "maria", "ana", "patricia", "carmen", "rosa", "laura", "sofia", "sofía", 
+        "isabella", "isabela", "gabriela", "valeria", "camila", "daniela", "isabel", 
+        "carolina", "catalina", "fernanda", "andrea", "alejandra", "natalia", "paula",
+        "mariana", "valentina", "lucía", "lucia", "diana", "claudia", "monica", "mónica"
+      ];
       const isFemale = femaleNames.some(name => firstName.includes(name));
       const gender = isFemale ? "female" : "male";
       
       // Generar un seed único basado en el ID del testimonial para consistencia
       const seed = testimonial.id.substring(0, 8);
       
-      // Usar servicio de avatares realistas
-      const avatarUrl = `https://xsgames.co/randomusers/avatar.php?g=${gender}&seed=${seed}`;
+      // Usar servicio de avatares realistas de alta calidad
+      const avatarUrl = `https://randomuser.me/api/portraits/${gender === 'female' ? 'women' : 'men'}/${Math.abs(parseInt(seed, 16) % 100)}.jpg`;
       
       updates.push({
         id: testimonial.id,
