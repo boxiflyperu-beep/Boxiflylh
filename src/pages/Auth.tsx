@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { X } from 'lucide-react';
 import logoFull from '@/assets/logo-boxifly-full.png';
 
 const Auth = () => {
@@ -61,7 +62,15 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary via-secondary to-primary p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary via-secondary to-primary p-4 relative">
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => navigate('/landing')}
+        className="absolute top-4 right-4 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 text-white hover:text-white transition-all duration-300 hover:rotate-90 hover:scale-110 z-10"
+      >
+        <X className="h-5 w-5" />
+      </Button>
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="space-y-4 text-center">
           <div className="flex justify-center mb-2">
