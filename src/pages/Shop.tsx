@@ -18,8 +18,6 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { useBreadcrumbs } from "@/hooks/useBreadcrumbs";
 
 interface ShopProps {
   onCartOpen?: () => void;
@@ -27,7 +25,6 @@ interface ShopProps {
 
 export default function Shop({ onCartOpen }: ShopProps) {
   const { addToCart } = useCart();
-  const breadcrumbs = useBreadcrumbs();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
@@ -263,13 +260,6 @@ export default function Shop({ onCartOpen }: ShopProps) {
       
       <div className="min-h-screen bg-gradient-to-b from-background to-background/95">
         <div className="container mx-auto px-4 py-8">
-          {/* Breadcrumbs */}
-          {breadcrumbs.length > 0 && (
-            <div className="mb-6 animate-fade-in">
-              <Breadcrumbs items={breadcrumbs} />
-            </div>
-          )}
-          
           {/* Header with Filters */}
           <div className="mb-6 animate-fade-in">
             <div className="flex items-center justify-between mb-4">
