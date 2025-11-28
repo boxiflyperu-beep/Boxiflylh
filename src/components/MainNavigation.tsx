@@ -32,7 +32,7 @@ const services = [
     path: '/calculator'
   },
   {
-    title: 'B2B',
+    title: 'Aliado Comercial B2B',
     description: 'Soluciones corporativas y empresariales',
     icon: Building2,
     path: '/b2b/dashboard'

@@ -53,7 +53,7 @@ const LANDING_TESTIMONIALS = [
   },
   {
     name: "Roberto Castillo",
-    role: "Empresario B2B",
+    role: "Aliado Comercial",
     rating: 5,
     comment:
       "Importo productos para mi negocio y Boxifly me da tarifas corporativas competitivas. Consolidación rápida, facturación clara y atención personalizada. Ahorro 40% vs otros couriers.",
@@ -140,7 +140,7 @@ const SERVICE_BADGES = {
   "B2B": {
     icon: Building2,
     color: "bg-blue-500/10 text-blue-700 border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500",
-    label: "B2B Empresarial",
+    label: "Aliado Comercial",
   },
 } as const;
 

@@ -282,7 +282,7 @@ const UserManagement = () => {
                             <SelectItem value="customer">Customer</SelectItem>
                             <SelectItem value="warehouse">Warehouse</SelectItem>
                             <SelectItem value="admin">Admin</SelectItem>
-                            <SelectItem value="b2b">B2B</SelectItem>
+                            <SelectItem value="b2b">Aliado Comercial B2B</SelectItem>
                           </SelectContent>
                         </Select>
                       </TableCell>
