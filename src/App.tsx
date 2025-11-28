@@ -15,6 +15,7 @@ import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import ShippingCalculator from "./pages/ShippingCalculator";
 import Tariffs from "./pages/Tariffs";
+import RestrictedProducts from "./pages/RestrictedProducts";
 import NewPrealert from "./pages/customer/NewPrealert";
 import PackageDetail from "./pages/customer/PackageDetail";
 import Payment from "./pages/customer/Payment";
@@ -82,6 +83,7 @@ function AppContent() {
         <Route path="/landing" element={<Landing />} />
         <Route path="/calculator" element={<ShippingCalculator />} />
         <Route path="/tariffs" element={<Tariffs />} />
+        <Route path="/restricted-products" element={<RestrictedProducts />} />
         <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/dashboard" element={<Index />} />
         <Route path="/auth" element={<Auth />} />
