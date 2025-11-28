@@ -167,11 +167,11 @@ export default function ShippingCalculator() {
                 </div>}
 
               {/* Guarantee Option */}
-              <div className="flex items-start space-x-3 border rounded-lg p-4 bg-blue-50">
+              <div className="flex items-start space-x-3 border rounded-lg p-4 cursor-pointer transition-shadow duration-200 hover:shadow-md" style={{ backgroundColor: '#E9F2F5' }}>
                 <Checkbox id="guarantee" checked={includeGuarantee} onCheckedChange={checked => setIncludeGuarantee(checked as boolean)} />
                 <div className="flex-1 text-action-primary">
                   <Label htmlFor="guarantee" className="cursor-pointer font-medium text-sm">
-                    Programa de Garantía y Devoluciones
+                    Cobertura del Paquete
                   </Label>
                   <p className="text-xs mt-1 text-navy">
                     Protección completa para tu envío
