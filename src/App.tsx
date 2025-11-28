@@ -32,6 +32,7 @@ import WhatsAppHistory from "./pages/admin/WhatsAppHistory";
 import WarehouseInventory from "./pages/warehouse/Inventory";
 import WarehouseIncidents from "./pages/warehouse/Incidents";
 import B2BBulkUpload from "./pages/b2b/BulkUpload";
+import B2BDashboard from "./pages/b2b/Dashboard";
 import AdminReports from "./pages/admin/Reports";
 import AdminAuditLogs from "./pages/admin/AuditLogs";
 import TravelerDashboard from "./pages/traveler/Dashboard";
@@ -218,6 +219,16 @@ function AppContent() {
         <Route path="/b2b/bulk-upload" element={
           <ProtectedRoute requiredRole="b2b">
             <B2BBulkUpload />
+          </ProtectedRoute>
+        } />
+        <Route path="/b2b/dashboard" element={
+          <ProtectedRoute requiredRole="b2b">
+            <B2BDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/b2b/referrals" element={
+          <ProtectedRoute requiredRole="b2b">
+            <B2BReferrals />
           </ProtectedRoute>
         } />
         
