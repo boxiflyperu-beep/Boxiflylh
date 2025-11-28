@@ -12,12 +12,12 @@ All colors MUST be HSL.
     --background: 0 0% 100%;
     --foreground: 0 0% 29%; /* #4A4A4A */
     
-    /* Boxifly Blue (#0057FF) - Primary brand color */
-    --primary: 217 100% 50%;
+    /* Boxifly Blue (#1A73E8) - Primary brand color */
+    --primary: 215 80% 51%;
     --primary-foreground: 0 0% 100%;
     
-    /* Boxifly Cyan (#00C2FF) - Secondary/accent color */
-    --secondary: 194 100% 50%;
+    /* Boxifly Orange (#F5A623) - Secondary highlights */
+    --secondary: 37 90% 55%;
     --secondary-foreground: 0 0% 100%;
     
     /* Navy Deep (#0D1B2A) - Headers, menus */
@@ -40,12 +40,8 @@ All colors MUST be HSL.
     --status-warning: 36 100% 50%;     /* #FFA000 - Warning */
     
     /* Action Colors */
-    --action-primary: 217 100% 50%;    /* Boxifly Blue for CTAs */
+    --action-primary: 215 80% 51%;     /* Primary blue for CTAs */
     --success: 136 52% 43%;            /* #34A853 - Success/Paid */
-    
-    /* Boxifly Specific */
-    --boxifly-blue: 217 100% 50%;      /* #0057FF */
-    --boxifly-cyan: 194 100% 50%;      /* #00C2FF */
     
     --card: 0 0% 100%;
     --card-foreground: 210 17% 7%;
@@ -53,7 +49,7 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 210 17% 7%;
     
-    --accent: 194 100% 50%; /* Boxifly Cyan for highlights */
+    --accent: 37 90% 55%; /* Orange for highlights */
     --accent-foreground: 0 0% 100%;
     
     --destructive: 5 81% 56%; /* #EA4335 */
@@ -79,10 +75,10 @@ All colors MUST be HSL.
     --background: 212 51% 11%;
     --foreground: 0 0% 100%;
     
-    --primary: 217 100% 50%;
+    --primary: 215 80% 51%;
     --primary-foreground: 0 0% 100%;
     
-    --secondary: 194 100% 50%;
+    --secondary: 37 90% 55%;
     --secondary-foreground: 0 0% 100%;
     
     --navy: 212 45% 15%;
@@ -97,14 +93,11 @@ All colors MUST be HSL.
     --popover: 212 45% 15%;
     --popover-foreground: 0 0% 100%;
     
-    --accent: 194 100% 50%;
+    --accent: 37 90% 55%;
     --accent-foreground: 0 0% 100%;
     
     --destructive: 5 81% 56%;
     --destructive-foreground: 0 0% 100%;
-    
-    --boxifly-blue: 217 100% 50%;
-    --boxifly-cyan: 194 100% 50%;
     
     --border: 212 45% 25%;
     --input: 212 45% 25%;

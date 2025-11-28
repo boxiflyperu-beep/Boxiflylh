@@ -73,10 +73,6 @@ export default {
           primary: "hsl(var(--action-primary))",
         },
         success: "hsl(var(--success))",
-        boxifly: {
-          blue: "hsl(var(--boxifly-blue))",
-          cyan: "hsl(var(--boxifly-cyan))",
-        },
       },
       borderRadius: {
         lg: "var(--radius)",
