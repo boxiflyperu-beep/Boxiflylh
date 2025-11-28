@@ -483,7 +483,7 @@ const Landing = () => {
                 <li><a href="#" className="hover:text-white transition-colors">Casillero Miami</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Consolidación</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Envío Express</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Servicio B2B</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Aliado Comercial B2B</a></li>
               </ul>
             </div>
 
