@@ -1,145 +1,431 @@
 import { supabase } from '@/integrations/supabase/client';
-
-export interface WeightRate {
-  weight_min: number;
-  weight_max: number;
-  rate: number;
-}
-
-export interface CustomsHandlingRate {
-  value_min: number;
-  value_max: number;
-  fee: number;
-}
-
-export interface GuaranteeRate {
-  value_min: number;
-  value_max: number;
-  percentage: number;
-}
+import { TARIFF_CONFIG, roundWeight, getCityRoute } from './tariffConfig';
 
 export interface TariffCalculation {
-  transport_cost: number;
+  // Inputs procesados
+  originalWeight: number;
+  roundedWeight: number;
+  declaredValue: number;
+  deliveryType: 'pickup' | 'delivery';
+  deliveryCity?: string;
+  deliveryRoute?: 'route30' | 'route40';
+  includeGuarantee: boolean;
+  includeMiamiPickup: boolean;
+  
+  // Cargos de transporte
+  freight_cost: number;
+  freight_formula: string;
   fuel_cost: number;
   customs_handling_cost: number;
-  import_tax: number;
-  igv_tax: number;
-  total_government_charges: number;
+  customs_handling_formula: string;
+  total_transport_charges: number;
+  
+  // Servicios adicionales
   guarantee_cost: number;
-  final_cost: number;
+  guarantee_formula: string;
+  miami_pickup_cost: number;
+  miami_pickup_formula: string;
+  delivery_cost: number;
+  delivery_formula: string;
+  consolidation_cost: number;
+  total_additional_services: number;
+  
+  // Cargos gubernamentales (solo si valor > $200)
+  applies_taxes: boolean;
+  insurance_cost: number;
   cif_value: number;
-  declared_value: number;
-  calculation_details: {
-    weight: number;
-    cif_calculation: string;
-    import_tax_rate: number;
-    igv_base: number;
-    igv_rate: number;
-  };
+  cif_formula: string;
+  ad_valorem_tax: number;
+  ad_valorem_rate: number;
+  ad_valorem_formula: string;
+  igv_tax: number;
+  igv_formula: string;
+  ipm_tax: number;
+  ipm_formula: string;
+  total_government_charges: number;
+  
+  // Total final
+  final_cost: number;
 }
 
 /**
- * Calcula la tarifa de transporte según especificación Boxifly
- * Fórmula simple: $8.5 por kg
+ * Calcular costo de flete según tabla de peso
  */
-const calculateBoxiflyTransport = (weight: number): number => {
-  return weight * 8.5;
+const calculateFreight = (roundedWeight: number): { cost: number; formula: string } => {
+  const freight = TARIFF_CONFIG.freight;
+  
+  // Buscar en tabla fija (hasta 3kg)
+  for (const tier of freight) {
+    if (!tier.isIncremental && roundedWeight <= tier.weightMax) {
+      return {
+        cost: tier.rate,
+        formula: `Tarifa fija para ${roundedWeight} kg = $${tier.rate.toFixed(2)}`,
+      };
+    }
+  }
+  
+  // Calcular incremental
+  let baseCost = 36.50; // Costo base hasta 3kg
+  let baseWeight = 3.0;
+  let currentWeight = roundedWeight;
+  let formula = `Base 3kg = $36.50`;
+  
+  // 3kg - 10kg
+  if (currentWeight > 3.0 && currentWeight <= 10.0) {
+    const additionalWeight = currentWeight - 3.0;
+    const increments = Math.ceil(additionalWeight / 0.5);
+    const additionalCost = increments * 5.50;
+    formula += ` + (${additionalWeight}kg × $5.50/0.5kg) = $${additionalCost.toFixed(2)}`;
+    return {
+      cost: baseCost + additionalCost,
+      formula,
+    };
+  }
+  
+  // 10kg - 20kg
+  if (currentWeight > 10.0 && currentWeight <= 20.0) {
+    const tier1Additional = 7.0; // 3kg a 10kg
+    const tier1Cost = Math.ceil(tier1Additional / 0.5) * 5.50;
+    baseCost += tier1Cost;
+    formula += ` + (7kg × $5.50/0.5kg) = $${tier1Cost.toFixed(2)}`;
+    
+    const tier2Additional = currentWeight - 10.0;
+    const tier2Increments = Math.ceil(tier2Additional / 0.5);
+    const tier2Cost = tier2Increments * 5.50;
+    formula += ` + (${tier2Additional}kg × $5.50/0.5kg) = $${tier2Cost.toFixed(2)}`;
+    
+    return {
+      cost: baseCost + tier2Cost,
+      formula,
+    };
+  }
+  
+  // > 20kg
+  if (currentWeight > 20.0) {
+    const tier1Additional = 7.0; // 3kg a 10kg
+    const tier1Cost = Math.ceil(tier1Additional / 0.5) * 5.50;
+    const tier2Additional = 10.0; // 10kg a 20kg
+    const tier2Cost = Math.ceil(tier2Additional / 0.5) * 5.50;
+    baseCost += tier1Cost + tier2Cost;
+    
+    const tier3Additional = currentWeight - 20.0;
+    const tier3Increments = Math.ceil(tier3Additional / 0.5);
+    const tier3Cost = tier3Increments * 2.00;
+    
+    formula = `Base 3kg = $36.50 + (7kg × $5.50/0.5kg) + (10kg × $5.50/0.5kg) + (${tier3Additional}kg × $2.00/0.5kg)`;
+    
+    return {
+      cost: baseCost + tier3Cost,
+      formula,
+    };
+  }
+  
+  return { cost: 0, formula: 'Error en cálculo' };
 };
 
 /**
- * Manejo de Aduana: Tarifa fija de $14.50 según estándar Aeropost
+ * Calcular manejo aduanal según valor declarado
  */
-const calculateCustomsHandling = (): number => {
-  return 14.50;
+const calculateCustomsHandling = (declaredValue: number): { cost: number; formula: string } => {
+  for (const tier of TARIFF_CONFIG.customsHandling) {
+    if (declaredValue <= tier.valueMax) {
+      return {
+        cost: tier.fee,
+        formula: `Valor declarado $${declaredValue.toFixed(2)} → Tarifa $${tier.fee.toFixed(2)}`,
+      };
+    }
+  }
+  return { cost: 0, formula: 'Valor fuera de rango' };
 };
 
 /**
- * Programa de Garantía: Tarifa fija de $50.00
+ * Calcular programa de garantía
  */
-const calculateGuarantee = (): number => {
-  return 50.00;
+const calculateGuarantee = (declaredValue: number): { cost: number; formula: string } => {
+  const config = TARIFF_CONFIG.guarantee;
+  
+  // Regla 1: valor <= $100
+  if (declaredValue <= config.fixedRateThreshold) {
+    return {
+      cost: config.fixedRate,
+      formula: `Valor ≤ $${config.fixedRateThreshold} → Tarifa fija $${config.fixedRate.toFixed(2)}`,
+    };
+  }
+  
+  // Regla 2: $100 < valor <= $1500
+  if (declaredValue <= config.midTierMax) {
+    const cost = (declaredValue / 100) * config.midTierRatePer100;
+    return {
+      cost,
+      formula: `($${declaredValue.toFixed(2)} / 100) × $${config.midTierRatePer100.toFixed(2)} = $${cost.toFixed(2)}`,
+    };
+  }
+  
+  // Regla 3: valor > $1500
+  const cost = declaredValue * config.highTierRate;
+  return {
+    cost,
+    formula: `$${declaredValue.toFixed(2)} × ${(config.highTierRate * 100).toFixed(1)}% = $${cost.toFixed(2)}`,
+  };
 };
 
 /**
- * Busca una tarifa en el rango especificado
+ * Calcular recojo en almacén Miami
  */
-const findRateInRange = (rates: any[], value: number, minKey: string, maxKey: string): any => {
-  return rates.find(rate => 
-    value >= rate[minKey] && value <= rate[maxKey]
-  );
+const calculateMiamiPickup = (roundedWeight: number): { cost: number; formula: string } => {
+  const config = TARIFF_CONFIG.miamiPickup;
+  
+  // Tarifa fija para >= 150kg
+  if (roundedWeight >= config.bulkThreshold) {
+    return {
+      cost: config.bulkRate,
+      formula: `${roundedWeight}kg ≥ ${config.bulkThreshold}kg → Tarifa fija $${config.bulkRate.toFixed(2)}`,
+    };
+  }
+  
+  // Cálculo incremental
+  if (roundedWeight <= config.baseWeight) {
+    return {
+      cost: config.baseRate,
+      formula: `Base ${config.baseWeight}kg = $${config.baseRate.toFixed(2)}`,
+    };
+  }
+  
+  const additionalWeight = roundedWeight - config.baseWeight;
+  const additionalCost = additionalWeight * config.additionalKgRate;
+  const totalCost = config.baseRate + additionalCost;
+  
+  return {
+    cost: totalCost,
+    formula: `Base $${config.baseRate.toFixed(2)} + (${additionalWeight}kg × $${config.additionalKgRate.toFixed(2)}/kg) = $${totalCost.toFixed(2)}`,
+  };
 };
 
 /**
- * Calcula todas las tarifas del paquete con la fórmula Boxifly
- * FÓRMULA DE IMPUESTOS:
- * 1. CIF = Valor Declarado + Flete + Seguro (Combustible)
- * 2. Impuesto de Importación (Ad Valorem) = CIF × 6%
- * 3. Base IGV = CIF + Impuesto de Importación
- * 4. IGV = Base IGV × 18%
- * 5. Total Impuestos = Impuesto Importación + IGV
+ * Calcular envío a domicilio
+ */
+const calculateDelivery = (
+  roundedWeight: number,
+  city: string
+): { cost: number; formula: string } => {
+  const route = getCityRoute(city);
+  
+  if (!route) {
+    return {
+      cost: 0,
+      formula: `Ciudad "${city}" no encontrada en rutas configuradas`,
+    };
+  }
+  
+  const routeConfig = route === 'route30' 
+    ? TARIFF_CONFIG.deliveryRoute30 
+    : TARIFF_CONFIG.deliveryRoute40;
+  
+  // Buscar en tabla fija
+  for (const tier of routeConfig) {
+    if (tier.weightMax !== Infinity && roundedWeight <= tier.weightMax) {
+      return {
+        cost: tier.fee!,
+        formula: `${route.toUpperCase()} - ${city}: ${roundedWeight}kg → $${tier.fee!.toFixed(2)}`,
+      };
+    }
+  }
+  
+  // Calcular adicional (peso > 3kg)
+  const lastTier = routeConfig[routeConfig.length - 1];
+  if (lastTier.additionalKgRate) {
+    const baseFee = 4.50; // Ruta 30 base 3kg
+    const baseWeight = lastTier.baseWeight || 3.0;
+    const additionalWeight = roundedWeight - baseWeight;
+    const additionalCost = additionalWeight * lastTier.additionalKgRate;
+    const totalCost = baseFee + additionalCost;
+    
+    return {
+      cost: totalCost,
+      formula: `${route.toUpperCase()} - ${city}: Base $${baseFee.toFixed(2)} + (${additionalWeight}kg × $${lastTier.additionalKgRate.toFixed(2)}/kg) = $${totalCost.toFixed(2)}`,
+    };
+  }
+  
+  return { cost: 0, formula: 'Error en cálculo de entrega' };
+};
+
+/**
+ * Calcular CIF e impuestos (solo si valor > $200)
+ */
+const calculateTaxes = (
+  declaredValue: number,
+  freightCost: number,
+  fuelCost: number
+): {
+  insurance: number;
+  cif: number;
+  cifFormula: string;
+  adValorem: number;
+  adValoremRate: number;
+  adValoremFormula: string;
+  igv: number;
+  igvFormula: string;
+  ipm: number;
+  ipmFormula: string;
+  total: number;
+} => {
+  const config = TARIFF_CONFIG.taxes;
+  
+  // Seguro aduanero
+  const insurance = declaredValue * config.insuranceRate;
+  
+  // CIF
+  const cif = declaredValue + freightCost + fuelCost + insurance;
+  const cifFormula = `$${declaredValue.toFixed(2)} (Valor) + $${freightCost.toFixed(2)} (Flete) + $${fuelCost.toFixed(2)} (Combustible) + $${insurance.toFixed(2)} (Seguro ${(config.insuranceRate * 100).toFixed(2)}%) = $${cif.toFixed(2)}`;
+  
+  // Ad Valorem
+  const adValoremRate = config.useAeropostMode ? config.adValoremRateAeropost : config.adValoremRate;
+  const adValorem = cif * adValoremRate;
+  const adValoremFormula = `CIF $${cif.toFixed(2)} × ${(adValoremRate * 100).toFixed(0)}% = $${adValorem.toFixed(2)}`;
+  
+  // IGV
+  const igvBase = cif + adValorem;
+  const igv = igvBase * config.igvRate;
+  const igvFormula = `(CIF $${cif.toFixed(2)} + Ad Valorem $${adValorem.toFixed(2)}) × ${(config.igvRate * 100).toFixed(0)}% = $${igv.toFixed(2)}`;
+  
+  // IPM
+  const ipm = cif * config.ipmRate;
+  const ipmFormula = `CIF $${cif.toFixed(2)} × ${(config.ipmRate * 100).toFixed(0)}% = $${ipm.toFixed(2)}`;
+  
+  // Total
+  const total = adValorem + igv + ipm;
+  
+  return {
+    insurance,
+    cif,
+    cifFormula,
+    adValorem,
+    adValoremRate,
+    adValoremFormula,
+    igv,
+    igvFormula,
+    ipm,
+    ipmFormula,
+    total,
+  };
+};
+
+/**
+ * Función principal de cálculo
  */
 export const calculatePackageTariff = async (
   weight: number,
-  dimensions: string | null,
   declaredValue: number,
-  deliveryType: string = 'pickup',
-  includeGuarantee: boolean = true
+  deliveryType: 'pickup' | 'delivery' = 'pickup',
+  deliveryCity: string = '',
+  includeGuarantee: boolean = false,
+  includeMiamiPickup: boolean = false
 ): Promise<TariffCalculation | null> => {
-  if (weight < 0.1) {
-    console.error('Peso mínimo es 0.1 kg');
+  // Validaciones
+  if (weight < TARIFF_CONFIG.limits.minWeight) {
+    console.error(`Peso mínimo es ${TARIFF_CONFIG.limits.minWeight} kg`);
     return null;
   }
-
+  
+  if (declaredValue < 0) {
+    console.error('Valor declarado debe ser mayor o igual a 0');
+    return null;
+  }
+  
+  // Redondear peso
+  const roundedWeight = roundWeight(weight);
+  
   // 1. CARGOS DE TRANSPORTE
-  const transportCost = calculateBoxiflyTransport(weight); // $8.5 por kg
-  const fuelCost = 0.00; // Combustible en $0 por ahora
-  const customsHandlingCost = calculateCustomsHandling(); // $14.50 fijo
-
-  // 2. Cálculo del Valor CIF (Valor Declarado + Flete + Combustible)
-  const cifValue = declaredValue + transportCost + fuelCost;
-
-  // 3. Cálculo de Impuestos según fórmula SUNAT
-  // Paso 1: Impuesto de Importación (Ad Valorem) = CIF × 6%
-  const importTax = cifValue * 0.06;
+  const freight = calculateFreight(roundedWeight);
+  const fuelCost = TARIFF_CONFIG.fuel.rate;
+  const customsHandling = calculateCustomsHandling(declaredValue);
+  const totalTransportCharges = freight.cost + fuelCost + customsHandling.cost;
   
-  // Paso 2: Base IGV = CIF + Impuesto de Importación
-  const igvBase = cifValue + importTax;
+  // 2. SERVICIOS ADICIONALES
+  const guarantee = includeGuarantee 
+    ? calculateGuarantee(declaredValue) 
+    : { cost: 0, formula: 'No incluido' };
   
-  // Paso 3: IGV = Base IGV × 18%
-  const igvTax = igvBase * 0.18;
+  const miamiPickup = includeMiamiPickup 
+    ? calculateMiamiPickup(roundedWeight) 
+    : { cost: 0, formula: 'No incluido' };
   
-  // Paso 4: Total de Cargos Gubernamentales
-  const totalGovernmentCharges = importTax + igvTax;
-
-  // 4. SERVICIOS ADICIONALES
-  const guaranteeCost = includeGuarantee ? calculateGuarantee() : 0.00; // $50.00 si está incluido
-
-  // 5. COSTO TOTAL FINAL
-  const finalCost = transportCost + fuelCost + customsHandlingCost + totalGovernmentCharges + guaranteeCost;
-
+  const delivery = deliveryType === 'delivery' && deliveryCity 
+    ? calculateDelivery(roundedWeight, deliveryCity) 
+    : { cost: 0, formula: deliveryType === 'pickup' ? 'Retiro en tienda (sin cargo)' : 'No seleccionado' };
+  
+  const consolidationCost = 0; // Configurable según necesidad
+  
+  const totalAdditionalServices = guarantee.cost + miamiPickup.cost + delivery.cost + consolidationCost;
+  
+  // 3. CARGOS GUBERNAMENTALES (solo si valor > $200)
+  const appliesTaxes = declaredValue > TARIFF_CONFIG.limits.taxThreshold;
+  let taxes = {
+    insurance: 0,
+    cif: 0,
+    cifFormula: 'No aplica (valor ≤ $200)',
+    adValorem: 0,
+    adValoremRate: 0,
+    adValoremFormula: 'No aplica',
+    igv: 0,
+    igvFormula: 'No aplica',
+    ipm: 0,
+    ipmFormula: 'No aplica',
+    total: 0,
+  };
+  
+  if (appliesTaxes) {
+    taxes = calculateTaxes(declaredValue, freight.cost, fuelCost);
+  }
+  
+  // 4. TOTAL FINAL
+  const finalCost = totalTransportCharges + totalAdditionalServices + taxes.total;
+  
   return {
-    transport_cost: parseFloat(transportCost.toFixed(2)),
-    fuel_cost: parseFloat(fuelCost.toFixed(2)),
-    customs_handling_cost: parseFloat(customsHandlingCost.toFixed(2)),
-    import_tax: parseFloat(importTax.toFixed(2)),
-    igv_tax: parseFloat(igvTax.toFixed(2)),
-    total_government_charges: parseFloat(totalGovernmentCharges.toFixed(2)),
-    guarantee_cost: parseFloat(guaranteeCost.toFixed(2)),
-    final_cost: parseFloat(finalCost.toFixed(2)),
-    cif_value: parseFloat(cifValue.toFixed(2)),
-    declared_value: parseFloat(declaredValue.toFixed(2)),
-    calculation_details: {
-      weight: weight,
-      cif_calculation: `${declaredValue.toFixed(2)} + ${transportCost.toFixed(2)} + ${fuelCost.toFixed(2)}`,
-      import_tax_rate: 6,
-      igv_base: parseFloat(igvBase.toFixed(2)),
-      igv_rate: 18,
-    },
+    originalWeight: weight,
+    roundedWeight,
+    declaredValue,
+    deliveryType,
+    deliveryCity: deliveryCity || undefined,
+    deliveryRoute: deliveryCity ? getCityRoute(deliveryCity) || undefined : undefined,
+    includeGuarantee,
+    includeMiamiPickup,
+    
+    freight_cost: freight.cost,
+    freight_formula: freight.formula,
+    fuel_cost: fuelCost,
+    customs_handling_cost: customsHandling.cost,
+    customs_handling_formula: customsHandling.formula,
+    total_transport_charges: totalTransportCharges,
+    
+    guarantee_cost: guarantee.cost,
+    guarantee_formula: guarantee.formula,
+    miami_pickup_cost: miamiPickup.cost,
+    miami_pickup_formula: miamiPickup.formula,
+    delivery_cost: delivery.cost,
+    delivery_formula: delivery.formula,
+    consolidation_cost: consolidationCost,
+    total_additional_services: totalAdditionalServices,
+    
+    applies_taxes: appliesTaxes,
+    insurance_cost: taxes.insurance,
+    cif_value: taxes.cif,
+    cif_formula: taxes.cifFormula,
+    ad_valorem_tax: taxes.adValorem,
+    ad_valorem_rate: taxes.adValoremRate,
+    ad_valorem_formula: taxes.adValoremFormula,
+    igv_tax: taxes.igv,
+    igv_formula: taxes.igvFormula,
+    ipm_tax: taxes.ipm,
+    ipm_formula: taxes.ipmFormula,
+    total_government_charges: taxes.total,
+    
+    final_cost: finalCost,
   };
 };
 
 /**
- * Actualiza los costos calculados en un paquete
+ * Actualizar costos de paquete (legacy - mantener compatibilidad)
  */
 export const updatePackageCosts = async (
   packageId: string,
@@ -148,7 +434,6 @@ export const updatePackageCosts = async (
   estimatedValue: number,
   deliveryType: string = 'pickup'
 ): Promise<{ success: boolean; calculation?: TariffCalculation; error?: string }> => {
-  // Si el valor estimado es 0, obtenerlo del paquete existente
   let finalEstimatedValue = estimatedValue;
   
   if (estimatedValue === 0) {
@@ -161,26 +446,25 @@ export const updatePackageCosts = async (
     finalEstimatedValue = packageData?.estimated_value || 0;
   }
 
-  // Calcular tarifas con garantía por defecto
   const calculation = await calculatePackageTariff(
     actualWeight,
-    dimensions,
     finalEstimatedValue,
-    deliveryType,
-    true
+    deliveryType as 'pickup' | 'delivery',
+    '',
+    true,
+    false
   );
 
   if (!calculation) {
     return { success: false, error: 'No se pudo calcular la tarifa' };
   }
 
-  // Actualizar paquete con costos calculados
   const { error } = await supabase
     .from('packages')
     .update({
       actual_weight: actualWeight,
       dimensions: dimensions,
-      weight_cost: calculation.transport_cost,
+      weight_cost: calculation.freight_cost,
       customs_cost: calculation.customs_handling_cost,
       delivery_cost: calculation.guarantee_cost,
       final_cost: calculation.final_cost,

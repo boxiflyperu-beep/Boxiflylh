@@ -10,11 +10,29 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, DollarSign, X, Package } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import type { WeightRate, CustomsHandlingRate, GuaranteeRate } from '@/lib/tariffCalculator';
+import type { TariffCalculation } from '@/lib/tariffCalculator';
 
 interface CustomCharge {
   name: string;
   amount: number;
+}
+
+interface WeightRate {
+  weight_min: number;
+  weight_max: number;
+  rate: number;
+}
+
+interface CustomsHandlingRate {
+  value_min: number;
+  value_max: number;
+  fee: number;
+}
+
+interface GuaranteeRate {
+  value_min: number;
+  value_max: number;
+  percentage: number;
 }
 
 interface Tariff {

@@ -4,38 +4,49 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { calculatePackageTariff, TariffCalculation } from "@/lib/tariffCalculator";
+import { TARIFF_CONFIG } from "@/lib/tariffConfig";
 import { toast } from "sonner";
-import { Package, DollarSign, Truck, Shield, Calculator } from "lucide-react";
+import { Package, DollarSign, Truck, Shield, Calculator, Info, Copy, FileText, Mail, Phone } from "lucide-react";
+import jsPDF from "jspdf";
 
 export default function ShippingCalculator() {
-  const [weight, setWeight] = useState<number>(1);
-  const [value, setValue] = useState<number>(200);
-  const [deliveryType, setDeliveryType] = useState<string>("pickup");
+  // Inputs
+  const [weight, setWeight] = useState<string>("1");
+  const [value, setValue] = useState<string>("200");
+  const [deliveryType, setDeliveryType] = useState<"pickup" | "delivery">("pickup");
+  const [deliveryCity, setDeliveryCity] = useState<string>("");
   const [includeGuarantee, setIncludeGuarantee] = useState<boolean>(false);
+  const [includeMiamiPickup, setIncludeMiamiPickup] = useState<boolean>(false);
+  
+  // Estados
   const [calculation, setCalculation] = useState<TariffCalculation | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const [showHighValueModal, setShowHighValueModal] = useState(false);
+  
+  // Validaciones
+  const weightNum = parseFloat(weight) || 0;
+  const valueNum = parseFloat(value) || 0;
+  
+  const isValid = 
+    weightNum >= TARIFF_CONFIG.limits.minWeight && 
+    valueNum >= 0;
 
   // Cálculo en tiempo real
   useEffect(() => {
     const calculateInRealTime = async () => {
-      // Validaciones
-      if (!weight || weight < 0.1) {
+      if (!isValid) {
         setCalculation(null);
         return;
       }
       
-      if (value < 0) {
-        setCalculation(null);
-        return;
-      }
-
-      // Modal para valores > $2000
-      if (value > 2000) {
-        setShowModal(true);
+      // Modal para valores > 2000
+      if (valueNum > TARIFF_CONFIG.limits.maxValueAutoCalc) {
+        setShowHighValueModal(true);
         setCalculation(null);
         return;
       }
@@ -43,11 +54,12 @@ export default function ShippingCalculator() {
       setIsLoading(true);
       try {
         const result = await calculatePackageTariff(
-          weight,
-          null,
-          value,
-          deliveryType as 'pickup' | 'delivery',
-          includeGuarantee
+          weightNum,
+          valueNum,
+          deliveryType,
+          deliveryCity,
+          includeGuarantee,
+          includeMiamiPickup
         );
 
         if (!result) {
@@ -64,18 +76,186 @@ export default function ShippingCalculator() {
       }
     };
 
-    // Debounce para evitar cálculos excesivos
     const timer = setTimeout(() => {
       calculateInRealTime();
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [weight, value, deliveryType, includeGuarantee]);
+  }, [weight, value, deliveryType, deliveryCity, includeGuarantee, includeMiamiPickup, isValid, weightNum, valueNum]);
+
+  // Limpiar formulario
+  const handleClear = () => {
+    setWeight("1");
+    setValue("200");
+    setDeliveryType("pickup");
+    setDeliveryCity("");
+    setIncludeGuarantee(false);
+    setIncludeMiamiPickup(false);
+    setCalculation(null);
+  };
+
+  // Copiar al portapapeles
+  const handleCopy = () => {
+    if (!calculation) return;
+    
+    const text = `
+COTIZACIÓN BOXIFLY
+==================
+Peso original: ${calculation.originalWeight} kg
+Peso redondeado: ${calculation.roundedWeight} kg
+Valor declarado: $${calculation.declaredValue.toFixed(2)}
+Tipo de entrega: ${calculation.deliveryType === 'pickup' ? 'Retiro en tienda' : 'Envío a domicilio'}
+${calculation.deliveryCity ? `Ciudad: ${calculation.deliveryCity}` : ''}
+
+CARGOS DE TRANSPORTE
+- Flete: $${calculation.freight_cost.toFixed(2)}
+- Combustible: $${calculation.fuel_cost.toFixed(2)}
+- Manejo Aduanal: $${calculation.customs_handling_cost.toFixed(2)}
+TOTAL TRANSPORTE: $${calculation.total_transport_charges.toFixed(2)}
+
+${calculation.applies_taxes ? `CARGOS GUBERNAMENTALES
+- Seguro: $${calculation.insurance_cost.toFixed(2)}
+- Valor CIF: $${calculation.cif_value.toFixed(2)}
+- Ad Valorem (${(calculation.ad_valorem_rate * 100).toFixed(0)}%): $${calculation.ad_valorem_tax.toFixed(2)}
+- IGV (18%): $${calculation.igv_tax.toFixed(2)}
+- IPM (2%): $${calculation.ipm_tax.toFixed(2)}
+TOTAL IMPUESTOS: $${calculation.total_government_charges.toFixed(2)}
+` : 'CARGOS GUBERNAMENTALES: No aplican (valor ≤ $200)'}
+
+SERVICIOS ADICIONALES
+- Programa de Garantía: $${calculation.guarantee_cost.toFixed(2)}
+- Recojo Miami: $${calculation.miami_pickup_cost.toFixed(2)}
+- Envío a domicilio: $${calculation.delivery_cost.toFixed(2)}
+TOTAL SERVICIOS: $${calculation.total_additional_services.toFixed(2)}
+
+TOTAL FINAL: $${calculation.final_cost.toFixed(2)}
+
+${TARIFF_CONFIG.texts.disclaimer}
+    `.trim();
+    
+    navigator.clipboard.writeText(text);
+    toast.success("Cotización copiada al portapapeles");
+  };
+
+  // Exportar a PDF
+  const handleExportPDF = () => {
+    if (!calculation) return;
+    
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    let yPos = 20;
+    
+    // Título
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    doc.text("COTIZACIÓN BOXIFLY", pageWidth / 2, yPos, { align: "center" });
+    yPos += 15;
+    
+    // Resumen
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("RESUMEN", 20, yPos);
+    yPos += 7;
+    
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Peso original: ${calculation.originalWeight} kg`, 20, yPos);
+    yPos += 5;
+    doc.text(`Peso redondeado: ${calculation.roundedWeight} kg`, 20, yPos);
+    yPos += 5;
+    doc.text(`Valor declarado: $${calculation.declaredValue.toFixed(2)}`, 20, yPos);
+    yPos += 5;
+    doc.text(`Tipo de entrega: ${calculation.deliveryType === 'pickup' ? 'Retiro en tienda' : 'Envío a domicilio'}`, 20, yPos);
+    yPos += 5;
+    if (calculation.deliveryCity) {
+      doc.text(`Ciudad: ${calculation.deliveryCity}`, 20, yPos);
+      yPos += 5;
+    }
+    yPos += 5;
+    
+    // Cargos de transporte
+    doc.setFont("helvetica", "bold");
+    doc.text("CARGOS DE TRANSPORTE", 20, yPos);
+    yPos += 7;
+    
+    doc.setFont("helvetica", "normal");
+    doc.text(`Flete: $${calculation.freight_cost.toFixed(2)}`, 25, yPos);
+    yPos += 5;
+    doc.text(`Combustible: $${calculation.fuel_cost.toFixed(2)}`, 25, yPos);
+    yPos += 5;
+    doc.text(`Manejo Aduanal: $${calculation.customs_handling_cost.toFixed(2)}`, 25, yPos);
+    yPos += 5;
+    
+    doc.setFont("helvetica", "bold");
+    doc.text(`TOTAL TRANSPORTE: $${calculation.total_transport_charges.toFixed(2)}`, 20, yPos);
+    yPos += 10;
+    
+    // Cargos gubernamentales
+    if (calculation.applies_taxes) {
+      doc.setFont("helvetica", "bold");
+      doc.text("CARGOS GUBERNAMENTALES", 20, yPos);
+      yPos += 7;
+      
+      doc.setFont("helvetica", "normal");
+      doc.text(`Seguro: $${calculation.insurance_cost.toFixed(2)}`, 25, yPos);
+      yPos += 5;
+      doc.text(`Valor CIF: $${calculation.cif_value.toFixed(2)}`, 25, yPos);
+      yPos += 5;
+      doc.text(`Ad Valorem (${(calculation.ad_valorem_rate * 100).toFixed(0)}%): $${calculation.ad_valorem_tax.toFixed(2)}`, 25, yPos);
+      yPos += 5;
+      doc.text(`IGV (18%): $${calculation.igv_tax.toFixed(2)}`, 25, yPos);
+      yPos += 5;
+      doc.text(`IPM (2%): $${calculation.ipm_tax.toFixed(2)}`, 25, yPos);
+      yPos += 5;
+      
+      doc.setFont("helvetica", "bold");
+      doc.text(`TOTAL IMPUESTOS: $${calculation.total_government_charges.toFixed(2)}`, 20, yPos);
+      yPos += 10;
+    }
+    
+    // Servicios adicionales
+    doc.setFont("helvetica", "bold");
+    doc.text("SERVICIOS ADICIONALES", 20, yPos);
+    yPos += 7;
+    
+    doc.setFont("helvetica", "normal");
+    doc.text(`Programa de Garantía: $${calculation.guarantee_cost.toFixed(2)}`, 25, yPos);
+    yPos += 5;
+    doc.text(`Recojo Miami: $${calculation.miami_pickup_cost.toFixed(2)}`, 25, yPos);
+    yPos += 5;
+    doc.text(`Envío a domicilio: $${calculation.delivery_cost.toFixed(2)}`, 25, yPos);
+    yPos += 5;
+    
+    doc.setFont("helvetica", "bold");
+    doc.text(`TOTAL SERVICIOS: $${calculation.total_additional_services.toFixed(2)}`, 20, yPos);
+    yPos += 15;
+    
+    // Total final
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text(`TOTAL FINAL A PAGAR: $${calculation.final_cost.toFixed(2)}`, 20, yPos);
+    yPos += 15;
+    
+    // Disclaimer
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "italic");
+    const disclaimerLines = doc.splitTextToSize(TARIFF_CONFIG.texts.disclaimer, pageWidth - 40);
+    doc.text(disclaimerLines, 20, yPos);
+    
+    doc.save(`cotizacion-boxifly-${Date.now()}.pdf`);
+    toast.success("PDF descargado exitosamente");
+  };
+
+  // Lista de ciudades
+  const allCities = [
+    ...TARIFF_CONFIG.cityRoutes.route30,
+    ...TARIFF_CONFIG.cityRoutes.route40,
+  ].sort();
 
   return (
-    <>
+    <TooltipProvider>
       {/* Modal para valores > $2000 */}
-      <Dialog open={showModal} onOpenChange={setShowModal}>
+      <Dialog open={showHighValueModal} onOpenChange={setShowHighValueModal}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -83,14 +263,29 @@ export default function ShippingCalculator() {
               Cotización Personalizada Requerida
             </DialogTitle>
             <DialogDescription className="pt-4 text-base">
-              Si el monto excede los <span className="font-semibold text-foreground">$2,000</span>, comunícate con nosotros para una cotización personalizada.
+              {TARIFF_CONFIG.texts.highValueModal}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex justify-center pt-4">
-            <Button onClick={() => setShowModal(false)} className="w-full">
+          <div className="space-y-4 pt-4">
+            <div className="flex items-center gap-2 text-sm">
+              <Mail className="h-4 w-4" />
+              <span>{TARIFF_CONFIG.texts.contactEmail}</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <Phone className="h-4 w-4" />
+              <span>{TARIFF_CONFIG.texts.contactPhone}</span>
+            </div>
+          </div>
+          <DialogFooter className="flex gap-2">
+            <Button variant="outline" onClick={() => setShowHighValueModal(false)}>
               Entendido
             </Button>
-          </div>
+            <Button asChild>
+              <a href={`mailto:${TARIFF_CONFIG.texts.contactEmail}`}>
+                Solicitar Cotización
+              </a>
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -102,19 +297,19 @@ export default function ShippingCalculator() {
               <Calculator className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-              Calculadora de Envíos
+              Calculadora de Envíos Boxifly
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Calcula fácilmente el costo total de tu envío desde Estados Unidos a Perú,
-              incluyendo flete, aranceles e impuestos en tiempo real.
+              Sistema completo con tarifas de transporte, impuestos, garantía, envío a domicilio y recojo en Miami.
+              Calcula tu cotización en tiempo real con todas las reglas SUNAT.
             </p>
           </div>
 
-          <Card className="max-w-4xl mx-auto shadow-2xl border-0 bg-card/80 backdrop-blur">
+          <Card className="max-w-6xl mx-auto shadow-2xl border-0 bg-card/80 backdrop-blur">
             <CardHeader className="border-b bg-muted/30">
               <CardTitle className="text-center text-2xl flex items-center justify-center gap-2">
                 <Package className="w-6 h-6 text-primary" />
-                Cotizador Boxifly
+                Cotizador Profesional
               </CardTitle>
             </CardHeader>
             <CardContent className="p-8 space-y-8">
@@ -132,12 +327,12 @@ export default function ShippingCalculator() {
                     value={weight}
                     min={0.1}
                     step={0.1}
-                    onChange={(e) => setWeight(parseFloat(e.target.value) || 0)}
+                    onChange={(e) => setWeight(e.target.value)}
                     className="h-12 text-lg transition-all group-hover:border-primary"
                     placeholder="Ej: 5.5"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Peso mínimo: 0.1 kg
+                    Peso mínimo: {TARIFF_CONFIG.limits.minWeight} kg (se redondea a incrementos de {TARIFF_CONFIG.limits.weightRoundingIncrement} kg)
                   </p>
                 </div>
 
@@ -153,12 +348,12 @@ export default function ShippingCalculator() {
                     value={value}
                     min={0}
                     step={0.01}
-                    onChange={(e) => setValue(parseFloat(e.target.value) || 0)}
+                    onChange={(e) => setValue(e.target.value)}
                     className="h-12 text-lg transition-all group-hover:border-primary"
                     placeholder="Ej: 500"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Máximo $2,000 para cálculo automático
+                    Máximo ${TARIFF_CONFIG.limits.maxValueAutoCalc} para cálculo automático
                   </p>
                 </div>
               </div>
@@ -169,7 +364,7 @@ export default function ShippingCalculator() {
                   <Truck className="w-4 h-4 text-primary" />
                   Tipo de entrega
                 </Label>
-                <RadioGroup value={deliveryType} onValueChange={setDeliveryType} className="grid md:grid-cols-2 gap-4">
+                <RadioGroup value={deliveryType} onValueChange={(v) => setDeliveryType(v as "pickup" | "delivery")} className="grid md:grid-cols-2 gap-4">
                   <div className="relative">
                     <RadioGroupItem value="pickup" id="pickup" className="peer sr-only" />
                     <Label
@@ -190,51 +385,171 @@ export default function ShippingCalculator() {
                     >
                       <div className="text-center">
                         <p className="font-semibold mb-1">Envío a domicilio</p>
-                        <p className="text-xs text-muted-foreground">Cargo adicional</p>
+                        <p className="text-xs text-muted-foreground">Cargo adicional según ciudad</p>
                       </div>
                     </Label>
                   </div>
                 </RadioGroup>
               </div>
 
-              {/* Guarantee Program Toggle */}
-              <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-6 space-y-4 transition-all hover:border-primary/40">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-start gap-3 flex-1">
-                    <Shield className="w-5 h-5 text-primary mt-0.5" />
+              {/* City Selector (solo si delivery) */}
+              {deliveryType === 'delivery' && (
+                <div className="space-y-2">
+                  <Label htmlFor="city" className="flex items-center gap-2 text-base">
+                    <Truck className="w-4 h-4 text-primary" />
+                    Selecciona tu ciudad
+                  </Label>
+                  <Select value={deliveryCity} onValueChange={setDeliveryCity}>
+                    <SelectTrigger className="h-12 text-lg">
+                      <SelectValue placeholder="Selecciona una ciudad" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {allCities.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Ruta 30 (Lima/GAM) o Ruta 40 (Capitales de departamento)
+                  </p>
+                </div>
+              )}
+
+              {/* Checkboxes */}
+              <div className="space-y-4">
+                {/* Guarantee Program */}
+                <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-6 space-y-4 transition-all hover:border-primary/40">
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      id="guarantee"
+                      checked={includeGuarantee}
+                      onCheckedChange={(checked) => setIncludeGuarantee(checked as boolean)}
+                      className="mt-1"
+                    />
                     <div className="flex-1">
-                      <Label htmlFor="guarantee" className="text-base font-semibold cursor-pointer">
+                      <Label htmlFor="guarantee" className="text-base font-semibold cursor-pointer flex items-center gap-2">
+                        <Shield className="w-5 h-5 text-primary" />
                         Programa de Garantía y Devoluciones
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Info className="w-4 h-4 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent className="max-w-sm">
+                            <p className="font-semibold mb-2">Cálculo de Garantía:</p>
+                            <ul className="text-xs space-y-1">
+                              <li>• Valor ≤ $100: Tarifa fija ${TARIFF_CONFIG.guarantee.fixedRate}</li>
+                              <li>• $100 - $1500: ${TARIFF_CONFIG.guarantee.midTierRatePer100} por cada $100</li>
+                              <li>• Valor &gt; $1500: {TARIFF_CONFIG.guarantee.highTierRate * 100}% del valor</li>
+                            </ul>
+                          </TooltipContent>
+                        </Tooltip>
                       </Label>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Protege tu envío con cobertura adicional (+$50.00)
+                        Protege tu envío con cobertura adicional
                       </p>
                     </div>
                   </div>
-                  <Switch
-                    id="guarantee"
-                    checked={includeGuarantee}
-                    onCheckedChange={setIncludeGuarantee}
-                    className="data-[state=checked]:bg-primary"
-                  />
                 </div>
+
+                {/* Miami Pickup */}
+                <div className="rounded-xl border-2 border-blue-500/20 bg-blue-500/5 p-6 space-y-4 transition-all hover:border-blue-500/40">
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      id="miamiPickup"
+                      checked={includeMiamiPickup}
+                      onCheckedChange={(checked) => setIncludeMiamiPickup(checked as boolean)}
+                      className="mt-1"
+                    />
+                    <div className="flex-1">
+                      <Label htmlFor="miamiPickup" className="text-base font-semibold cursor-pointer flex items-center gap-2">
+                        <Package className="w-5 h-5 text-blue-500" />
+                        Recojo en Almacén Miami
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Info className="w-4 h-4 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent className="max-w-sm">
+                            <p className="font-semibold mb-2">Recojo Miami:</p>
+                            <ul className="text-xs space-y-1">
+                              <li>• Base 1kg: ${TARIFF_CONFIG.miamiPickup.baseRate}</li>
+                              <li>• Kg adicional: ${TARIFF_CONFIG.miamiPickup.additionalKgRate}/kg</li>
+                              <li>• ≥ {TARIFF_CONFIG.miamiPickup.bulkThreshold}kg: ${TARIFF_CONFIG.miamiPickup.bulkRate} (tarifa fija)</li>
+                              <li>• {TARIFF_CONFIG.miamiPickup.usaTaxNote}</li>
+                            </ul>
+                          </TooltipContent>
+                        </Tooltip>
+                      </Label>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Servicio de recolección en nuestro almacén de Miami
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-4">
+                <Button 
+                  onClick={handleClear} 
+                  variant="outline" 
+                  className="flex-1"
+                  size="lg"
+                >
+                  Limpiar
+                </Button>
+                {calculation && (
+                  <>
+                    <Button 
+                      onClick={handleCopy} 
+                      variant="outline" 
+                      size="lg"
+                      className="gap-2"
+                    >
+                      <Copy className="w-4 h-4" />
+                      Copiar
+                    </Button>
+                    <Button 
+                      onClick={handleExportPDF} 
+                      variant="default" 
+                      size="lg"
+                      className="gap-2"
+                    >
+                      <FileText className="w-4 h-4" />
+                      Exportar PDF
+                    </Button>
+                  </>
+                )}
               </div>
 
               {/* Results Section */}
               {calculation && (
                 <div className="space-y-6 pt-6 animate-fade-in border-t-2">
                   {/* Summary Cards */}
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-xl p-4 text-center border border-primary/20">
-                      <p className="text-sm text-muted-foreground mb-1">Peso</p>
+                      <p className="text-sm text-muted-foreground mb-1">Peso Original</p>
                       <p className="text-2xl font-bold text-primary">
-                        {calculation.calculation_details.weight.toFixed(2)} kg
+                        {calculation.originalWeight.toFixed(2)} kg
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-xl p-4 text-center border border-primary/20">
+                      <p className="text-sm text-muted-foreground mb-1">Peso Redondeado</p>
+                      <p className="text-2xl font-bold text-primary">
+                        {calculation.roundedWeight.toFixed(2)} kg
                       </p>
                     </div>
                     <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-xl p-4 text-center border border-primary/20">
                       <p className="text-sm text-muted-foreground mb-1">Valor Declarado</p>
                       <p className="text-2xl font-bold text-primary">
-                        ${calculation.declared_value.toFixed(2)}
+                        ${calculation.declaredValue.toFixed(2)}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-xl p-4 text-center border border-primary/20">
+                      <p className="text-sm text-muted-foreground mb-1">Entrega</p>
+                      <p className="text-lg font-bold text-primary">
+                        {calculation.deliveryType === 'pickup' ? 'Retiro' : calculation.deliveryCity}
                       </p>
                     </div>
                   </div>
@@ -248,8 +563,18 @@ export default function ShippingCalculator() {
                     
                     <div className="divide-y bg-card">
                       <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
-                        <span className="font-medium">Transporte (Flete)</span>
-                        <span className="text-lg font-bold">${calculation.transport_cost.toFixed(2)}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">Transporte (Flete)</span>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-md">
+                              <p className="text-xs">{calculation.freight_formula}</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                        <span className="text-lg font-bold">${calculation.freight_cost.toFixed(2)}</span>
                       </div>
                       
                       <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
@@ -258,84 +583,199 @@ export default function ShippingCalculator() {
                       </div>
 
                       <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
-                        <span className="font-medium">Manejo de Aduana</span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">Manejo de Aduana</span>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-md">
+                              <p className="text-xs">{calculation.customs_handling_formula}</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
                         <span className="text-lg font-bold">${calculation.customs_handling_cost.toFixed(2)}</span>
                       </div>
 
                       <div className="flex justify-between items-center px-6 py-4 bg-blue-50 dark:bg-blue-950/20">
-                        <span className="font-bold text-blue-700 dark:text-blue-400">Total Cargos Aeronáuticos</span>
+                        <span className="font-bold text-blue-700 dark:text-blue-400">Total Cargos de Transporte</span>
                         <span className="text-xl font-bold text-blue-700 dark:text-blue-400">
-                          ${(calculation.transport_cost + calculation.fuel_cost + calculation.customs_handling_cost).toFixed(2)}
+                          ${calculation.total_transport_charges.toFixed(2)}
                         </span>
                       </div>
                     </div>
                   </div>
 
                   {/* CARGOS GUBERNAMENTALES */}
-                  <div className="rounded-xl overflow-hidden border-2 shadow-lg">
-                    <div className="bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-4 flex justify-between items-center text-white">
-                      <span className="font-bold text-lg">CARGOS GUBERNAMENTALES</span>
-                      <span className="font-semibold">USD</span>
-                    </div>
-                    
-                    <div className="divide-y bg-card">
-                      <div className="flex justify-between items-center px-6 py-4 bg-amber-50 dark:bg-amber-950/20">
-                        <div className="flex flex-col">
-                          <span className="font-medium">Valor CIF</span>
-                          <span className="text-xs text-muted-foreground">
-                            {calculation.calculation_details.cif_calculation}
-                          </span>
-                        </div>
-                        <span className="text-lg font-bold">${calculation.cif_value.toFixed(2)}</span>
+                  {calculation.applies_taxes && (
+                    <div className="rounded-xl overflow-hidden border-2 shadow-lg">
+                      <div className="bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-4 flex justify-between items-center text-white">
+                        <span className="font-bold text-lg">CARGOS GUBERNAMENTALES</span>
+                        <span className="font-semibold">USD</span>
                       </div>
                       
-                      <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
-                        <div className="flex flex-col">
-                          <span className="font-medium">Impuesto de Importación (Ad Valorem)</span>
-                          <span className="text-xs text-muted-foreground">
-                            {calculation.calculation_details.import_tax_rate}% del CIF
+                      <div className="divide-y bg-card">
+                        <div className="flex justify-between items-center px-6 py-4 bg-amber-50 dark:bg-amber-950/20">
+                          <div className="flex items-center gap-2">
+                            <div className="flex flex-col">
+                              <span className="font-medium">Valor CIF</span>
+                              <span className="text-xs text-muted-foreground">
+                                (Valor + Flete + Seguro)
+                              </span>
+                            </div>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-md">
+                                <p className="text-xs">{calculation.cif_formula}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
+                          <span className="text-lg font-bold">${calculation.cif_value.toFixed(2)}</span>
+                        </div>
+                        
+                        <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
+                          <div className="flex items-center gap-2">
+                            <div className="flex flex-col">
+                              <span className="font-medium">Impuesto de Importación (Ad Valorem)</span>
+                              <span className="text-xs text-muted-foreground">
+                                {(calculation.ad_valorem_rate * 100).toFixed(0)}% del CIF
+                              </span>
+                            </div>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-md">
+                                <p className="text-xs">{calculation.ad_valorem_formula}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
+                          <span className="text-lg font-bold">${calculation.ad_valorem_tax.toFixed(2)}</span>
+                        </div>
+
+                        <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
+                          <div className="flex items-center gap-2">
+                            <div className="flex flex-col">
+                              <span className="font-medium">IGV</span>
+                              <span className="text-xs text-muted-foreground">
+                                18% de (CIF + Ad Valorem)
+                              </span>
+                            </div>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-md">
+                                <p className="text-xs">{calculation.igv_formula}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
+                          <span className="text-lg font-bold">${calculation.igv_tax.toFixed(2)}</span>
+                        </div>
+
+                        <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
+                          <div className="flex items-center gap-2">
+                            <div className="flex flex-col">
+                              <span className="font-medium">IPM</span>
+                              <span className="text-xs text-muted-foreground">
+                                2% del CIF
+                              </span>
+                            </div>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-md">
+                                <p className="text-xs">{calculation.ipm_formula}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
+                          <span className="text-lg font-bold">${calculation.ipm_tax.toFixed(2)}</span>
+                        </div>
+
+                        <div className="flex justify-between items-center px-6 py-4 bg-amber-50 dark:bg-amber-950/20">
+                          <span className="font-bold text-amber-700 dark:text-amber-400">Total Cargos Gubernamentales</span>
+                          <span className="text-xl font-bold text-amber-700 dark:text-amber-400">
+                            ${calculation.total_government_charges.toFixed(2)}
                           </span>
                         </div>
-                        <span className="text-lg font-bold">${calculation.import_tax.toFixed(2)}</span>
-                      </div>
-
-                      <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
-                        <div className="flex flex-col">
-                          <span className="font-medium">IGV</span>
-                          <span className="text-xs text-muted-foreground">
-                            {calculation.calculation_details.igv_rate}% de (CIF + Imp. Importación)
-                          </span>
-                        </div>
-                        <span className="text-lg font-bold">${calculation.igv_tax.toFixed(2)}</span>
-                      </div>
-
-                      <div className="flex justify-between items-center px-6 py-4 bg-amber-50 dark:bg-amber-950/20">
-                        <span className="font-bold text-amber-700 dark:text-amber-400">Total Cargos Gubernamentales</span>
-                        <span className="text-xl font-bold text-amber-700 dark:text-amber-400">
-                          ${calculation.total_government_charges.toFixed(2)}
-                        </span>
                       </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* SERVICIOS ADICIONALES */}
-                  {calculation.guarantee_cost > 0 && (
+                  {calculation.total_additional_services > 0 && (
                     <div className="rounded-xl overflow-hidden border-2 shadow-lg">
                       <div className="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4 flex justify-between items-center text-white">
                         <span className="font-bold text-lg">SERVICIOS ADICIONALES</span>
                         <span className="font-semibold">USD</span>
                       </div>
                       
-                      <div className="bg-card">
-                        <div className="flex justify-between items-center px-6 py-4 bg-green-50 dark:bg-green-950/30">
-                          <div className="flex items-center gap-2">
-                            <Shield className="w-5 h-5 text-green-600 dark:text-green-400" />
-                            <span className="font-medium text-green-700 dark:text-green-400">
-                              Programa de Garantía y Devoluciones
+                      <div className="divide-y bg-card">
+                        {calculation.guarantee_cost > 0 && (
+                          <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
+                            <div className="flex items-center gap-2">
+                              <Shield className="w-5 h-5 text-green-600 dark:text-green-400" />
+                              <span className="font-medium text-green-700 dark:text-green-400">
+                                Programa de Garantía y Devoluciones
+                              </span>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-md">
+                                  <p className="text-xs">{calculation.guarantee_formula}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </div>
+                            <span className="text-lg font-bold text-green-700 dark:text-green-400">
+                              ${calculation.guarantee_cost.toFixed(2)}
                             </span>
                           </div>
-                          <span className="text-lg font-bold text-green-700 dark:text-green-400">
-                            ${calculation.guarantee_cost.toFixed(2)}
+                        )}
+                        
+                        {calculation.miami_pickup_cost > 0 && (
+                          <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
+                            <div className="flex items-center gap-2">
+                              <Package className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                              <span className="font-medium">Recojo en Almacén Miami</span>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-md">
+                                  <p className="text-xs">{calculation.miami_pickup_formula}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </div>
+                            <span className="text-lg font-bold">${calculation.miami_pickup_cost.toFixed(2)}</span>
+                          </div>
+                        )}
+                        
+                        {calculation.delivery_cost > 0 && (
+                          <div className="flex justify-between items-center px-6 py-4 hover:bg-muted/50 transition-colors">
+                            <div className="flex items-center gap-2">
+                              <Truck className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                              <span className="font-medium">Envío a Domicilio</span>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-md">
+                                  <p className="text-xs">{calculation.delivery_formula}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </div>
+                            <span className="text-lg font-bold">${calculation.delivery_cost.toFixed(2)}</span>
+                          </div>
+                        )}
+
+                        <div className="flex justify-between items-center px-6 py-4 bg-green-50 dark:bg-green-950/20">
+                          <span className="font-bold text-green-700 dark:text-green-400">Total Servicios Adicionales</span>
+                          <span className="text-xl font-bold text-green-700 dark:text-green-400">
+                            ${calculation.total_additional_services.toFixed(2)}
                           </span>
                         </div>
                       </div>
@@ -362,11 +802,11 @@ export default function ShippingCalculator() {
                     <p className="flex items-start gap-3 text-sm text-yellow-800 dark:text-yellow-200">
                       <span className="text-xl">⚠️</span>
                       <span className="leading-relaxed">
-                        El precio indicado es solo una estimación de los costos de flete, aduanas e impuestos. Los costos finales pueden variar dependiendo de las declaraciones aduaneras reales y/o de otros cargos.
+                        {TARIFF_CONFIG.texts.disclaimer}
                       </span>
                     </p>
                     <p className="text-sm text-yellow-700 dark:text-yellow-300 italic pl-9">
-                      Cálculos basados en tasa arancelaria estimada del 6%
+                      {TARIFF_CONFIG.texts.taxNote}
                     </p>
                   </div>
                 </div>
@@ -386,6 +826,6 @@ export default function ShippingCalculator() {
           </Card>
         </div>
       </div>
-    </>
+    </TooltipProvider>
   );
 }
