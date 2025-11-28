@@ -3,77 +3,40 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Calculation {
-  // Datos de entrada
-  weightKg: number;
+  weight: number;
   declaredValue: number;
-  
-  // Costos internos
-  providerFreight: number;
-  providerGuide: number;
-  internalCosts: number;
-  
-  // Tarifas al cliente
-  customerFreight: number;
-  customerGuide: number;
-  
-  // Impuestos
+  administrativeExpenses: number;
+  freightTotal: number;
+  localTax: number;
+  totalOperative: number;
   cifValue: number;
   adValorem: number;
-  igv: number;
+  igvCustoms: number;
   ipm: number;
-  totalTaxes: number;
-  
-  // Totales
-  totalCost: number;
-  minimumPrice: number;
-  recommendedPrice: number;
-  margin: number;
+  totalCustoms: number;
+  totalFinal: number;
 }
 
 export default function ShippingCalculator() {
   const [weight, setWeight] = useState<number>(1);
-  const [weightUnit, setWeightUnit] = useState<"kg" | "lb">("kg");
   const [value, setValue] = useState<number>(200);
   const [calculation, setCalculation] = useState<Calculation | null>(null);
 
-  // Convertir libras a kg si es necesario
-  const convertToKg = (weight: number, unit: "kg" | "lb"): number => {
-    return unit === "lb" ? weight * 0.453592 : weight;
+  const getAdministrativeExpenses = (weightKg: number): number => {
+    if (weightKg <= 0.5) return 8.47;
+    if (weightKg <= 2) return 10.17;
+    if (weightKg <= 5) return 12.71;
+    if (weightKg <= 10) return 16.95;
+    return 25.42;
   };
 
-  // Calcular flete al cliente según valor y peso
-  const calculateCustomerFreight = (kg: number, value: number): number => {
-    if (value < 100) {
-      // Flete: $10/kg, incrementos de $5 cada 0.5 kg, mínimo 1 kg y máximo 5 kg
-      const effectiveKg = Math.max(1, Math.min(5, kg));
-      const baseKg = Math.floor(effectiveKg);
-      const extraHalfKg = Math.ceil((effectiveKg - baseKg) / 0.5);
-      return baseKg * 10 + extraHalfKg * 5;
-    }
-    
-    // Valor ≥ $100
-    if (kg <= 2.5) return kg * 10;
-    if (kg <= 9) return kg * 10;
-    if (kg <= 19) return kg * 9;
-    return kg * 9; // 20 kg o más
-  };
-
-  // Calcular guía al cliente según valor y peso
-  const calculateCustomerGuide = (kg: number, value: number): number => {
-    if (value < 100) return 10;
-    
-    // Valor ≥ $100
-    if (kg <= 2.5) return 12;
-    if (kg <= 9) return 15;
-    if (kg <= 19) return 20;
-    return 30; // 20 kg o más
+  const getFreightRate = (weightKg: number): number => {
+    return weightKg <= 5 ? 8.47 : 7.627;
   };
 
   const calculateCost = () => {
-    // Validaciones de input
     if (!weight || weight <= 0) {
       alert("Por favor ingresa un peso válido mayor a 0");
       return;
@@ -84,70 +47,48 @@ export default function ShippingCalculator() {
       return;
     }
     
-    if (!value || value < 0) {
+    if (value < 0) {
       alert("Por favor ingresa un valor declarado válido (0 o mayor)");
       return;
     }
 
-    const weightKg = convertToKg(weight, weightUnit);
+    // A. Operational Cost Calculation
+    const administrativeExpenses = getAdministrativeExpenses(weight);
+    const freightRate = getFreightRate(weight);
+    const freightTotal = weight * freightRate;
+    const localTax = (administrativeExpenses + freightTotal) * 0.18; // 18% IGV
+    const totalOperative = administrativeExpenses + freightTotal + localTax;
 
-    // 1. Costos internos del negocio
-    const providerFreight = weightKg * 5.50;
-    const providerGuide = 5;
-    const internalCosts = 4.50;
-
-    // 2. Tarifas al cliente
-    const customerFreight = calculateCustomerFreight(weightKg, value);
-    const customerGuide = calculateCustomerGuide(weightKg, value);
-
-    // 3. Valor CIF = Valor declarado + Flete proveedor + Guía proveedor
-    const cifValue = value + providerFreight + providerGuide;
-
-    // 4. Impuestos aduaneros (solo si valor > $200)
+    // B. Customs Clearance
+    const cifValue = value + totalOperative;
     let adValorem = 0;
-    let igv = 0;
+    let igvCustoms = 0;
     let ipm = 0;
-    let totalTaxes = 0;
+    let totalCustoms = 0;
 
     if (value > 200) {
-      adValorem = cifValue * 0.04; // 4%
-      igv = cifValue * 0.16; // 16%
-      ipm = cifValue * 0.02; // 2%
-      totalTaxes = adValorem + igv + ipm; // Total 22%
+      adValorem = cifValue * 0.04;
+      igvCustoms = cifValue * 0.16;
+      ipm = cifValue * 0.02;
+      totalCustoms = adValorem + igvCustoms + ipm;
     }
 
-    // 5. Costo total para el negocio
-    const totalInternalCost = providerFreight + providerGuide + internalCosts + totalTaxes;
-
-    // 6. Precio al cliente
-    const totalCost = customerFreight + customerGuide + totalTaxes;
-
-    // 7. Precio mínimo (cubrir costos)
-    const minimumPrice = totalInternalCost;
-
-    // 8. Precio recomendado (25-40% margen)
-    const recommendedPrice = totalInternalCost * 1.35; // 35% margen promedio
-
-    // 9. Margen actual
-    const margin = totalCost > 0 ? ((totalCost - totalInternalCost) / totalCost) * 100 : 0;
+    // C. Total Final
+    const totalFinal = totalOperative + totalCustoms;
 
     setCalculation({
-      weightKg,
+      weight,
       declaredValue: value,
-      providerFreight,
-      providerGuide,
-      internalCosts,
-      customerFreight,
-      customerGuide,
+      administrativeExpenses,
+      freightTotal,
+      localTax,
+      totalOperative,
       cifValue,
       adValorem,
-      igv,
+      igvCustoms,
       ipm,
-      totalTaxes,
-      totalCost,
-      minimumPrice,
-      recommendedPrice,
-      margin,
+      totalCustoms,
+      totalFinal,
     });
   };
 
@@ -171,29 +112,17 @@ export default function ShippingCalculator() {
           <CardContent className="space-y-6">
             {/* Weight Input */}
             <div>
-              <Label htmlFor="weight">Peso del paquete</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="weight"
-                  type="number"
-                  value={weight}
-                  min={0.5}
-                  max={50}
-                  step={0.1}
-                  onChange={(e) => setWeight(parseFloat(e.target.value) || 0)}
-                  required
-                  className="flex-1"
-                />
-                <Select value={weightUnit} onValueChange={(value) => setWeightUnit(value as "kg" | "lb")}>
-                  <SelectTrigger className="w-24">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="kg">Kg</SelectItem>
-                    <SelectItem value="lb">Lb</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <Label htmlFor="weight">Peso del paquete (kg)</Label>
+              <Input
+                id="weight"
+                type="number"
+                value={weight}
+                min={0.5}
+                max={50}
+                step={0.1}
+                onChange={(e) => setWeight(parseFloat(e.target.value) || 0)}
+                required
+              />
               <p className="text-xs text-muted-foreground mt-1">
                 Rango: 0.5 - 50 kg
               </p>
@@ -228,182 +157,116 @@ export default function ShippingCalculator() {
             {calculation && (
               <div className="space-y-6 pt-4">
                 {/* Summary Cards */}
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="bg-muted p-4 rounded-lg">
-                    <div className="text-2xl font-bold text-primary">
-                      ${calculation.totalCost.toFixed(2)}
-                    </div>
-                    <div className="text-sm text-muted-foreground">Precio al Cliente</div>
+                <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
+                  <div className="text-center">
+                    <p className="text-sm text-muted-foreground">Peso</p>
+                    <p className="text-lg font-semibold">{calculation.weight.toFixed(2)} kg</p>
                   </div>
-                  <div className="bg-muted p-4 rounded-lg">
-                    <div className="text-2xl font-bold text-primary">
-                      ${calculation.minimumPrice.toFixed(2)}
-                    </div>
-                    <div className="text-sm text-muted-foreground">Precio Mínimo</div>
-                  </div>
-                  <div className="bg-muted p-4 rounded-lg">
-                    <div className="text-2xl font-bold text-primary">
-                      {calculation.margin.toFixed(1)}%
-                    </div>
-                    <div className="text-sm text-muted-foreground">Margen Actual</div>
+                  <div className="text-center">
+                    <p className="text-sm text-muted-foreground">Valor Declarado</p>
+                    <p className="text-lg font-semibold">${calculation.declaredValue.toFixed(2)}</p>
                   </div>
                 </div>
 
-                {/* Internal Costs Breakdown */}
+                {/* Operational Cost Breakdown */}
                 <div className="border rounded-lg overflow-hidden">
                   <div className="bg-muted px-4 py-3 flex justify-between font-semibold">
-                    <span>Costos Internos del Negocio</span>
+                    <span>Costo Operativo</span>
                     <span>USD</span>
                   </div>
                   
                   <div className="divide-y">
                     <div className="flex justify-between items-center px-4 py-3">
                       <span className="text-sm text-muted-foreground">
-                        Flete Proveedor ({calculation.weightKg.toFixed(2)} kg × $5.50)
+                        Gastos Administrativos
                       </span>
-                      <span className="font-semibold">${calculation.providerFreight.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.administrativeExpenses.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center px-4 py-3">
                       <span className="text-sm text-muted-foreground">
-                        Manejo Aduanal / Guía Proveedor
+                        Flete / Transporte
                       </span>
-                      <span className="font-semibold">${calculation.providerGuide.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.freightTotal.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center px-4 py-3">
                       <span className="text-sm text-muted-foreground">
-                        Gastos Internos (embalaje, marketing, web)
+                        Impuesto Local (IGV 18%)
                       </span>
-                      <span className="font-semibold">${calculation.internalCosts.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.localTax.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between items-center px-4 py-3 bg-muted/50 border-t-2 font-semibold">
+                      <span>Total Operativo</span>
+                      <span>${calculation.totalOperative.toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Customer Charges Breakdown */}
+                {/* Customs Clearance Breakdown */}
                 <div className="border rounded-lg overflow-hidden">
                   <div className="bg-primary text-primary-foreground px-4 py-3 flex justify-between font-semibold">
-                    <span>Tarifas al Cliente</span>
+                    <span>Liquidación de Aduana</span>
                     <span>USD</span>
                   </div>
                   
                   <div className="divide-y">
-                    <div className="flex justify-between items-center px-4 py-3">
-                      <span className="text-sm text-muted-foreground">
-                        Flete ({calculation.weightKg.toFixed(2)} kg)
+                    <div className="flex justify-between items-center px-4 py-3 bg-muted/30">
+                      <span className="text-sm font-medium">
+                        Valor CIF
+                        <span className="text-xs ml-1 text-muted-foreground">(Valor + Operativo)</span>
                       </span>
-                      <span className="font-semibold">${calculation.customerFreight.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between items-center px-4 py-3">
-                      <span className="text-sm text-muted-foreground">
-                        Guía (incluye IGV)
-                      </span>
-                      <span className="font-semibold">${calculation.customerGuide.toFixed(2)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Taxes Breakdown */}
-                {calculation.totalTaxes > 0 && (
-                  <div className="border rounded-lg overflow-hidden">
-                    <div className="bg-muted px-4 py-3 flex justify-between font-semibold">
-                      <span>Impuestos Aduaneros</span>
-                      <span>USD</span>
+                      <span className="font-semibold">${calculation.cifValue.toFixed(2)}</span>
                     </div>
                     
-                    <div className="divide-y">
-                      <div className="flex justify-between items-center px-4 py-3 bg-muted/50">
-                        <span className="text-sm font-medium">
-                          Valor CIF
-                          <span className="text-xs ml-1 text-muted-foreground">(Valor + Flete + Guía)</span>
+                    {calculation.totalCustoms > 0 ? (
+                      <>
+                        <div className="flex justify-between items-center px-4 py-3">
+                          <span className="text-sm text-muted-foreground">
+                            Ad Valorem (4%)
+                          </span>
+                          <span className="font-semibold">${calculation.adValorem.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center px-4 py-3">
+                          <span className="text-sm text-muted-foreground">
+                            IGV Aduanero (16%)
+                          </span>
+                          <span className="font-semibold">${calculation.igvCustoms.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center px-4 py-3">
+                          <span className="text-sm text-muted-foreground">
+                            IPM (2%)
+                          </span>
+                          <span className="font-semibold">${calculation.ipm.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center px-4 py-3 bg-muted/50 border-t-2 font-semibold">
+                          <span>Total Aduana (22%)</span>
+                          <span>${calculation.totalCustoms.toFixed(2)}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex justify-between items-center px-4 py-3 bg-green-50 dark:bg-green-950/30">
+                        <span className="text-sm font-medium text-green-700 dark:text-green-400">
+                          Exonerado (Valor ≤ $200)
                         </span>
-                        <span className="font-semibold">${calculation.cifValue.toFixed(2)}</span>
+                        <span className="font-semibold text-green-700 dark:text-green-400">$0.00</span>
                       </div>
-                      <div className="flex justify-between items-center px-4 py-3">
-                        <span className="text-sm text-muted-foreground">
-                          Ad Valorem (4%)
-                        </span>
-                        <span className="font-semibold">${calculation.adValorem.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between items-center px-4 py-3">
-                        <span className="text-sm text-muted-foreground">
-                          IGV (16%)
-                        </span>
-                        <span className="font-semibold">${calculation.igv.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between items-center px-4 py-3">
-                        <span className="text-sm text-muted-foreground">
-                          IPM (2%)
-                        </span>
-                        <span className="font-semibold">${calculation.ipm.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between items-center px-4 py-3 bg-muted/50 border-t-2">
-                        <span className="text-sm font-medium">Total Impuestos (22%)</span>
-                        <span className="font-semibold">${calculation.totalTaxes.toFixed(2)}</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {calculation.totalTaxes === 0 && (
-                  <div className="border rounded-lg p-4 bg-green-50 dark:bg-green-950/20">
-                    <p className="text-sm text-green-700 dark:text-green-400 flex items-center gap-2">
-                      <span>✓</span>
-                      <span>Paquete exento de impuestos aduaneros (valor ≤ $200)</span>
-                    </p>
-                  </div>
-                )}
-
-                {/* Final Total */}
-                <div className="border rounded-lg overflow-hidden">
-                  <div className="bg-primary text-primary-foreground px-4 py-4 flex justify-between font-bold text-lg">
-                    <span>Total a Pagar por Cliente</span>
-                    <span>${calculation.totalCost.toFixed(2)}</span>
+                    )}
                   </div>
                 </div>
 
-                {/* Pricing Recommendations */}
-                <div className="border rounded-lg p-4 bg-blue-50 dark:bg-blue-950/20">
-                  <h3 className="font-semibold mb-3 text-blue-900 dark:text-blue-100">
-                    Análisis de Rentabilidad
-                  </h3>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-blue-700 dark:text-blue-300">Precio Mínimo (cubrir costos):</span>
-                      <span className="font-semibold text-blue-900 dark:text-blue-100">
-                        ${calculation.minimumPrice.toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-blue-700 dark:text-blue-300">Precio Recomendado (35% margen):</span>
-                      <span className="font-semibold text-blue-900 dark:text-blue-100">
-                        ${calculation.recommendedPrice.toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between pt-2 border-t border-blue-200 dark:border-blue-800">
-                      <span className="text-blue-700 dark:text-blue-300">Margen Objetivo (25-40%):</span>
-                      <span className={`font-semibold ${
-                        calculation.margin >= 25 && calculation.margin <= 40 
-                          ? 'text-green-600 dark:text-green-400' 
-                          : calculation.margin < 25 
-                          ? 'text-red-600 dark:text-red-400'
-                          : 'text-blue-900 dark:text-blue-100'
-                      }`}>
-                        {calculation.margin.toFixed(1)}% 
-                        {calculation.margin >= 25 && calculation.margin <= 40 && ' ✓'}
-                        {calculation.margin < 25 && ' ⚠️ Bajo'}
-                        {calculation.margin > 40 && ' ⚠️ Alto'}
-                      </span>
-                    </div>
+                {/* Final Total */}
+                <div className="border-2 border-primary rounded-lg overflow-hidden">
+                  <div className="bg-primary text-primary-foreground px-4 py-4 flex justify-between items-center">
+                    <span className="text-lg font-bold">TOTAL FINAL A PAGAR</span>
+                    <span className="text-2xl font-bold">${calculation.totalFinal.toFixed(2)}</span>
                   </div>
                 </div>
 
                 {/* Disclaimer */}
-                <div className="px-4 py-3 text-xs text-muted-foreground bg-muted/30 rounded-lg">
-                  <p className="flex items-start gap-2">
+                <div className="px-4 py-3 text-xs bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                  <p className="flex items-start gap-2 text-yellow-800 dark:text-yellow-200">
                     <span className="mt-0.5">⚠️</span>
                     <span>
-                      Los costos son estimaciones y pueden variar dependiendo de las declaraciones aduaneras reales, 
-                      cambios en tarifas de proveedores y otros cargos aplicables. La calculadora asegura rentabilidad 
-                      con un margen objetivo del 25-40%.
+                      Tarifas basadas en estimaciones, los costos finales pueden variar según aduana y valor declarado real.
                     </span>
                   </p>
                 </div>
