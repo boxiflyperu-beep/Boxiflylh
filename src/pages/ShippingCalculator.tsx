@@ -12,7 +12,6 @@ import { calculatePackageTariff, TariffCalculation } from "@/lib/tariffCalculato
 import { TARIFF_CONFIG } from "@/lib/tariffConfig";
 import { Package, Calculator, Info, Mail, Truck, Building2, Shield, DollarSign } from "lucide-react";
 import { toast } from "sonner";
-
 export default function ShippingCalculator() {
   const [weight, setWeight] = useState("");
   const [declaredValue, setDeclaredValue] = useState("");
@@ -24,41 +23,23 @@ export default function ShippingCalculator() {
   const [showHighValueModal, setShowHighValueModal] = useState(false);
   const [customerEmail, setCustomerEmail] = useState("");
   const [isSendingEmail, setIsSendingEmail] = useState(false);
-
   const weightNum = parseFloat(weight);
   const valueNum = parseFloat(declaredValue);
-
-  const isValid = 
-    !isNaN(weightNum) && 
-    weightNum >= TARIFF_CONFIG.limits.minWeight &&
-    !isNaN(valueNum) &&
-    valueNum >= 0 &&
-    (deliveryType === 'pickup' || (deliveryType === 'delivery' && deliveryCity));
-
+  const isValid = !isNaN(weightNum) && weightNum >= TARIFF_CONFIG.limits.minWeight && !isNaN(valueNum) && valueNum >= 0 && (deliveryType === 'pickup' || deliveryType === 'delivery' && deliveryCity);
   useEffect(() => {
     const calculateInRealTime = async () => {
       if (!isValid) {
         setCalculation(null);
         return;
       }
-
       if (valueNum > TARIFF_CONFIG.limits.maxValueAutoCalc) {
         setShowHighValueModal(true);
         setCalculation(null);
         return;
       }
-
       setIsCalculating(true);
       try {
-        const result = await calculatePackageTariff(
-          weightNum,
-          valueNum,
-          deliveryType,
-          deliveryCity,
-          includeGuarantee,
-          false
-        );
-
+        const result = await calculatePackageTariff(weightNum, valueNum, deliveryType, deliveryCity, includeGuarantee, false);
         if (result) {
           setCalculation(result);
         }
@@ -68,22 +49,18 @@ export default function ShippingCalculator() {
         setIsCalculating(false);
       }
     };
-
     const timer = setTimeout(() => {
       calculateInRealTime();
     }, 300);
-
     return () => clearTimeout(timer);
   }, [weight, declaredValue, deliveryType, deliveryCity, includeGuarantee, isValid, weightNum, valueNum]);
-
   const handleSendEmail = async () => {
     if (!calculation || !customerEmail) {
       toast.error("Por favor ingresa un email válido");
       return;
     }
-
     setIsSendingEmail(true);
-    
+
     // Simular envío de email (aquí integrarías con tu backend/Resend)
     setTimeout(() => {
       setIsSendingEmail(false);
@@ -91,9 +68,7 @@ export default function ShippingCalculator() {
       setCustomerEmail("");
     }, 1500);
   };
-
-  return (
-    <TooltipProvider>
+  return <TooltipProvider>
       <Dialog open={showHighValueModal} onOpenChange={setShowHighValueModal}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -103,17 +78,10 @@ export default function ShippingCalculator() {
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3 mt-4">
-            <Button 
-              onClick={() => window.location.href = 'mailto:cotizaciones@boxifly.com?subject=Cotización Personalizada'}
-              className="w-full"
-            >
+            <Button onClick={() => window.location.href = 'mailto:cotizaciones@boxifly.com?subject=Cotización Personalizada'} className="w-full">
               Contactar
             </Button>
-            <Button 
-              variant="outline" 
-              onClick={() => setShowHighValueModal(false)}
-              className="w-full"
-            >
+            <Button variant="outline" onClick={() => setShowHighValueModal(false)} className="w-full">
               Volver
             </Button>
           </div>
@@ -131,7 +99,7 @@ export default function ShippingCalculator() {
               </h1>
             </div>
             <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto">
-              Cotización instantánea de tu envío desde USA hasta Perú
+              Simula el costo total de tu envío desde Estados Unidos a Perú con criterios SUNAT aplicados para flete, aranceles e impuestos.
             </p>
           </div>
 
@@ -162,16 +130,7 @@ export default function ShippingCalculator() {
                       </Tooltip>
                     </TooltipProvider>
                   </Label>
-                  <Input
-                    id="weight"
-                    type="number"
-                    step="0.1"
-                    min="0.1"
-                    placeholder="2.5"
-                    value={weight}
-                    onChange={(e) => setWeight(e.target.value)}
-                    className="text-lg h-12 transition-all focus:ring-2 focus:ring-primary"
-                  />
+                  <Input id="weight" type="number" step="0.1" min="0.1" placeholder="2.5" value={weight} onChange={e => setWeight(e.target.value)} className="text-lg h-12 transition-all focus:ring-2 focus:ring-primary" />
                 </div>
 
                 {/* Declared Value */}
@@ -189,16 +148,7 @@ export default function ShippingCalculator() {
                       </Tooltip>
                     </TooltipProvider>
                   </Label>
-                  <Input
-                    id="declaredValue"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder="100.00"
-                    value={declaredValue}
-                    onChange={(e) => setDeclaredValue(e.target.value)}
-                    className="text-lg h-12 transition-all focus:ring-2 focus:ring-primary"
-                  />
+                  <Input id="declaredValue" type="number" step="0.01" min="0" placeholder="100.00" value={declaredValue} onChange={e => setDeclaredValue(e.target.value)} className="text-lg h-12 transition-all focus:ring-2 focus:ring-primary" />
                 </div>
 
                 {/* Delivery Type */}
@@ -223,8 +173,7 @@ export default function ShippingCalculator() {
                 </div>
 
                 {/* City Selector */}
-                {deliveryType === 'delivery' && (
-                  <div className="space-y-2 animate-fade-in">
+                {deliveryType === 'delivery' && <div className="space-y-2 animate-fade-in">
                     <Label htmlFor="city" className="text-base font-medium">Ciudad de destino</Label>
                     <Select value={deliveryCity} onValueChange={setDeliveryCity}>
                       <SelectTrigger className="h-12">
@@ -232,28 +181,19 @@ export default function ShippingCalculator() {
                       </SelectTrigger>
                       <SelectContent>
                         <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">RUTA 30 - Lima</div>
-                        {TARIFF_CONFIG.cityRoutes.route30.map((city) => (
-                          <SelectItem key={city} value={city}>{city}</SelectItem>
-                        ))}
+                        {TARIFF_CONFIG.cityRoutes.route30.map(city => <SelectItem key={city} value={city}>{city}</SelectItem>)}
                         <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground mt-2">RUTA 40 - Nacional</div>
-                        {TARIFF_CONFIG.cityRoutes.route40.map((city) => (
-                          <SelectItem key={city} value={city}>{city}</SelectItem>
-                        ))}
+                        {TARIFF_CONFIG.cityRoutes.route40.map(city => <SelectItem key={city} value={city}>{city}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                  </div>
-                )}
+                  </div>}
 
                 {/* Additional Services */}
                 <div className="space-y-4 pt-2">
                   <Label className="text-base font-medium">Servicios adicionales</Label>
                   
                   <div className="flex items-start space-x-3 border rounded-lg p-4 hover:bg-accent/50 hover:border-primary/50 transition-all">
-                    <Checkbox 
-                      id="guarantee" 
-                      checked={includeGuarantee}
-                      onCheckedChange={(checked) => setIncludeGuarantee(checked as boolean)}
-                    />
+                    <Checkbox id="guarantee" checked={includeGuarantee} onCheckedChange={checked => setIncludeGuarantee(checked as boolean)} />
                     <div className="flex-1">
                       <Label htmlFor="guarantee" className="flex items-center gap-2 cursor-pointer font-medium">
                         <Shield className="h-4 w-4 text-primary" />
@@ -270,8 +210,7 @@ export default function ShippingCalculator() {
 
             {/* Right Column - Results (3/5) */}
             <Card className="lg:col-span-3 p-6 md:p-8 space-y-6 shadow-xl border-primary/20 bg-card/50 backdrop-blur">
-              {!calculation ? (
-                <div className="flex flex-col items-center justify-center h-full min-h-[500px] text-center space-y-6">
+              {!calculation ? <div className="flex flex-col items-center justify-center h-full min-h-[500px] text-center space-y-6">
                   <div className="relative">
                     <Calculator className="h-20 w-20 text-muted-foreground/30 animate-pulse" />
                     <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-full" />
@@ -284,9 +223,7 @@ export default function ShippingCalculator() {
                       Completa los datos del paquete para ver tu cotización detallada en tiempo real
                     </p>
                   </div>
-                </div>
-              ) : (
-                <div className="space-y-6 animate-fade-in">
+                </div> : <div className="space-y-6 animate-fade-in">
                   {/* Summary Header */}
                   <div className="space-y-4 pb-6 border-b border-border/50">
                     <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-2">
@@ -360,8 +297,7 @@ export default function ShippingCalculator() {
                   </div>
 
                   {/* Government Charges */}
-                  {calculation.applies_taxes && (
-                    <div className="space-y-3 bg-accent/20 rounded-lg p-4">
+                  {calculation.applies_taxes && <div className="space-y-3 bg-accent/20 rounded-lg p-4">
                       <h3 className="font-semibold text-base flex items-center gap-2">
                         <Building2 className="h-5 w-5 text-primary" />
                         Cargos Gubernamentales
@@ -436,19 +372,16 @@ export default function ShippingCalculator() {
                           <span className="text-primary">${calculation.total_government_charges.toFixed(2)}</span>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    </div>}
 
                   {/* Additional Services */}
-                  {(calculation.guarantee_cost > 0 || calculation.delivery_cost > 0) && (
-                    <div className="space-y-3 bg-accent/20 rounded-lg p-4">
+                  {(calculation.guarantee_cost > 0 || calculation.delivery_cost > 0) && <div className="space-y-3 bg-accent/20 rounded-lg p-4">
                       <h3 className="font-semibold text-base flex items-center gap-2">
                         <Shield className="h-5 w-5 text-primary" />
                         Servicios Adicionales
                       </h3>
                       <div className="space-y-2.5">
-                        {calculation.guarantee_cost > 0 && (
-                          <div className="flex justify-between items-center text-sm">
+                        {calculation.guarantee_cost > 0 && <div className="flex justify-between items-center text-sm">
                             <span className="text-muted-foreground flex items-center gap-1.5">
                               Garantía
                               <TooltipProvider>
@@ -463,10 +396,8 @@ export default function ShippingCalculator() {
                               </TooltipProvider>
                             </span>
                             <span className="font-semibold">${calculation.guarantee_cost.toFixed(2)}</span>
-                          </div>
-                        )}
-                        {calculation.delivery_cost > 0 && (
-                          <div className="flex justify-between items-center text-sm">
+                          </div>}
+                        {calculation.delivery_cost > 0 && <div className="flex justify-between items-center text-sm">
                             <span className="text-muted-foreground flex items-center gap-1.5">
                               Envío domicilio
                               <TooltipProvider>
@@ -481,15 +412,13 @@ export default function ShippingCalculator() {
                               </TooltipProvider>
                             </span>
                             <span className="font-semibold">${calculation.delivery_cost.toFixed(2)}</span>
-                          </div>
-                        )}
+                          </div>}
                         <div className="flex justify-between items-center pt-2 border-t font-semibold text-base">
                           <span>Subtotal</span>
                           <span className="text-primary">${calculation.total_additional_services.toFixed(2)}</span>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    </div>}
 
                   {/* Final Total */}
                   <div className="pt-4 space-y-5">
@@ -519,31 +448,18 @@ export default function ShippingCalculator() {
                         Enviar cotización por correo
                       </Label>
                       <div className="flex gap-2">
-                        <Input
-                          id="email"
-                          type="email"
-                          placeholder="tu@email.com"
-                          value={customerEmail}
-                          onChange={(e) => setCustomerEmail(e.target.value)}
-                          className="flex-1"
-                        />
-                        <Button 
-                          onClick={handleSendEmail}
-                          disabled={isSendingEmail || !customerEmail}
-                          className="px-6"
-                        >
+                        <Input id="email" type="email" placeholder="tu@email.com" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)} className="flex-1" />
+                        <Button onClick={handleSendEmail} disabled={isSendingEmail || !customerEmail} className="px-6">
                           <Mail className="h-4 w-4 mr-2" />
                           {isSendingEmail ? "Enviando..." : "Enviar"}
                         </Button>
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
+                </div>}
             </Card>
           </div>
         </div>
       </div>
-    </TooltipProvider>
-  );
+    </TooltipProvider>;
 }
