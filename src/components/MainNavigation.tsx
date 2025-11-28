@@ -119,48 +119,54 @@ export function MainNavigation() {
             <Button 
               variant="ghost" 
               onClick={() => navigate('/cliente/dashboard')}
-              className={`text-sm font-medium h-10 px-4 ${isActive('/cliente/dashboard') ? 'text-primary' : ''}`}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/cliente/dashboard') ? 'text-primary' : ''}`}
             >
+              <Package className="h-4 w-4 transition-transform group-hover:rotate-12" />
               Casillero
             </Button>
 
             <Button 
               variant="ghost" 
               onClick={() => navigate('/cliente/shopping-requests')}
-              className={`text-sm font-medium h-10 px-4 ${isActive('/cliente/shopping-requests') ? 'text-primary' : ''}`}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/cliente/shopping-requests') ? 'text-primary' : ''}`}
             >
+              <ShoppingBag className="h-4 w-4 transition-transform group-hover:rotate-12" />
               Personal Shopper
             </Button>
 
             <Button 
               variant="ghost" 
               onClick={() => navigate('/traveler/dashboard')}
-              className={`text-sm font-medium h-10 px-4 ${isActive('/traveler/dashboard') ? 'text-primary' : ''}`}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/traveler/dashboard') ? 'text-primary' : ''}`}
             >
+              <Plane className="h-4 w-4 transition-transform group-hover:rotate-12" />
               Viajero
             </Button>
 
             <Button 
               variant="ghost" 
               onClick={() => navigate('/b2b/dashboard')}
-              className={`text-sm font-medium h-10 px-4 ${isActive('/b2b/dashboard') ? 'text-primary' : ''}`}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/b2b/dashboard') ? 'text-primary' : ''}`}
             >
+              <Building2 className="h-4 w-4 transition-transform group-hover:rotate-12" />
               B2B
             </Button>
 
             <Button 
               variant="ghost" 
               onClick={() => navigate('/shop')}
-              className={`text-sm font-medium h-10 px-4 ${isActive('/shop') ? 'text-primary' : ''}`}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/shop') ? 'text-primary' : ''}`}
             >
+              <Store className="h-4 w-4 transition-transform group-hover:rotate-12" />
               Tienda
             </Button>
 
             <Button 
               variant="ghost" 
               onClick={() => navigate('/calculator')}
-              className={`text-sm font-medium h-10 px-4 ${isActive('/calculator') ? 'text-primary' : ''}`}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/calculator') ? 'text-primary' : ''}`}
             >
+              <Calculator className="h-4 w-4 transition-transform group-hover:rotate-12" />
               Cotizador
             </Button>
           </div>
@@ -217,7 +223,7 @@ export function MainNavigation() {
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] sm:w-[350px] p-0">
+              <SheetContent side="right" className="w-full p-0">
                 <SheetHeader className="p-6 pb-4 border-b">
                   <SheetTitle>
                     <img src={logoFull} alt="Boxifly" className="h-8" />
@@ -226,18 +232,20 @@ export function MainNavigation() {
                 
                 <div className="flex flex-col h-[calc(100vh-80px)] overflow-y-auto">
                   {/* Lista vertical de todos los ítems */}
-                  <div className="p-4 space-y-2">
+                  <div className="p-6 space-y-3">
                     <button
                       onClick={() => {
                         navigate('/cliente/dashboard');
                         setMobileOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
-                        isActive('/cliente/dashboard') ? 'text-primary bg-primary/5' : ''
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                        isActive('/cliente/dashboard') ? 'text-primary bg-primary/10' : ''
                       }`}
                     >
-                      <Package className="h-5 w-5" />
-                      Casillero
+                      <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                        <Package className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
+                      </div>
+                      <span>Casillero</span>
                     </button>
 
                     <button
@@ -245,12 +253,14 @@ export function MainNavigation() {
                         navigate('/cliente/shopping-requests');
                         setMobileOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
-                        isActive('/cliente/shopping-requests') ? 'text-primary bg-primary/5' : ''
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                        isActive('/cliente/shopping-requests') ? 'text-primary bg-primary/10' : ''
                       }`}
                     >
-                      <ShoppingBag className="h-5 w-5" />
-                      Personal Shopper
+                      <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                        <ShoppingBag className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
+                      </div>
+                      <span>Personal Shopper</span>
                     </button>
 
                     <button
@@ -258,12 +268,14 @@ export function MainNavigation() {
                         navigate('/traveler/dashboard');
                         setMobileOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
-                        isActive('/traveler/dashboard') ? 'text-primary bg-primary/5' : ''
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                        isActive('/traveler/dashboard') ? 'text-primary bg-primary/10' : ''
                       }`}
                     >
-                      <Plane className="h-5 w-5" />
-                      Viajero
+                      <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                        <Plane className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
+                      </div>
+                      <span>Viajero</span>
                     </button>
 
                     <button
@@ -271,12 +283,14 @@ export function MainNavigation() {
                         navigate('/b2b/dashboard');
                         setMobileOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
-                        isActive('/b2b/dashboard') ? 'text-primary bg-primary/5' : ''
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                        isActive('/b2b/dashboard') ? 'text-primary bg-primary/10' : ''
                       }`}
                     >
-                      <Building2 className="h-5 w-5" />
-                      B2B
+                      <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                        <Building2 className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
+                      </div>
+                      <span>B2B</span>
                     </button>
 
                     <button
@@ -284,12 +298,14 @@ export function MainNavigation() {
                         navigate('/shop');
                         setMobileOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
-                        isActive('/shop') ? 'text-primary bg-primary/5' : ''
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                        isActive('/shop') ? 'text-primary bg-primary/10' : ''
                       }`}
                     >
-                      <Store className="h-5 w-5" />
-                      Tienda
+                      <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                        <Store className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
+                      </div>
+                      <span>Tienda</span>
                     </button>
 
                     <button
@@ -297,12 +313,14 @@ export function MainNavigation() {
                         navigate('/calculator');
                         setMobileOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
-                        isActive('/calculator') ? 'text-primary bg-primary/5' : ''
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                        isActive('/calculator') ? 'text-primary bg-primary/10' : ''
                       }`}
                     >
-                      <Calculator className="h-5 w-5" />
-                      Cotizador
+                      <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                        <Calculator className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
+                      </div>
+                      <span>Cotizador</span>
                     </button>
                     
                     {user ? (
