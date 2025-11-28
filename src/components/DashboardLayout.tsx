@@ -10,8 +10,6 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { VIPBadge } from './VIPBadge';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { useBreadcrumbs } from '@/hooks/useBreadcrumbs';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -20,7 +18,6 @@ interface DashboardLayoutProps {
 
 const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
   const { user, userRole, signOut } = useAuth();
-  const breadcrumbs = useBreadcrumbs();
 
   // Fetch user VIP tier
   const { data: profile } = useQuery({
@@ -117,13 +114,6 @@ const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
 
           {/* Main Content */}
           <main className="flex-1 container mx-auto px-4 py-6 md:py-8">
-            {/* Breadcrumbs */}
-            {breadcrumbs.length > 0 && (
-              <div className="mb-6">
-                <Breadcrumbs items={breadcrumbs} />
-              </div>
-            )}
-            
             {children}
           </main>
         </div>
