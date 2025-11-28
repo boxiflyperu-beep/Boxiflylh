@@ -116,7 +116,7 @@ const Landing = () => {
                 size="lg" 
                 variant="ghost"
                 className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white hover-scale-sm text-base sm:text-lg px-6 sm:px-10 py-5 sm:py-6 h-auto backdrop-blur-sm w-full sm:w-auto transition-all"
-                onClick={() => document.getElementById('calculadora')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => navigate('/tariffs')}
               >
                 Ver tarifas
               </Button>

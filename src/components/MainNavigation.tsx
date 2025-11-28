@@ -109,8 +109,8 @@ export function MainNavigation() {
             <img 
               src={logoFull} 
               alt="Boxifly" 
-              className="w-20 md:w-36 h-auto object-contain"
-              style={{ minWidth: '80px', maxWidth: '160px' }}
+              className="w-20 md:w-28 h-auto object-contain"
+              style={{ minWidth: '80px', maxWidth: '120px' }}
             />
           </button>
 
