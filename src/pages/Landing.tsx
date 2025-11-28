@@ -61,8 +61,8 @@ const Landing = () => {
     const weight = parseFloat(calcWeight);
     const value = parseFloat(calcValue);
     
-    // Usar las tarifas Aeropost hardcodeadas
-    const result = await calculatePackageTariff(weight, null, value, 'pickup');
+    // Usar las tarifas Boxifly
+    const result = await calculatePackageTariff(weight, value, 'pickup', '', true, false);
     if (result) {
       setCalculation(result);
     }
@@ -298,11 +298,11 @@ const Landing = () => {
                       <div className="space-y-3 text-left bg-muted/30 rounded-xl p-6">
                         <div className="flex justify-between text-sm">
                           <span className="text-muted-foreground">Valor Declarado</span>
-                          <span className="font-semibold">${calculation.declared_value.toFixed(2)}</span>
+                          <span className="font-semibold">${calculation.declaredValue.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-muted-foreground">Transporte</span>
-                          <span className="font-semibold">${calculation.transport_cost.toFixed(2)}</span>
+                          <span className="font-semibold">${calculation.freight_cost.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-muted-foreground">Manejo Aduanal</span>
