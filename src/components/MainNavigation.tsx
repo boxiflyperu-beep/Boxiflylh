@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Menu, Package, Building2, Plane, ShoppingBag, ChevronRight, User, LogOut, ShoppingCart as ShoppingCartIcon } from 'lucide-react';
+import { Menu, Package, Building2, Plane, ShoppingBag, ChevronRight, User, LogOut, ShoppingCart as ShoppingCartIcon, Store, Calculator, LogIn } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import logoFull from '@/assets/logo-boxifly-full.png';
@@ -232,10 +232,11 @@ export function MainNavigation() {
                         navigate('/cliente/dashboard');
                         setMobileOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
                         isActive('/cliente/dashboard') ? 'text-primary bg-primary/5' : ''
                       }`}
                     >
+                      <Package className="h-5 w-5" />
                       Casillero
                     </button>
 
@@ -244,10 +245,11 @@ export function MainNavigation() {
                         navigate('/cliente/shopping-requests');
                         setMobileOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
                         isActive('/cliente/shopping-requests') ? 'text-primary bg-primary/5' : ''
                       }`}
                     >
+                      <ShoppingBag className="h-5 w-5" />
                       Personal Shopper
                     </button>
 
@@ -256,10 +258,11 @@ export function MainNavigation() {
                         navigate('/traveler/dashboard');
                         setMobileOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
                         isActive('/traveler/dashboard') ? 'text-primary bg-primary/5' : ''
                       }`}
                     >
+                      <Plane className="h-5 w-5" />
                       Viajero
                     </button>
 
@@ -268,10 +271,11 @@ export function MainNavigation() {
                         navigate('/b2b/dashboard');
                         setMobileOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
                         isActive('/b2b/dashboard') ? 'text-primary bg-primary/5' : ''
                       }`}
                     >
+                      <Building2 className="h-5 w-5" />
                       B2B
                     </button>
 
@@ -280,10 +284,11 @@ export function MainNavigation() {
                         navigate('/shop');
                         setMobileOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
                         isActive('/shop') ? 'text-primary bg-primary/5' : ''
                       }`}
                     >
+                      <Store className="h-5 w-5" />
                       Tienda
                     </button>
 
@@ -292,10 +297,11 @@ export function MainNavigation() {
                         navigate('/calculator');
                         setMobileOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                      className={`w-full flex items-center gap-3 text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
                         isActive('/calculator') ? 'text-primary bg-primary/5' : ''
                       }`}
                     >
+                      <Calculator className="h-5 w-5" />
                       Cotizador
                     </button>
                     
@@ -343,6 +349,7 @@ export function MainNavigation() {
                         className="w-full"
                         size="lg"
                       >
+                        <LogIn className="h-4 w-4 mr-2" />
                         Iniciar Sesión
                       </Button>
                     )}
