@@ -126,7 +126,7 @@ const CustomerDashboard = () => {
         <Button 
           variant="outline" 
           size="lg"
-          onClick={() => navigate('/customer/shopping-requests')}
+          onClick={() => navigate('/cliente/shopping-requests')}
         >
           <Package className="mr-2 h-5 w-5" />
           Compras por Encargo
@@ -134,7 +134,7 @@ const CustomerDashboard = () => {
         <Button 
           variant="outline" 
           size="lg"
-          onClick={() => navigate('/customer/loyalty-points')}
+          onClick={() => navigate('/cliente/loyalty-points')}
           className="border-primary/20 hover:bg-primary/10"
         >
           <Gift className="mr-2 h-5 w-5" />
@@ -143,7 +143,7 @@ const CustomerDashboard = () => {
         <Button 
           variant="outline" 
           size="lg"
-          onClick={() => navigate('/customer/disputes')}
+          onClick={() => navigate('/cliente/disputes')}
         >
           <AlertCircle className="mr-2 h-5 w-5" />
           Mis Disputas
@@ -151,7 +151,7 @@ const CustomerDashboard = () => {
         <Button 
           variant="outline" 
           size="lg"
-          onClick={() => navigate('/customer/referrals')}
+          onClick={() => navigate('/cliente/referrals')}
         >
           <Package className="mr-2 h-5 w-5" />
           Programa de Referidos

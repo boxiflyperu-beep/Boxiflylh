@@ -60,7 +60,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
             label: "Principal",
             items: [
               { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-              { title: "Mi Perfil", url: "/customer/profile", icon: User },
+              { title: "Mi Perfil", url: "/cliente/profile", icon: User },
             ]
           },
           {
@@ -68,7 +68,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
             items: [
               { title: "Nueva Pre-alerta", url: "/new-prealert", icon: FileText },
               { title: "Mis Paquetes", url: "/dashboard", icon: Package },
-              { title: "Disputas", url: "/customer/disputes", icon: AlertCircle },
+              { title: "Disputas", url: "/cliente/disputes", icon: AlertCircle },
             ]
           },
           {
@@ -76,15 +76,15 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
             items: [
               { title: "Tienda", url: "/shop", icon: ShoppingBag },
               { title: "Mis Pedidos", url: "/my-orders", icon: ShoppingCart },
-              { title: "Shopping Requests", url: "/customer/shopping-requests", icon: ShoppingCart },
+              { title: "Shopping Requests", url: "/cliente/shopping-requests", icon: ShoppingCart },
             ]
           },
           {
             label: "Recompensas",
             items: [
-              { title: "Mis Puntos", url: "/customer/loyalty-points", icon: Star },
-              { title: "Beneficios VIP", url: "/customer/vip-benefits", icon: Award },
-              { title: "Referidos", url: "/customer/referrals", icon: Gift },
+              { title: "Mis Puntos", url: "/cliente/loyalty-points", icon: Star },
+              { title: "Beneficios VIP", url: "/cliente/vip-benefits", icon: Award },
+              { title: "Referidos", url: "/cliente/referrals", icon: Gift },
             ]
           }
         ];

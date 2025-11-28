@@ -29,7 +29,7 @@ const services = [
     title: 'Casillero',
     description: 'Tu dirección en Miami para compras online',
     icon: Package,
-    path: '/calculator'
+    path: '/cliente/dashboard'
   },
   {
     title: 'Aliado Comercial B2B',
@@ -47,7 +47,7 @@ const services = [
     title: 'Personal Shopper',
     description: 'Compras asistidas en USA',
     icon: ShoppingBag,
-    path: '/customer/shopping-requests'
+    path: '/cliente/shopping-requests'
   }
 ];
 
@@ -204,7 +204,7 @@ export function MainNavigation() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
-                    <DropdownMenuItem onClick={() => navigate('/customer/dashboard')}>
+                    <DropdownMenuItem onClick={() => navigate('/cliente/dashboard')}>
                       <User className="h-4 w-4 mr-2" />
                       Mi Cuenta
                     </DropdownMenuItem>
@@ -335,7 +335,7 @@ export function MainNavigation() {
                       <>
                         <button
                           onClick={() => {
-                            navigate('/customer/dashboard');
+                            navigate('/cliente/dashboard');
                             setMobileOpen(false);
                           }}
                           className="w-full text-left px-2 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
