@@ -9,8 +9,16 @@ import {
   NavigationMenuList, 
   NavigationMenuTrigger 
 } from '@/components/ui/navigation-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Menu, Package, Building2, Plane, ShoppingBag, ChevronRight } from 'lucide-react';
+import { Menu, Package, Building2, Plane, ShoppingBag, ChevronRight, User, LogOut, ShoppingCart as ShoppingCartIcon } from 'lucide-react';
+import { useAuth } from '@/lib/auth';
 import logoFull from '@/assets/logo-boxifly-full.png';
 
 const services = [
@@ -43,6 +51,7 @@ const services = [
 export function MainNavigation() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -64,7 +73,7 @@ export function MainNavigation() {
     >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
+          {/* Logo - Tamaños optimizados */}
           <button 
             onClick={() => navigate('/landing')} 
             className="flex items-center focus:outline-none hover:opacity-80 transition-opacity"
@@ -72,7 +81,8 @@ export function MainNavigation() {
             <img 
               src={logoFull} 
               alt="Boxifly" 
-              className="h-9 md:h-14 w-auto object-contain"
+              className="w-20 md:w-36 h-auto object-contain"
+              style={{ minWidth: '80px', maxWidth: '160px' }}
             />
           </button>
 
@@ -150,13 +160,39 @@ export function MainNavigation() {
             </Button>
 
             <div className="ml-2 flex items-center gap-2">
-              <Button 
-                variant="outline" 
-                onClick={() => navigate('/auth')}
-                className="text-sm font-medium h-10 px-5"
-              >
-                Iniciar Sesión
-              </Button>
+              {user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" className="text-sm font-medium h-10 px-4">
+                      <User className="h-4 w-4 mr-2" />
+                      Mi Cuenta
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem onClick={() => navigate('/customer/dashboard')}>
+                      <User className="h-4 w-4 mr-2" />
+                      Mi Cuenta
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/my-orders')}>
+                      <ShoppingCartIcon className="h-4 w-4 mr-2" />
+                      Mis Pedidos
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={signOut} className="text-destructive">
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Cerrar Sesión
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button 
+                  variant="outline" 
+                  onClick={() => navigate('/auth')}
+                  className="text-sm font-medium h-10 px-5"
+                >
+                  Iniciar Sesión
+                </Button>
+              )}
             </div>
           </div>
 
@@ -259,16 +295,54 @@ export function MainNavigation() {
                     >
                       FAQ
                     </button>
-                    <Button 
-                      onClick={() => {
-                        navigate('/auth');
-                        setMobileOpen(false);
-                      }}
-                      className="w-full mt-4"
-                      size="lg"
-                    >
-                      Iniciar Sesión
-                    </Button>
+                    
+                    {user ? (
+                      <>
+                        <button
+                          onClick={() => {
+                            navigate('/customer/dashboard');
+                            setMobileOpen(false);
+                          }}
+                          className="w-full text-left px-2 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
+                        >
+                          <User className="h-4 w-4 inline mr-2" />
+                          Mi Cuenta
+                        </button>
+                        <button
+                          onClick={() => {
+                            navigate('/my-orders');
+                            setMobileOpen(false);
+                          }}
+                          className="w-full text-left px-2 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
+                        >
+                          <ShoppingCartIcon className="h-4 w-4 inline mr-2" />
+                          Mis Pedidos
+                        </button>
+                        <Button 
+                          onClick={() => {
+                            signOut();
+                            setMobileOpen(false);
+                          }}
+                          variant="destructive"
+                          className="w-full mt-4"
+                          size="lg"
+                        >
+                          <LogOut className="h-4 w-4 mr-2" />
+                          Cerrar Sesión
+                        </Button>
+                      </>
+                    ) : (
+                      <Button 
+                        onClick={() => {
+                          navigate('/auth');
+                          setMobileOpen(false);
+                        }}
+                        className="w-full mt-4"
+                        size="lg"
+                      >
+                        Iniciar Sesión
+                      </Button>
+                    )}
                   </div>
                 </div>
               </SheetContent>
