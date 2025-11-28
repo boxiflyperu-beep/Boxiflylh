@@ -110,7 +110,7 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
 
       {/* Search and Cart Section */}
       <div className="container mx-auto px-3 md:px-4">
-        <div className="flex h-14 md:h-16 items-center justify-between gap-2 md:gap-4">
+        <div className="flex h-12 md:h-14 items-center justify-between gap-2 md:gap-4">
 
           {/* Desktop Search Bar with Autocomplete */}
           <div className="hidden md:flex flex-1 max-w-2xl" ref={searchRef}>
@@ -251,7 +251,7 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
         </div>
 
         {/* Mobile Search with Cart */}
-        <div className="md:hidden pb-3 flex items-center gap-2" ref={searchRef}>
+        <div className="md:hidden pb-2 flex items-center gap-2" ref={searchRef}>
           <form onSubmit={handleSearchSubmit} className="flex-1">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
