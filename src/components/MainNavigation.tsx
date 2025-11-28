@@ -115,45 +115,38 @@ export function MainNavigation() {
           </button>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1 xl:gap-2">
-            {/* Servicios Dropdown */}
-            <NavigationMenu>
-              <NavigationMenuList>
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger className="text-sm font-medium hover:text-primary transition-colors h-10 px-4">
-                    Servicios
-                  </NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <div className="w-[400px] p-4 bg-white shadow-xl rounded-lg">
-                      <div className="grid gap-3">
-                        {services.map((service) => (
-                          <button
-                            key={service.path}
-                            onClick={() => {
-                              navigate(service.path);
-                            }}
-                            className="flex items-start gap-3 p-3 rounded-lg hover:bg-primary/5 transition-colors text-left group"
-                          >
-                            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
-                              <service.icon className="w-5 h-5 text-primary" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="font-semibold text-sm text-foreground mb-0.5 group-hover:text-primary transition-colors">
-                                {service.title}
-                              </div>
-                              <div className="text-xs text-muted-foreground leading-relaxed">
-                                {service.description}
-                              </div>
-                            </div>
-                            <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-              </NavigationMenuList>
-            </NavigationMenu>
+          <div className="hidden lg:flex items-center gap-1 xl:gap-4 flex-1 justify-center">
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate('/cliente/dashboard')}
+              className={`text-sm font-medium h-10 px-4 ${isActive('/cliente/dashboard') ? 'text-primary' : ''}`}
+            >
+              Casillero
+            </Button>
+
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate('/cliente/shopping-requests')}
+              className={`text-sm font-medium h-10 px-4 ${isActive('/cliente/shopping-requests') ? 'text-primary' : ''}`}
+            >
+              Personal Shopper
+            </Button>
+
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate('/traveler/dashboard')}
+              className={`text-sm font-medium h-10 px-4 ${isActive('/traveler/dashboard') ? 'text-primary' : ''}`}
+            >
+              Viajero
+            </Button>
+
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate('/b2b/dashboard')}
+              className={`text-sm font-medium h-10 px-4 ${isActive('/b2b/dashboard') ? 'text-primary' : ''}`}
+            >
+              B2B
+            </Button>
 
             <Button 
               variant="ghost" 
@@ -170,24 +163,10 @@ export function MainNavigation() {
             >
               Cotizador
             </Button>
+          </div>
 
-            <Button 
-              variant="ghost" 
-              onClick={() => navigate('/landing#contacto')}
-              className="text-sm font-medium h-10 px-4"
-            >
-              Contacto
-            </Button>
-
-            <Button 
-              variant="ghost" 
-              onClick={() => navigate('/landing#faq')}
-              className="text-sm font-medium h-10 px-4"
-            >
-              FAQ
-            </Button>
-
-            <div className="ml-2 flex items-center gap-2">
+          {/* Desktop Auth Section */}
+          <div className="hidden lg:flex items-center gap-2">
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -229,7 +208,6 @@ export function MainNavigation() {
                 </Button>
               )}
             </div>
-          </div>
 
           {/* Mobile Menu */}
           <div className="lg:hidden">
@@ -247,88 +225,78 @@ export function MainNavigation() {
                 </SheetHeader>
                 
                 <div className="flex flex-col h-[calc(100vh-80px)] overflow-y-auto">
-                  {/* Servicios principales primero */}
+                  {/* Lista vertical de todos los ítems */}
                   <div className="p-4 space-y-2">
-                    <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-                      Servicios
-                    </div>
-                    <Accordion type="single" collapsible className="w-full">
-                      <AccordionItem value="servicios" className="border-none">
-                        <AccordionTrigger className="text-sm font-medium hover:no-underline py-3 px-2 hover:bg-muted/50 rounded-lg">
-                          Ver todos los servicios
-                        </AccordionTrigger>
-                        <AccordionContent className="pb-0 pt-2">
-                          <div className="space-y-1">
-                            {services.map((service) => (
-                              <button
-                                key={service.path}
-                                onClick={() => {
-                                  navigate(service.path);
-                                  setMobileOpen(false);
-                                }}
-                                className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-primary/5 transition-colors text-left"
-                              >
-                                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                                  <service.icon className="w-4 h-4 text-primary" />
-                                </div>
-                                <span className="text-sm font-medium">{service.title}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                    </Accordion>
+                    <button
+                      onClick={() => {
+                        navigate('/cliente/dashboard');
+                        setMobileOpen(false);
+                      }}
+                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                        isActive('/cliente/dashboard') ? 'text-primary bg-primary/5' : ''
+                      }`}
+                    >
+                      Casillero
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        navigate('/cliente/shopping-requests');
+                        setMobileOpen(false);
+                      }}
+                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                        isActive('/cliente/shopping-requests') ? 'text-primary bg-primary/5' : ''
+                      }`}
+                    >
+                      Personal Shopper
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        navigate('/traveler/dashboard');
+                        setMobileOpen(false);
+                      }}
+                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                        isActive('/traveler/dashboard') ? 'text-primary bg-primary/5' : ''
+                      }`}
+                    >
+                      Viajero
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        navigate('/b2b/dashboard');
+                        setMobileOpen(false);
+                      }}
+                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                        isActive('/b2b/dashboard') ? 'text-primary bg-primary/5' : ''
+                      }`}
+                    >
+                      B2B
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        navigate('/shop');
+                        setMobileOpen(false);
+                      }}
+                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                        isActive('/shop') ? 'text-primary bg-primary/5' : ''
+                      }`}
+                    >
+                      Tienda
+                    </button>
 
                     <button
                       onClick={() => {
                         navigate('/calculator');
                         setMobileOpen(false);
                       }}
-                      className={`w-full text-left px-2 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
+                      className={`w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
                         isActive('/calculator') ? 'text-primary bg-primary/5' : ''
                       }`}
                     >
                       Cotizador
-                    </button>
-                  </div>
-
-                  {/* Secundarios en medio */}
-                  <div className="px-4 py-2 space-y-2">
-                    <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-                      Compras
-                    </div>
-                    <button
-                      onClick={() => {
-                        navigate('/shop');
-                        setMobileOpen(false);
-                      }}
-                      className={`w-full text-left px-2 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors ${
-                        isActive('/shop') ? 'text-primary bg-primary/5' : ''
-                      }`}
-                    >
-                      Tienda
-                    </button>
-                  </div>
-
-                  {/* Información al final */}
-                  <div className="mt-auto border-t p-4 space-y-2">
-                    <button
-                      onClick={() => {
-                        navigate('/landing#contacto');
-                        setMobileOpen(false);
-                      }}
-                      className="w-full text-left px-2 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
-                    >
-                      Contacto
-                    </button>
-                    <button
-                      onClick={() => {
-                        navigate('/landing#faq');
-                        setMobileOpen(false);
-                      }}
-                      className="w-full text-left px-2 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
-                    >
-                      FAQ
                     </button>
                     
                     {user ? (
@@ -338,7 +306,7 @@ export function MainNavigation() {
                             navigate('/cliente/dashboard');
                             setMobileOpen(false);
                           }}
-                          className="w-full text-left px-2 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
+                          className="w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
                         >
                           <User className="h-4 w-4 inline mr-2" />
                           Mi Cuenta
@@ -348,7 +316,7 @@ export function MainNavigation() {
                             navigate('/my-orders');
                             setMobileOpen(false);
                           }}
-                          className="w-full text-left px-2 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
+                          className="w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
                         >
                           <ShoppingCartIcon className="h-4 w-4 inline mr-2" />
                           Mis Pedidos
@@ -372,7 +340,7 @@ export function MainNavigation() {
                           navigate('/auth');
                           setMobileOpen(false);
                         }}
-                        className="w-full mt-4"
+                        className="w-full"
                         size="lg"
                       >
                         Iniciar Sesión
