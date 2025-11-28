@@ -100,7 +100,7 @@ const Auth = () => {
                       <SelectValue placeholder="Selecciona tu tipo de cuenta" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="customer">Cliente B2C</SelectItem>
+                      <SelectItem value="customer">Cliente</SelectItem>
                       <SelectItem value="b2b">Aliado Comercial B2B</SelectItem>
                       <SelectItem value="traveler">Viajero</SelectItem>
                       <SelectItem value="shopper">Personal Shopper</SelectItem>
