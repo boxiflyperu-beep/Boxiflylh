@@ -250,9 +250,9 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
           </div>
         </div>
 
-        {/* Mobile Search */}
-        <div className="md:hidden pb-3" ref={searchRef}>
-          <form onSubmit={handleSearchSubmit}>
+        {/* Mobile Search with Cart */}
+        <div className="md:hidden pb-3 flex items-center gap-2" ref={searchRef}>
+          <form onSubmit={handleSearchSubmit} className="flex-1">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
               <Input
@@ -310,6 +310,26 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
               )}
             </div>
           </form>
+          
+          {/* Cart Button for Mobile - Next to Search */}
+          <div className="flex-shrink-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative h-10 w-10"
+              onClick={onCartOpen}
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {cartCount > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
+                >
+                  {cartCount}
+                </Badge>
+              )}
+            </Button>
+          </div>
         </div>
       </div>
 
