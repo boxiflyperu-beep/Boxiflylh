@@ -39,28 +39,11 @@ export interface TariffCalculation {
 }
 
 /**
- * Calcula la tarifa de transporte con tarifas realistas para pesos grandes
- * Según especificación: 2000 kg = $8,143.50
+ * Calcula la tarifa de transporte según especificación Boxifly
+ * Fórmula simple: $8.5 por kg
  */
-const calculateAeropostTransport = (weight: number): number => {
-  // Tarifas progresivas por rangos de peso
-  if (weight <= 0.5) return 7.50;
-  if (weight <= 1) return 15.25;
-  if (weight <= 2) return 24.50;
-  if (weight <= 5) return 45.00;
-  if (weight <= 10) return 85.00;
-  if (weight <= 20) return 165.00;
-  if (weight <= 50) return 400.00;
-  if (weight <= 100) return 780.00;
-  if (weight <= 200) return 1520.00;
-  if (weight <= 500) return 3750.00;
-  if (weight <= 1000) return 6200.00;
-  
-  // Para pesos mayores a 1000kg: tarifa base + $1.94 por kg adicional
-  // Esto da $8,143.50 para 2000 kg: $6200 + (1000 * $1.9435) = $8,143.50
-  const baseFor1000kg = 6200.00;
-  const additionalWeight = weight - 1000;
-  return baseFor1000kg + (additionalWeight * 1.9435);
+const calculateBoxiflyTransport = (weight: number): number => {
+  return weight * 8.5;
 };
 
 /**
@@ -87,10 +70,10 @@ const findRateInRange = (rates: any[], value: number, minKey: string, maxKey: st
 };
 
 /**
- * Calcula todas las tarifas del paquete con la fórmula estándar de Aeropost
+ * Calcula todas las tarifas del paquete con la fórmula Boxifly
  * FÓRMULA DE IMPUESTOS:
- * 1. CIF = Valor Declarado + Flete + Seguro
- * 2. Impuesto de Importación = CIF × 6%
+ * 1. CIF = Valor Declarado + Flete + Seguro (Combustible)
+ * 2. Impuesto de Importación (Ad Valorem) = CIF × 6%
  * 3. Base IGV = CIF + Impuesto de Importación
  * 4. IGV = Base IGV × 18%
  * 5. Total Impuestos = Impuesto Importación + IGV
@@ -102,22 +85,21 @@ export const calculatePackageTariff = async (
   deliveryType: string = 'pickup',
   includeGuarantee: boolean = true
 ): Promise<TariffCalculation | null> => {
-  if (weight <= 0) {
-    console.error('Peso inválido');
+  if (weight < 0.1) {
+    console.error('Peso mínimo es 0.1 kg');
     return null;
   }
 
   // 1. CARGOS DE TRANSPORTE
-  const transportCost = calculateAeropostTransport(weight);
-  const fuelCost = 0.00; // Placeholder para futuras implementaciones
+  const transportCost = calculateBoxiflyTransport(weight); // $8.5 por kg
+  const fuelCost = 0.00; // Combustible en $0 por ahora
   const customsHandlingCost = calculateCustomsHandling(); // $14.50 fijo
 
-  // 2. Cálculo del Valor CIF (Valor Declarado + Flete + Seguro)
-  const insuranceCost = 0.00; // Seguro en $0 por defecto
-  const cifValue = declaredValue + transportCost + insuranceCost;
+  // 2. Cálculo del Valor CIF (Valor Declarado + Flete + Combustible)
+  const cifValue = declaredValue + transportCost + fuelCost;
 
-  // 3. Cálculo de Impuestos según fórmula estándar
-  // Paso 1: Impuesto de Importación = CIF × 6%
+  // 3. Cálculo de Impuestos según fórmula SUNAT
+  // Paso 1: Impuesto de Importación (Ad Valorem) = CIF × 6%
   const importTax = cifValue * 0.06;
   
   // Paso 2: Base IGV = CIF + Impuesto de Importación
@@ -148,7 +130,7 @@ export const calculatePackageTariff = async (
     declared_value: parseFloat(declaredValue.toFixed(2)),
     calculation_details: {
       weight: weight,
-      cif_calculation: `${declaredValue.toFixed(2)} + ${transportCost.toFixed(2)} + ${insuranceCost.toFixed(2)}`,
+      cif_calculation: `${declaredValue.toFixed(2)} + ${transportCost.toFixed(2)} + ${fuelCost.toFixed(2)}`,
       import_tax_rate: 6,
       igv_base: parseFloat(igvBase.toFixed(2)),
       igv_rate: 18,
