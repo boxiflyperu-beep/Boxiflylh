@@ -133,14 +133,14 @@ export default function ShippingCalculator() {
               <div className="space-y-3">
                 <Label className="text-sm font-medium">Tipo de entrega</Label>
                 <RadioGroup value={deliveryType} onValueChange={(value: 'pickup' | 'delivery') => setDeliveryType(value)} className="space-y-2">
-                  <div className="flex items-center space-x-3 border rounded-lg p-3 hover:bg-accent/50 transition-colors cursor-pointer">
+                  <div className="flex items-center space-x-3 border rounded-lg p-3 hover:shadow-md transition-shadow duration-200 cursor-pointer">
                     <RadioGroupItem value="pickup" id="pickup" />
                     <Label htmlFor="pickup" className="flex items-center gap-2 cursor-pointer flex-1 font-normal">
                       <Building2 className="h-4 w-4 text-primary" />
                       Retiro en oficina
                     </Label>
                   </div>
-                  <div className="flex items-center space-x-3 border rounded-lg p-3 hover:bg-accent/50 transition-colors cursor-pointer">
+                  <div className="flex items-center space-x-3 border rounded-lg p-3 hover:shadow-md transition-shadow duration-200 cursor-pointer">
                     <RadioGroupItem value="delivery" id="delivery" />
                     <Label htmlFor="delivery" className="flex items-center gap-2 cursor-pointer flex-1 font-normal">
                       <Truck className="h-4 w-4 text-primary" />
