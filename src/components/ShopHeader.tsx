@@ -1,15 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingCart, User, X, Package, TrendingUp } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Search, ShoppingCart, X, Package, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { useCart } from "@/hooks/useCart";
-import { useAuth } from "@/lib/auth";
-import logoFull from "@/assets/logo-boxifly-full.png";
 
 interface ShopHeaderProps {
   onSearch?: (query: string) => void;
@@ -19,9 +17,7 @@ interface ShopHeaderProps {
 }
 
 export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen }: ShopHeaderProps) {
-  const navigate = useNavigate();
   const { cartCount } = useCart();
-  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -102,8 +98,8 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b animate-fade-in">
-      {/* Top Bar - Promoción - Más compacto en móvil */}
+    <header className="bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b animate-fade-in">
+      {/* Top Bar - Promoción */}
       <div className="bg-primary text-primary-foreground hidden md:block">
         <div className="container mx-auto px-4 py-2">
           <p className="text-center text-sm font-medium">
@@ -112,16 +108,12 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
         </div>
       </div>
 
-      {/* Main Navigation */}
+      {/* Search and Cart Section */}
       <div className="container mx-auto px-3 md:px-4">
         <div className="flex h-14 md:h-16 items-center justify-between gap-2 md:gap-4">
-          {/* Logo - Más pequeño en móvil */}
-          <Link to="/landing" className="flex items-center transition-transform hover:scale-105 shrink-0">
-            <img src={logoFull} alt="Boxifly" className="h-8 md:h-16" />
-          </Link>
 
           {/* Desktop Search Bar with Autocomplete */}
-          <div className="hidden md:flex flex-1 max-w-xl mx-4" ref={searchRef}>
+          <div className="hidden md:flex flex-1 max-w-2xl" ref={searchRef}>
             <form onSubmit={handleSearchSubmit} className="w-full">
               <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
@@ -237,20 +229,8 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
             </form>
           </div>
 
-          {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-2">
-            {user ? (
-              <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
-                <User className="h-4 w-4 mr-2" />
-                Mi cuenta
-              </Button>
-            ) : (
-              <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
-                <User className="h-4 w-4 mr-2" />
-                Ingresar
-              </Button>
-            )}
-
+          {/* Cart Button - Visible on Desktop and Mobile */}
+          <div className="flex items-center">
             <Button
               variant="ghost"
               size="sm"
@@ -268,29 +248,9 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
               )}
             </Button>
           </div>
-
-          {/* Mobile Actions - Solo carrito, sin usuario */}
-          <div className="flex md:hidden items-center">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="relative"
-              onClick={onCartOpen}
-            >
-              <ShoppingCart className="h-5 w-5" />
-              {cartCount > 0 && (
-                <Badge
-                  variant="destructive"
-                  className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
-                >
-                  {cartCount}
-                </Badge>
-              )}
-            </Button>
-          </div>
         </div>
 
-        {/* Mobile Search - Mejorado con sugerencias */}
+        {/* Mobile Search */}
         <div className="md:hidden pb-3" ref={searchRef}>
           <form onSubmit={handleSearchSubmit}>
             <div className="relative">
