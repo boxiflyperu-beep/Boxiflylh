@@ -2,10 +2,12 @@ import { AlertTriangle, Shield, FileWarning, Package, Info } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { MainNavigation } from "@/components/MainNavigation";
 
 const RestrictedProducts = () => {
   return (
     <div className="min-h-screen bg-background">
+      <MainNavigation />
       <div className="container mx-auto px-4 py-8 md:py-12">
         {/* Header */}
         <div className="mb-8 md:mb-12 text-center">

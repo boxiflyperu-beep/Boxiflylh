@@ -25,6 +25,7 @@ import logoFull from '@/assets/logo-boxifly-full.png';
 import { TestimonialsSection } from '@/components/TestimonialsSection';
 import { GuaranteeSection } from '@/components/GuaranteeSection';
 import { ChatWidget } from '@/components/ChatWidget';
+import { MainNavigation } from '@/components/MainNavigation';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { useAuth } from '@/lib/auth';
 import { calculatePackageTariff, type TariffCalculation } from '@/lib/tariffCalculator';
@@ -78,35 +79,8 @@ const Landing = () => {
     <>
       <ChatWidget />
       <div className="min-h-screen bg-background">
-      {/* Navbar */}
-      <nav className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50 animate-fade-in">
-        <div className="container mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
-          <img src={logoFull} alt="Boxifly" className="h-8 md:h-10" />
-          
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-4 xl:gap-6">
-            <a href="#como-funciona" className="text-sm hover:text-primary transition-colors">Cómo funciona</a>
-            <a href="#calculadora" className="text-sm hover:text-primary transition-colors">Calculadora</a>
-            <a href="#beneficios" className="text-sm hover:text-primary transition-colors">Beneficios</a>
-            <a href="#testimonios" className="text-sm hover:text-primary transition-colors">Testimonios</a>
-            <a href="#faq" className="text-sm hover:text-primary transition-colors">FAQ</a>
-            <Button variant="ghost" onClick={() => navigate('/shop')} size="sm">Tienda</Button>
-            <Button variant="ghost" onClick={() => navigate('/track-order')} size="sm">Rastrear pedido</Button>
-            <Button variant="outline" onClick={() => navigate('/auth')} size="sm">Iniciar Sesión</Button>
-            <Button onClick={() => navigate('/auth')} size="sm">Registrarse</Button>
-          </div>
-
-          {/* Mobile Navigation */}
-          <div className="flex lg:hidden items-center gap-2">
-            <Button variant="ghost" onClick={() => navigate('/shop')} size="sm" className="text-xs">
-              Tienda
-            </Button>
-            <Button variant="outline" onClick={() => navigate('/auth')} size="sm" className="text-xs px-3">
-              Ingresar
-            </Button>
-          </div>
-        </div>
-      </nav>
+      {/* Main Navigation */}
+      <MainNavigation />
 
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-primary to-navy py-16 sm:py-24 md:py-32 lg:py-40 animate-fade-in">
