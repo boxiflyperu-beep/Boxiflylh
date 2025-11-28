@@ -39,7 +39,7 @@ const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
 
   const getRoleBadge = () => {
     const roleLabels = {
-      customer: 'Cliente B2C',
+      customer: 'Cliente',
       b2b: 'Aliado Comercial B2B',
       warehouse: 'Warehouse',
       admin: 'Administrador',
