@@ -218,31 +218,31 @@ export default function ShippingCalculator() {
                         </tr>
                       </thead>
                       <tbody className="divide-y">
-                        <tr className="bg-background hover:bg-accent/50 transition-colors">
+                        <tr className="bg-background">
                           <td className="py-3 px-4">Flete Internacional</td>
                           <td className="py-3 px-4 text-right font-medium">
                             ${calculation.freight_cost.toFixed(2)}
                           </td>
                         </tr>
-                        {includeGuarantee && calculation.guarantee_cost > 0 && <tr className="bg-accent/30 hover:bg-accent/50 transition-colors">
+                        {includeGuarantee && calculation.guarantee_cost > 0 && <tr className="bg-accent/30">
                             <td className="py-3 px-4">Cobertura del Paquete </td>
                             <td className="py-3 px-4 text-right font-medium">
                               ${calculation.guarantee_cost.toFixed(2)}
                             </td>
                           </tr>}
-                        <tr className="bg-background hover:bg-accent/50 transition-colors">
+                        <tr className="bg-background">
                           <td className="py-3 px-4">Manejo Aduanero</td>
                           <td className="py-3 px-4 text-right font-medium">
                             ${calculation.customs_handling_cost.toFixed(2)}
                           </td>
                         </tr>
-                        {calculation.applies_taxes && <tr className="bg-accent/30 hover:bg-accent/50 transition-colors">
+                        {calculation.applies_taxes && <tr className="bg-accent/30">
                             <td className="py-3 px-4">Impuestos</td>
                             <td className="py-3 px-4 text-right font-medium">
                               ${calculation.total_government_charges.toFixed(2)}
                             </td>
                           </tr>}
-                        {calculation.delivery_cost > 0 && <tr className="bg-background hover:bg-accent/50 transition-colors">
+                        {calculation.delivery_cost > 0 && <tr className="bg-background">
                             <td className="py-3 px-4">Entrega</td>
                             <td className="py-3 px-4 text-right font-medium">
                               ${calculation.delivery_cost.toFixed(2)}
