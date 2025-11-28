@@ -3,93 +3,68 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-interface Calculation {
-  weight: number;
-  declaredValue: number;
-  administrativeExpenses: number;
-  freightTotal: number;
-  localTax: number;
-  totalOperative: number;
-  cifValue: number;
-  adValorem: number;
-  igvCustoms: number;
-  ipm: number;
-  totalCustoms: number;
-  totalFinal: number;
-}
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
+import { calculatePackageTariff, TariffCalculation } from "@/lib/tariffCalculator";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 export default function ShippingCalculator() {
   const [weight, setWeight] = useState<number>(1);
   const [value, setValue] = useState<number>(200);
-  const [calculation, setCalculation] = useState<Calculation | null>(null);
+  const [deliveryType, setDeliveryType] = useState<string>("pickup");
+  const [includeGuarantee, setIncludeGuarantee] = useState<boolean>(false);
+  const [calculation, setCalculation] = useState<TariffCalculation | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const getAdministrativeExpenses = (weightKg: number): number => {
-    if (weightKg <= 0.5) return 8.47;
-    if (weightKg <= 2) return 10.17;
-    if (weightKg <= 5) return 12.71;
-    if (weightKg <= 10) return 16.95;
-    return 25.42;
-  };
-
-  const getFreightRate = (weightKg: number): number => {
-    return weightKg <= 5 ? 8.47 : 7.627;
-  };
-
-  const calculateCost = () => {
+  const calculateCost = async () => {
     if (!weight || weight <= 0) {
-      alert("Por favor ingresa un peso válido mayor a 0");
+      toast.error("Por favor ingresa un peso válido mayor a 0");
       return;
     }
     
-    if (weight < 0.5 || weight > 50) {
-      alert("El peso debe estar entre 0.5 kg y 50 kg");
+    if (weight < 0.5) {
+      toast.error("El peso mínimo es 0.5 kg");
       return;
     }
     
     if (value < 0) {
-      alert("Por favor ingresa un valor declarado válido (0 o mayor)");
+      toast.error("Por favor ingresa un valor declarado válido (0 o mayor)");
       return;
     }
 
-    // A. Operational Cost Calculation
-    const administrativeExpenses = getAdministrativeExpenses(weight);
-    const freightRate = getFreightRate(weight);
-    const freightTotal = weight * freightRate;
-    const localTax = (administrativeExpenses + freightTotal) * 0.18; // 18% IGV
-    const totalOperative = administrativeExpenses + freightTotal + localTax;
+    setIsLoading(true);
+    try {
+      const result = await calculatePackageTariff(
+        weight,
+        null, // dimensions (not needed for basic calculation)
+        value,
+        deliveryType as 'pickup' | 'delivery'
+      );
 
-    // B. Customs Clearance
-    const cifValue = value + totalOperative;
-    let adValorem = 0;
-    let igvCustoms = 0;
-    let ipm = 0;
-    let totalCustoms = 0;
+      if (!result) {
+        toast.error("Error al calcular las tarifas. Intenta nuevamente.");
+        setIsLoading(false);
+        return;
+      }
 
-    if (value > 200) {
-      adValorem = cifValue * 0.04;
-      igvCustoms = cifValue * 0.16;
-      ipm = cifValue * 0.02;
-      totalCustoms = adValorem + igvCustoms + ipm;
+      // Si el usuario NO quiere garantía, la eliminamos del cálculo
+      if (!includeGuarantee) {
+        result.guarantee_cost = 0;
+        // Recalculamos el costo final sin garantía
+        result.final_cost = 
+          result.weight_cost + 
+          result.customs_handling_cost + 
+          result.tax_cost;
+      }
+
+      setCalculation(result);
+    } catch (error) {
+      console.error("Error calculating tariff:", error);
+      toast.error("Error al calcular las tarifas");
+    } finally {
+      setIsLoading(false);
     }
-
-    // C. Total Final
-    const totalFinal = totalOperative + totalCustoms;
-
-    setCalculation({
-      weight,
-      declaredValue: value,
-      administrativeExpenses,
-      freightTotal,
-      localTax,
-      totalOperative,
-      cifValue,
-      adValorem,
-      igvCustoms,
-      ipm,
-      totalCustoms,
-      totalFinal,
-    });
   };
 
   return (
@@ -118,13 +93,12 @@ export default function ShippingCalculator() {
                 type="number"
                 value={weight}
                 min={0.5}
-                max={50}
                 step={0.1}
                 onChange={(e) => setWeight(parseFloat(e.target.value) || 0)}
                 required
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Rango: 0.5 - 50 kg
+                Peso mínimo: 0.5 kg
               </p>
             </div>
 
@@ -141,16 +115,71 @@ export default function ShippingCalculator() {
                 required
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Valor de la mercancía en dólares
+                Valor de la mercancía en dólares. Si es mayor a $200, se aplican aranceles.
               </p>
+            </div>
+
+            {/* Delivery Type */}
+            <div className="space-y-3">
+              <Label>Tipo de entrega</Label>
+              <RadioGroup value={deliveryType} onValueChange={setDeliveryType}>
+                <div className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-muted/50">
+                  <RadioGroupItem value="pickup" id="pickup" />
+                  <Label htmlFor="pickup" className="cursor-pointer flex-1">
+                    <div>
+                      <p className="font-medium">Recojo en oficina</p>
+                      <p className="text-xs text-muted-foreground">Sin costo adicional</p>
+                    </div>
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-muted/50">
+                  <RadioGroupItem value="delivery" id="delivery" />
+                  <Label htmlFor="delivery" className="cursor-pointer flex-1">
+                    <div>
+                      <p className="font-medium">Entrega a domicilio</p>
+                      <p className="text-xs text-muted-foreground">Cargo adicional según tarifas</p>
+                    </div>
+                  </Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            {/* Guarantee Program */}
+            <div className="border rounded-lg p-4 space-y-3">
+              <div className="flex items-start space-x-3">
+                <Checkbox
+                  id="guarantee"
+                  checked={includeGuarantee}
+                  onCheckedChange={(checked) => setIncludeGuarantee(checked as boolean)}
+                />
+                <div className="flex-1">
+                  <Label
+                    htmlFor="guarantee"
+                    className="text-base font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  >
+                    Programa de Garantía y Devoluciones
+                  </Label>
+                  <p className="text-xs text-muted-foreground mt-1.5">
+                    Protege tu envío con cobertura adicional. El costo varía según el valor declarado de tu paquete.
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Calculate Button */}
             <Button 
               onClick={calculateCost} 
               className="w-full h-12 text-lg"
+              disabled={isLoading}
             >
-              Calcular ahora
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Calculando...
+                </>
+              ) : (
+                "Calcular ahora"
+              )}
             </Button>
 
             {/* Results */}
@@ -160,104 +189,106 @@ export default function ShippingCalculator() {
                 <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
                   <div className="text-center">
                     <p className="text-sm text-muted-foreground">Peso</p>
-                    <p className="text-lg font-semibold">{calculation.weight.toFixed(2)} kg</p>
+                    <p className="text-lg font-semibold">
+                      {calculation.calculation_details.weight.toFixed(2)} kg
+                    </p>
                   </div>
                   <div className="text-center">
                     <p className="text-sm text-muted-foreground">Valor Declarado</p>
-                    <p className="text-lg font-semibold">${calculation.declaredValue.toFixed(2)}</p>
+                    <p className="text-lg font-semibold">${calculation.declared_value.toFixed(2)}</p>
                   </div>
                 </div>
 
-                {/* Operational Cost Breakdown */}
+                {/* Cost Breakdown */}
                 <div className="border rounded-lg overflow-hidden">
                   <div className="bg-muted px-4 py-3 flex justify-between font-semibold">
-                    <span>Costo Operativo</span>
+                    <span>Desglose de Costos</span>
                     <span>USD</span>
                   </div>
                   
                   <div className="divide-y">
                     <div className="flex justify-between items-center px-4 py-3">
-                      <span className="text-sm text-muted-foreground">
-                        Gastos Administrativos
+                      <span className="text-sm">
+                        Transporte por peso
                       </span>
-                      <span className="font-semibold">${calculation.administrativeExpenses.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between items-center px-4 py-3">
-                      <span className="text-sm text-muted-foreground">
-                        Flete / Transporte
-                      </span>
-                      <span className="font-semibold">${calculation.freightTotal.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between items-center px-4 py-3">
-                      <span className="text-sm text-muted-foreground">
-                        Impuesto Local (IGV 18%)
-                      </span>
-                      <span className="font-semibold">${calculation.localTax.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between items-center px-4 py-3 bg-muted/50 border-t-2 font-semibold">
-                      <span>Total Operativo</span>
-                      <span>${calculation.totalOperative.toFixed(2)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Customs Clearance Breakdown */}
-                <div className="border rounded-lg overflow-hidden">
-                  <div className="bg-primary text-primary-foreground px-4 py-3 flex justify-between font-semibold">
-                    <span>Liquidación de Aduana</span>
-                    <span>USD</span>
-                  </div>
-                  
-                  <div className="divide-y">
-                    <div className="flex justify-between items-center px-4 py-3 bg-muted/30">
-                      <span className="text-sm font-medium">
-                        Valor CIF
-                        <span className="text-xs ml-1 text-muted-foreground">(Valor + Operativo)</span>
-                      </span>
-                      <span className="font-semibold">${calculation.cifValue.toFixed(2)}</span>
+                      <span className="font-semibold">${calculation.weight_cost.toFixed(2)}</span>
                     </div>
                     
-                    {calculation.totalCustoms > 0 ? (
-                      <>
-                        <div className="flex justify-between items-center px-4 py-3">
-                          <span className="text-sm text-muted-foreground">
-                            Ad Valorem (4%)
-                          </span>
-                          <span className="font-semibold">${calculation.adValorem.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between items-center px-4 py-3">
-                          <span className="text-sm text-muted-foreground">
-                            IGV Aduanero (16%)
-                          </span>
-                          <span className="font-semibold">${calculation.igvCustoms.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between items-center px-4 py-3">
-                          <span className="text-sm text-muted-foreground">
-                            IPM (2%)
-                          </span>
-                          <span className="font-semibold">${calculation.ipm.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between items-center px-4 py-3 bg-muted/50 border-t-2 font-semibold">
-                          <span>Total Aduana (22%)</span>
-                          <span>${calculation.totalCustoms.toFixed(2)}</span>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="flex justify-between items-center px-4 py-3 bg-green-50 dark:bg-green-950/30">
-                        <span className="text-sm font-medium text-green-700 dark:text-green-400">
-                          Exonerado (Valor ≤ $200)
+                    <div className="flex justify-between items-center px-4 py-3">
+                      <span className="text-sm">
+                        Manejo aduanero
+                      </span>
+                      <span className="font-semibold">
+                        ${calculation.customs_handling_cost.toFixed(2)}
+                      </span>
+                    </div>
+
+                    {calculation.guarantee_cost > 0 && (
+                      <div className="flex justify-between items-center px-4 py-3 bg-blue-50 dark:bg-blue-950/30">
+                        <span className="text-sm font-medium text-blue-700 dark:text-blue-400">
+                          Programa de Garantía
                         </span>
-                        <span className="font-semibold text-green-700 dark:text-green-400">$0.00</span>
+                        <span className="font-semibold text-blue-700 dark:text-blue-400">
+                          ${calculation.guarantee_cost.toFixed(2)}
+                        </span>
+                      </div>
+                    )}
+
+                    {deliveryType === 'delivery' && (
+                      <div className="flex justify-between items-center px-4 py-3">
+                        <span className="text-sm">
+                          Costo de entrega a domicilio
+                        </span>
+                        <span className="font-semibold">
+                          Consultar
+                        </span>
                       </div>
                     )}
                   </div>
                 </div>
 
+                {/* Tax section if applicable */}
+                {calculation.tax_cost > 0 && (
+                  <div className="border rounded-lg overflow-hidden">
+                    <div className="bg-primary text-primary-foreground px-4 py-3 flex justify-between font-semibold">
+                      <span>Aranceles e Impuestos Aduaneros</span>
+                      <span>USD</span>
+                    </div>
+                    
+                    <div className="divide-y">
+                      <div className="flex justify-between items-center px-4 py-3 bg-muted/30">
+                        <span className="text-sm font-medium">
+                          Valor CIF
+                        </span>
+                        <span className="font-semibold">${calculation.cif_value.toFixed(2)}</span>
+                      </div>
+                      
+                      <div className="flex justify-between items-center px-4 py-3">
+                        <span className="text-sm text-muted-foreground">
+                          Impuestos aduaneros (22% del CIF)
+                        </span>
+                        <span className="font-semibold">${calculation.tax_cost.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {calculation.declared_value <= 200 && (
+                  <div className="px-4 py-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg">
+                    <p className="flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-400">
+                      <span>✓</span>
+                      <span>
+                        Exonerado de aranceles e impuestos (Valor declarado ≤ $200)
+                      </span>
+                    </p>
+                  </div>
+                )}
+
                 {/* Final Total */}
                 <div className="border-2 border-primary rounded-lg overflow-hidden">
                   <div className="bg-primary text-primary-foreground px-4 py-4 flex justify-between items-center">
                     <span className="text-lg font-bold">TOTAL FINAL A PAGAR</span>
-                    <span className="text-2xl font-bold">${calculation.totalFinal.toFixed(2)}</span>
+                    <span className="text-2xl font-bold">${calculation.final_cost.toFixed(2)}</span>
                   </div>
                 </div>
 
@@ -266,7 +297,7 @@ export default function ShippingCalculator() {
                   <p className="flex items-start gap-2 text-yellow-800 dark:text-yellow-200">
                     <span className="mt-0.5">⚠️</span>
                     <span>
-                      Tarifas basadas en estimaciones, los costos finales pueden variar según aduana y valor declarado real.
+                      Esta es una cotización estimada basada en tarifas Aeropost. Los costos finales pueden variar según las tarifas vigentes y el proceso de aduana.
                     </span>
                   </p>
                 </div>
