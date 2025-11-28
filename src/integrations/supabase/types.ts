@@ -852,6 +852,7 @@ export type Database = {
           affidavit_signature_url: string | null
           affidavit_signed: boolean | null
           affidavit_signed_at: string | null
+          avatar_url: string | null
           b2b_discount: number | null
           city: string | null
           country: string | null
@@ -878,6 +879,7 @@ export type Database = {
           affidavit_signature_url?: string | null
           affidavit_signed?: boolean | null
           affidavit_signed_at?: string | null
+          avatar_url?: string | null
           b2b_discount?: number | null
           city?: string | null
           country?: string | null
@@ -904,6 +906,7 @@ export type Database = {
           affidavit_signature_url?: string | null
           affidavit_signed?: boolean | null
           affidavit_signed_at?: string | null
+          avatar_url?: string | null
           b2b_discount?: number | null
           city?: string | null
           country?: string | null
