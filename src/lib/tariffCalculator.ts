@@ -358,19 +358,25 @@ export const calculatePackageTariff = async (
   
   const totalAdditionalServices = guarantee.cost + miamiPickup.cost + delivery.cost + consolidationCost;
   
-  // 3. CARGOS GUBERNAMENTALES (solo si valor > $200)
+  // 3. CARGOS GUBERNAMENTALES
+  // CIF siempre se calcula (para transparencia)
+  const insurance = declaredValue * TARIFF_CONFIG.taxes.insuranceRate;
+  const cif = declaredValue + freight.cost + insurance;
+  const cifFormula = `$${declaredValue.toFixed(2)} (Valor) + $${freight.cost.toFixed(2)} (Flete) + $${insurance.toFixed(2)} (Seguro ${(TARIFF_CONFIG.taxes.insuranceRate * 100).toFixed(2)}%) = $${cif.toFixed(2)}`;
+  
+  // Impuestos solo si valor > $200
   const appliesTaxes = declaredValue > TARIFF_CONFIG.limits.taxThreshold;
   let taxes = {
-    insurance: 0,
-    cif: 0,
-    cifFormula: 'No aplica (valor ≤ $200)',
+    insurance,
+    cif,
+    cifFormula,
     adValorem: 0,
     adValoremRate: 0,
-    adValoremFormula: 'No aplica',
+    adValoremFormula: 'No aplica (valor ≤ $200)',
     igv: 0,
-    igvFormula: 'No aplica',
+    igvFormula: 'No aplica (valor ≤ $200)',
     ipm: 0,
-    ipmFormula: 'No aplica',
+    ipmFormula: 'No aplica (valor ≤ $200)',
     total: 0,
   };
   
