@@ -2,9 +2,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Info, Plane, DollarSign, Shield, Truck, MapPin, Warehouse, AlertCircle } from "lucide-react";
 import { ShopHeader } from "@/components/ShopHeader";
+import { Link } from "react-router-dom";
 
 export default function Tariffs() {
   return (
@@ -208,7 +210,11 @@ export default function Tariffs() {
               </div>
               <div className="flex items-center justify-between p-3 rounded-lg border">
                 <span className="font-medium">Envíos restringidos</span>
-                <Badge variant="outline">Consultar</Badge>
+                <Link to="/restricted-products">
+                  <Button variant="outline" size="sm">
+                    Consultar
+                  </Button>
+                </Link>
               </div>
             </div>
           </CardContent>
