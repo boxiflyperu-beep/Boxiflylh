@@ -37,17 +37,19 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
       <DrawerContent className="h-[90vh] fixed bottom-0 left-0 right-0 md:left-auto md:right-0 md:w-[440px]">
         <DrawerHeader className="border-b">
           <div className="flex items-center justify-between">
-            <DrawerTitle className="text-2xl flex items-center gap-2">
-              <ShoppingCart className="h-6 w-6" />
+            <DrawerTitle className="text-2xl flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-primary/10 animate-scale-in">
+                <ShoppingCart className="h-7 w-7 text-primary" />
+              </div>
               Mi Carrito
               {cartCount > 0 && (
-                <Badge variant="secondary" className="ml-2">
+                <Badge variant="secondary" className="ml-2 animate-fade-in">
                   {cartCount} {cartCount === 1 ? "producto" : "productos"}
                 </Badge>
               )}
             </DrawerTitle>
             <DrawerClose asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" className="hover:rotate-90 transition-transform duration-300">
                 <X className="h-5 w-5" />
               </Button>
             </DrawerClose>
@@ -60,13 +62,15 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
           </div>
         ) : cartItems.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <Package className="h-16 w-16 text-muted-foreground mb-4 animate-bounce-subtle" />
+            <div className="p-6 rounded-full bg-primary/10 mb-6 animate-bounce">
+              <Package className="h-20 w-20 text-primary" />
+            </div>
             <h3 className="text-xl font-semibold mb-2">Tu carrito está vacío</h3>
             <p className="text-muted-foreground mb-6">
               Explora nuestra tienda y encuentra productos increíbles
             </p>
-            <Button onClick={handleContinueShopping} className="w-full max-w-xs">
-              <ShoppingCart className="h-4 w-4 mr-2" />
+            <Button onClick={handleContinueShopping} className="w-full max-w-xs group hover:scale-105 transition-transform">
+              <ShoppingCart className="h-4 w-4 mr-2 group-hover:scale-110 transition-transform" />
               Ir a la tienda
             </Button>
           </div>
@@ -112,7 +116,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                           <Button
                             variant="outline"
                             size="icon"
-                            className="h-7 w-7"
+                            className="h-8 w-8 hover:bg-primary/10 hover:border-primary transition-all group active:scale-90"
                             onClick={() =>
                               updateQuantity.mutate({
                                 id: item.id,
@@ -120,13 +124,13 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                               })
                             }
                           >
-                            <Minus className="h-3 w-3" />
+                            <Minus className="h-4 w-4 group-hover:scale-110 transition-transform" />
                           </Button>
-                          <span className="w-8 text-center font-semibold">{item.quantity}</span>
+                          <span className="w-10 text-center font-semibold text-base">{item.quantity}</span>
                           <Button
                             variant="outline"
                             size="icon"
-                            className="h-7 w-7"
+                            className="h-8 w-8 hover:bg-primary/10 hover:border-primary transition-all group active:scale-90"
                             onClick={() =>
                               updateQuantity.mutate({
                                 id: item.id,
@@ -135,15 +139,15 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                             }
                             disabled={item.quantity >= (product?.stock || 0)}
                           >
-                            <Plus className="h-3 w-3" />
+                            <Plus className="h-4 w-4 group-hover:scale-110 transition-transform" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 ml-auto text-destructive hover:text-destructive"
+                            className="h-8 w-8 ml-auto text-destructive hover:text-destructive hover:bg-destructive/10 group transition-all active:scale-90"
                             onClick={() => removeItem.mutate(item.id)}
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-4 w-4 group-hover:scale-110 group-hover:rotate-12 transition-all" />
                           </Button>
                         </div>
                       </div>
@@ -175,14 +179,15 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                   onClick={handleCheckout}
                 >
                   Finalizar Compra
-                  <ArrowRight className="h-5 w-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="h-5 w-5 ml-2 group-hover:translate-x-2 transition-transform duration-300" />
                 </Button>
                 <Button
                   variant="outline"
                   size="lg"
-                  className="w-full hover-lift"
+                  className="w-full hover-lift group"
                   onClick={handleContinueShopping}
                 >
+                  <ShoppingCart className="h-4 w-4 mr-2 group-hover:scale-110 transition-transform" />
                   Seguir Comprando
                 </Button>
               </DrawerFooter>
