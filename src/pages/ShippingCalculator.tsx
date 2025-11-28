@@ -219,19 +219,19 @@ export default function ShippingCalculator() {
                       </thead>
                       <tbody className="divide-y">
                         <tr className="bg-background hover:bg-accent/50 transition-colors">
-                          <td className="py-3 px-4">Transporte</td>
+                          <td className="py-3 px-4">Flete Internacional</td>
                           <td className="py-3 px-4 text-right font-medium">
                             ${calculation.freight_cost.toFixed(2)}
                           </td>
                         </tr>
                         {includeGuarantee && calculation.guarantee_cost > 0 && <tr className="bg-accent/30 hover:bg-accent/50 transition-colors">
-                            <td className="py-3 px-4">Protección del envío </td>
+                            <td className="py-3 px-4">Seguro del Envío </td>
                             <td className="py-3 px-4 text-right font-medium">
                               ${calculation.guarantee_cost.toFixed(2)}
                             </td>
                           </tr>}
                         <tr className="bg-background hover:bg-accent/50 transition-colors">
-                          <td className="py-3 px-4">Manejo de Aduanas</td>
+                          <td className="py-3 px-4">Manejo Aduanero</td>
                           <td className="py-3 px-4 text-right font-medium">
                             ${calculation.customs_handling_cost.toFixed(2)}
                           </td>
@@ -249,13 +249,13 @@ export default function ShippingCalculator() {
                             </td>
                           </tr>}
                         <tr className="bg-primary/10">
-                          <td className="py-3 px-4 font-semibold">Total Cargos aeropuerto</td>
+                          <td className="py-3 px-4 font-semibold">Total Cargos Logísticos</td>
                           <td className="py-3 px-4 text-right font-semibold">
                             ${calculation.total_transport_charges.toFixed(2)}
                           </td>
                         </tr>
                         <tr className="bg-accent/30">
-                          <td className="py-3 px-4 font-semibold">Total Cargos Gubernamentales</td>
+                          <td className="py-3 px-4 font-semibold">Impuestos y Aranceles</td>
                           <td className="py-3 px-4 text-right font-semibold">
                             ${calculation.total_government_charges.toFixed(2)}
                           </td>
