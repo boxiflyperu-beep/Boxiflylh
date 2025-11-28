@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth, UserRole } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -65,7 +65,9 @@ const Auth = () => {
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="space-y-4 text-center">
           <div className="flex justify-center mb-2">
-            <img src={logoFull} alt="Boxifly" className="h-16" />
+            <Link to="/landing" className="cursor-pointer">
+              <img src={logoFull} alt="Boxifly" className="h-16 hover:opacity-90 transition-opacity" />
+            </Link>
           </div>
           <CardTitle className="text-2xl font-bold text-navy">
             {isLogin ? 'Iniciar Sesión' : 'Crear Cuenta'}
