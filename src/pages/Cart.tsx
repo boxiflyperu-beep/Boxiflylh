@@ -9,8 +9,6 @@ import { ArrowLeft, ShoppingCart, Trash2, Plus, Minus, Package, ShoppingBag, Tru
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useGuestCart } from "@/hooks/useGuestCart";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { useBreadcrumbs } from "@/hooks/useBreadcrumbs";
 
 export default function Cart() {
   const { user } = useAuth();
@@ -18,7 +16,6 @@ export default function Cart() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { guestCart, updateGuestCartQuantity, removeFromGuestCart } = useGuestCart();
-  const breadcrumbs = useBreadcrumbs();
 
   // Guest cart items from localStorage
   const { data: guestCartItems, isLoading: isLoadingGuest } = useQuery({
@@ -209,13 +206,6 @@ export default function Cart() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
-        {/* Breadcrumbs */}
-        {breadcrumbs.length > 0 && (
-          <div className="mb-4">
-            <Breadcrumbs items={breadcrumbs} />
-          </div>
-        )}
-        
         <Link to="/shop">
           <Button variant="ghost" className="mb-6 hover:bg-primary/10">
             <ArrowLeft className="h-4 w-4 mr-2" />

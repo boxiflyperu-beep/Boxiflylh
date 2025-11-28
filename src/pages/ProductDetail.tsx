@@ -14,7 +14,7 @@ import { ChatWidget } from "@/components/ChatWidget";
 import { ProductReviewForm } from "@/components/ProductReviewForm";
 import { ProductReviews } from "@/components/ProductReviews";
 import { useCart } from "@/hooks/useCart";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+
 import { ShopHeader } from "@/components/ShopHeader";
 import { AddToCartAnimation } from "@/components/AddToCartAnimation";
 import { CountdownTimer } from "@/components/CountdownTimer";
@@ -219,18 +219,7 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
       />
       
       <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-6">
-          {/* Breadcrumbs */}
-          <Breadcrumbs
-            items={[
-              { label: "Tienda", href: "/" },
-              ...(product.categories ? [{ label: product.categories.name, href: `/?category=${product.category_id}` }] : []),
-              { label: product.name }
-            ]}
-          />
-        </div>
-
-        <div className="container mx-auto px-4 pb-8">
+        <div className="container mx-auto px-4 py-8 pb-8">
           <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
           {/* Image Gallery with Zoom & Video */}
           <div className="space-y-4 animate-fade-in">
