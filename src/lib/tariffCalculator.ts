@@ -338,9 +338,8 @@ export const calculatePackageTariff = async (
   
   // 1. CARGOS DE TRANSPORTE
   const freight = calculateFreight(roundedWeight);
-  const fuelCost = TARIFF_CONFIG.fuel.rate;
   const customsHandling = calculateCustomsHandling(declaredValue);
-  const totalTransportCharges = freight.cost + fuelCost + customsHandling.cost;
+  const totalTransportCharges = freight.cost + customsHandling.cost;
   
   // 2. SERVICIOS ADICIONALES
   const guarantee = includeGuarantee 
@@ -376,7 +375,7 @@ export const calculatePackageTariff = async (
   };
   
   if (appliesTaxes) {
-    taxes = calculateTaxes(declaredValue, freight.cost, fuelCost);
+    taxes = calculateTaxes(declaredValue, freight.cost, 0);
   }
   
   // 4. TOTAL FINAL
@@ -394,7 +393,7 @@ export const calculatePackageTariff = async (
     
     freight_cost: freight.cost,
     freight_formula: freight.formula,
-    fuel_cost: fuelCost,
+    fuel_cost: 0,
     customs_handling_cost: customsHandling.cost,
     customs_handling_formula: customsHandling.formula,
     total_transport_charges: totalTransportCharges,
