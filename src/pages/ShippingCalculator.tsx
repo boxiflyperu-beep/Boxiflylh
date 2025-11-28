@@ -224,7 +224,7 @@ export default function ShippingCalculator() {
                             ${calculation.freight_cost.toFixed(2)}
                           </td>
                         </tr>
-                        {includeGuarantee && calculation.guarantee_cost > 0 && <tr className="bg-accent/30">
+                        {includeGuarantee && calculation.guarantee_cost > 0 && <tr style={{ backgroundColor: '#E9F2F5' }}>
                             <td className="py-3 px-4">Cobertura del Paquete </td>
                             <td className="py-3 px-4 text-right font-medium">
                               ${calculation.guarantee_cost.toFixed(2)}
@@ -254,7 +254,7 @@ export default function ShippingCalculator() {
                             ${calculation.total_transport_charges.toFixed(2)}
                           </td>
                         </tr>
-                        <tr className="bg-accent/30">
+                        <tr className="bg-primary/10">
                           <td className="py-3 px-4 font-semibold">Impuestos y Aranceles</td>
                           <td className="py-3 px-4 text-right font-semibold">
                             ${calculation.total_government_charges.toFixed(2)}
