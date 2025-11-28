@@ -223,8 +223,8 @@ export function MainNavigation() {
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-full p-0">
-                <SheetHeader className="p-6 pb-4 border-b">
+              <SheetContent side="right" className="w-full p-0 animate-slide-in-right">
+                <SheetHeader className="p-6 pb-4 border-b animate-fade-in">
                   <SheetTitle>
                     <img src={logoFull} alt="Boxifly" className="h-8" />
                   </SheetTitle>
@@ -238,9 +238,10 @@ export function MainNavigation() {
                         navigate('/cliente/dashboard');
                         setMobileOpen(false);
                       }}
-                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
                         isActive('/cliente/dashboard') ? 'text-primary bg-primary/10' : ''
                       }`}
+                      style={{ animationDelay: '0.1s', animationFillMode: 'backwards' }}
                     >
                       <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                         <Package className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
@@ -253,9 +254,10 @@ export function MainNavigation() {
                         navigate('/cliente/shopping-requests');
                         setMobileOpen(false);
                       }}
-                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
                         isActive('/cliente/shopping-requests') ? 'text-primary bg-primary/10' : ''
                       }`}
+                      style={{ animationDelay: '0.15s', animationFillMode: 'backwards' }}
                     >
                       <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                         <ShoppingBag className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
@@ -268,9 +270,10 @@ export function MainNavigation() {
                         navigate('/traveler/dashboard');
                         setMobileOpen(false);
                       }}
-                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
                         isActive('/traveler/dashboard') ? 'text-primary bg-primary/10' : ''
                       }`}
+                      style={{ animationDelay: '0.2s', animationFillMode: 'backwards' }}
                     >
                       <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                         <Plane className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
@@ -283,9 +286,10 @@ export function MainNavigation() {
                         navigate('/b2b/dashboard');
                         setMobileOpen(false);
                       }}
-                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
                         isActive('/b2b/dashboard') ? 'text-primary bg-primary/10' : ''
                       }`}
+                      style={{ animationDelay: '0.25s', animationFillMode: 'backwards' }}
                     >
                       <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                         <Building2 className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
@@ -298,9 +302,10 @@ export function MainNavigation() {
                         navigate('/shop');
                         setMobileOpen(false);
                       }}
-                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
                         isActive('/shop') ? 'text-primary bg-primary/10' : ''
                       }`}
+                      style={{ animationDelay: '0.3s', animationFillMode: 'backwards' }}
                     >
                       <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                         <Store className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
@@ -313,9 +318,10 @@ export function MainNavigation() {
                         navigate('/calculator');
                         setMobileOpen(false);
                       }}
-                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all ${
+                      className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
                         isActive('/calculator') ? 'text-primary bg-primary/10' : ''
                       }`}
+                      style={{ animationDelay: '0.35s', animationFillMode: 'backwards' }}
                     >
                       <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                         <Calculator className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
@@ -330,7 +336,8 @@ export function MainNavigation() {
                             navigate('/cliente/dashboard');
                             setMobileOpen(false);
                           }}
-                          className="w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
+                          className="w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors animate-fade-in"
+                          style={{ animationDelay: '0.4s', animationFillMode: 'backwards' }}
                         >
                           <User className="h-4 w-4 inline mr-2" />
                           Mi Cuenta
@@ -340,7 +347,8 @@ export function MainNavigation() {
                             navigate('/my-orders');
                             setMobileOpen(false);
                           }}
-                          className="w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors"
+                          className="w-full text-left px-4 py-3 text-sm font-medium rounded-lg hover:bg-muted/50 transition-colors animate-fade-in"
+                          style={{ animationDelay: '0.45s', animationFillMode: 'backwards' }}
                         >
                           <ShoppingCartIcon className="h-4 w-4 inline mr-2" />
                           Mis Pedidos
@@ -351,8 +359,9 @@ export function MainNavigation() {
                             setMobileOpen(false);
                           }}
                           variant="destructive"
-                          className="w-full mt-4"
+                          className="w-full mt-4 animate-fade-in"
                           size="lg"
+                          style={{ animationDelay: '0.5s', animationFillMode: 'backwards' }}
                         >
                           <LogOut className="h-4 w-4 mr-2" />
                           Cerrar Sesión
@@ -364,8 +373,9 @@ export function MainNavigation() {
                           navigate('/auth');
                           setMobileOpen(false);
                         }}
-                        className="w-full"
+                        className="w-full animate-fade-in"
                         size="lg"
+                        style={{ animationDelay: '0.4s', animationFillMode: 'backwards' }}
                       >
                         <LogIn className="h-4 w-4 mr-2" />
                         Iniciar Sesión
