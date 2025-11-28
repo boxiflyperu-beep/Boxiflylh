@@ -229,8 +229,8 @@ export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen 
             </form>
           </div>
 
-          {/* Cart Button - Visible on Desktop and Mobile */}
-          <div className="flex items-center">
+          {/* Cart Button - Desktop Only */}
+          <div className="hidden md:flex items-center">
             <Button
               variant="ghost"
               size="sm"
