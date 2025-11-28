@@ -5,13 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Info, Plane, DollarSign, Shield, Truck, MapPin, Warehouse, AlertCircle } from "lucide-react";
-import { ShopHeader } from "@/components/ShopHeader";
 import { Link } from "react-router-dom";
 
 export default function Tariffs() {
   return (
     <div className="min-h-screen bg-background">
-      <ShopHeader />
       
       {/* Hero Section */}
       <section className="bg-gradient-to-b from-primary/10 via-primary/5 to-background py-12 md:py-16">
