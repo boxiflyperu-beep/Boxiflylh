@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
+import { MainNavigation } from "@/components/MainNavigation";
 
 interface ShopProps {
   onCartOpen?: () => void;
@@ -246,6 +247,7 @@ export default function Shop({ onCartOpen }: ShopProps) {
     <>
       <NewsletterPopup />
       <ChatWidget />
+      <MainNavigation />
       
       {/* Header with Search and Categories */}
       <ShopHeader

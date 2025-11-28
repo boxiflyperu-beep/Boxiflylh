@@ -11,6 +11,7 @@ import { calculatePackageTariff, TariffCalculation } from "@/lib/tariffCalculato
 import { TARIFF_CONFIG } from "@/lib/tariffConfig";
 import { Calculator, Loader2, Mail, AlertCircle, Package2, Truck, Building2 } from "lucide-react";
 import { toast } from "sonner";
+import { MainNavigation } from "@/components/MainNavigation";
 export default function ShippingCalculator() {
   const [weight, setWeight] = useState("");
   const [declaredValue, setDeclaredValue] = useState("");
@@ -72,6 +73,7 @@ export default function ShippingCalculator() {
     }, 1500);
   };
   return <>
+      <MainNavigation />
       <Dialog open={showHighValueModal} onOpenChange={setShowHighValueModal}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
