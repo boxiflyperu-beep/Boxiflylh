@@ -157,15 +157,16 @@ const RestrictedProducts = () => {
                     <div className="grid md:grid-cols-2 gap-2">
                       {[
                         "Instrumentos dentales y ortodóncicos",
-                        "Dispositivos médicos (glucómetros, tensiómetros)",
+                        "Dispositivos médicos (glucómetros, tensiómetros, medidores corporales)",
                         "Equipos médicos en general",
                         "Vitaminas, productos farmacéuticos",
                         "Suplementos y proteínas",
-                        "Extractores de leche, biberones",
+                        "Extractores de leche, biberones, chupetes, mordedores",
                         "Termómetros, tiritas",
                         "Lociones y champús medicinales",
+                        "Masajeadores eléctricos",
                         "Lentes de contacto",
-                        "Maquillaje y productos de rejuvenecimiento"
+                        "Botox instantáneo y productos de rejuvenecimiento medicados"
                       ].map((item, index) => (
                         <div key={index} className="flex items-start gap-2 text-sm">
                           <div className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 flex-shrink-0" />
@@ -220,13 +221,14 @@ const RestrictedProducts = () => {
                   <AccordionContent className="pt-4">
                     <div className="grid md:grid-cols-2 gap-2">
                       {[
-                        "Pistolas eléctricas",
+                        "Pistolas eléctricas y de electrochoque",
                         "Pistolas de CO₂",
                         "Armas de paintball",
                         "Airsoft, aire comprimido",
-                        "Repuestos para armas",
-                        "Municiones",
-                        "Señales de humo o bengalas"
+                        "Armas de fuego y cualquier artículo relacionado",
+                        "Repuestos y accesorios para armas",
+                        "Munición de todo tipo",
+                        "Pistolas de bengala, señales de humo"
                       ].map((item, index) => (
                         <div key={index} className="flex items-start gap-2 text-sm">
                           <div className="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 flex-shrink-0" />
