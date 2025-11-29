@@ -15,7 +15,7 @@ import {
   Star,
   Facebook,
   Instagram,
-  Music,
+  Youtube,
   Mail,
   Phone,
   MapPin
@@ -475,6 +475,14 @@ const Landing = () => {
               <p className="text-sm text-white/70">
                 Tu solución logística para envíos de Estados Unidos a Perú. Rápido, seguro y sin complicaciones.
               </p>
+              <a 
+                href="https://www.reclamos.pe/empresa/boxifly" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="hidden md:inline-block mt-3 text-xs text-white/60 hover:text-white transition-colors underline"
+              >
+                Libro de Reclamaciones
+              </a>
             </div>
             
             <div>
@@ -520,8 +528,8 @@ const Landing = () => {
                 <a href="https://instagram.com/boxifly" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
                   <Instagram className="w-4 h-4" />
                 </a>
-                <a href="https://tiktok.com/@boxifly" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
-                  <Music className="w-4 h-4" />
+                <a href="https://www.youtube.com/@Boxifly-pe" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                  <Youtube className="w-4 h-4" />
                 </a>
               </div>
             </div>
