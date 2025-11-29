@@ -264,7 +264,7 @@ const TerminosCondiciones = () => {
                 
                 <div className="space-y-2 text-muted-foreground">
                   <p><strong>Email:</strong> legal@boxifly.com</p>
-                  <p><strong>WhatsApp:</strong> +51 999 888 777</p>
+                  <p><strong>WhatsApp:</strong> +51 951 314 150</p>
                   <p><strong>Dirección:</strong> Av. Principal 123, San Isidro, Lima, Perú</p>
                 </div>
               </Card>

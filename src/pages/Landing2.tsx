@@ -28,6 +28,13 @@ import {
   Calculator
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 import { MainNavigation } from '@/components/MainNavigation';
 import { ChatWidget } from '@/components/ChatWidget';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
@@ -44,6 +51,7 @@ const Landing2 = () => {
   // Scroll animations
   const heroAnimation = useScrollAnimation({ threshold: 0.1 });
   const servicesAnimation = useScrollAnimation({ threshold: 0.2 });
+  const testimonialsAnimation = useScrollAnimation({ threshold: 0.2 });
   const calculatorAnimation = useScrollAnimation({ threshold: 0.2 });
   const howItWorksAnimation = useScrollAnimation({ threshold: 0.2 });
   const benefitsAnimation = useScrollAnimation({ threshold: 0.2 });
@@ -216,6 +224,118 @@ const Landing2 = () => {
     }
   ];
 
+  // Testimonials by service
+  const testimonials = [
+    {
+      service: 'Casillero',
+      name: 'María González',
+      role: 'Cliente frecuente',
+      rating: 5,
+      comment: 'Excelente servicio de casillero. Mis paquetes llegan en perfecto estado y el seguimiento es en tiempo real. Ya he realizado más de 15 envíos sin problemas.',
+      serviceColor: 'bg-blue-500/10',
+      serviceBadge: 'text-blue-600'
+    },
+    {
+      service: 'Personal Shopper',
+      name: 'Carlos Ramírez',
+      role: 'Empresario',
+      rating: 5,
+      comment: 'El servicio de Personal Shopper es increíble. Compraron exactamente lo que necesitaba y me asesoraron en todo el proceso. Muy profesionales.',
+      serviceColor: 'bg-purple-500/10',
+      serviceBadge: 'text-purple-600'
+    },
+    {
+      service: 'Viajero',
+      name: 'Ana Martínez',
+      role: 'Viajera frecuente',
+      rating: 5,
+      comment: 'Como viajera, el programa de Boxifly me permite ganar dinero extra mientras viajo. El proceso es seguro, rápido y la declaración jurada me da tranquilidad.',
+      serviceColor: 'bg-sky-500/10',
+      serviceBadge: 'text-sky-600'
+    },
+    {
+      service: 'B2B',
+      name: 'Roberto Salazar',
+      role: 'Gerente de Importaciones',
+      rating: 5,
+      comment: 'Las tarifas corporativas son muy competitivas. El dashboard B2B nos permite gestionar todas nuestras importaciones de manera eficiente. Altamente recomendado.',
+      serviceColor: 'bg-orange-500/10',
+      serviceBadge: 'text-orange-600'
+    },
+    {
+      service: 'Tienda',
+      name: 'Lucía Torres',
+      role: 'Clienta online',
+      rating: 5,
+      comment: 'La tienda online de Boxifly es perfecta. Productos de calidad, buenos precios y la entrega en Perú es rápida y segura. Ya no tengo que preocuparme por el envío internacional.',
+      serviceColor: 'bg-green-500/10',
+      serviceBadge: 'text-green-600'
+    },
+    {
+      service: 'Casillero',
+      name: 'Pedro Díaz',
+      role: 'Cliente VIP',
+      rating: 5,
+      comment: 'Consolidar mis paquetes me ha ahorrado muchísimo dinero. El programa de puntos VIP es un plus increíble. Definitivamente la mejor opción para importar.',
+      serviceColor: 'bg-blue-500/10',
+      serviceBadge: 'text-blue-600'
+    },
+    {
+      service: 'Personal Shopper',
+      name: 'Sofía Mendoza',
+      role: 'Diseñadora',
+      rating: 5,
+      comment: 'Necesitaba materiales específicos de USA y el Personal Shopper los encontró todos. La atención es personalizada y muy eficiente. 100% recomendado.',
+      serviceColor: 'bg-purple-500/10',
+      serviceBadge: 'text-purple-600'
+    },
+    {
+      service: 'Viajero',
+      name: 'Miguel Ángel Castro',
+      role: 'Ejecutivo',
+      rating: 5,
+      comment: 'Viajo frecuentemente por trabajo y traer paquetes con Boxifly es súper fácil. Las comisiones son justas y el soporte es excelente. Gran oportunidad.',
+      serviceColor: 'bg-sky-500/10',
+      serviceBadge: 'text-sky-600'
+    },
+    {
+      service: 'B2B',
+      name: 'Isabel Rojas',
+      role: 'Directora Comercial',
+      rating: 5,
+      comment: 'Boxifly nos ayudó a optimizar nuestros procesos de importación. El soporte dedicado y las tarifas preferenciales son impresionantes. Verdaderos aliados comerciales.',
+      serviceColor: 'bg-orange-500/10',
+      serviceBadge: 'text-orange-600'
+    },
+    {
+      service: 'Tienda',
+      name: 'Fernando Vega',
+      role: 'Gamer',
+      rating: 5,
+      comment: 'Compré mi consola y accesorios en la tienda Boxifly. Llegó perfectamente empaquetado y en tiempo récord. Precios competitivos y stock disponible.',
+      serviceColor: 'bg-green-500/10',
+      serviceBadge: 'text-green-600'
+    },
+    {
+      service: 'Casillero',
+      name: 'Gabriela Paredes',
+      role: 'Compradora online',
+      rating: 5,
+      comment: 'He probado varios casilleros y Boxifly es el mejor. Rápido, confiable y con excelente atención al cliente. Mis compras de Black Friday llegaron perfectas.',
+      serviceColor: 'bg-blue-500/10',
+      serviceBadge: 'text-blue-600'
+    },
+    {
+      service: 'Personal Shopper',
+      name: 'Diego Vargas',
+      role: 'Coleccionista',
+      rating: 5,
+      comment: 'Colecciono artículos exclusivos y el Personal Shopper me ha conseguido piezas imposibles de encontrar en Perú. Servicio de primera, totalmente confiable.',
+      serviceColor: 'bg-purple-500/10',
+      serviceBadge: 'text-purple-600'
+    }
+  ];
+
   // Blog posts (mock data)
   const blogPosts = [
     {
@@ -369,8 +489,77 @@ const Landing2 = () => {
           </div>
         </section>
 
-        {/* Mini Calculadora - Solo Casillero */}
+        {/* Testimonios Carousel */}
         <section 
+          ref={testimonialsAnimation.ref}
+          className={`py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 transition-all duration-700 delay-150 ${
+            testimonialsAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+          }`}
+        >
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-16">
+              <Badge className="mb-4 text-xs uppercase tracking-wider">Testimonios reales</Badge>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                Lo que dicen nuestros clientes
+              </h2>
+              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+                Miles de clientes satisfechos confían en Boxifly para sus envíos y compras internacionales
+              </p>
+            </div>
+
+            <div className="max-w-6xl mx-auto px-12">
+              <Carousel
+                opts={{
+                  align: "start",
+                  loop: true,
+                }}
+                className="w-full"
+              >
+                <CarouselContent>
+                  {testimonials.map((testimonial, index) => (
+                    <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+                      <Card className={`h-full ${testimonial.serviceColor} border-2 hover:shadow-xl transition-all duration-300`}>
+                        <CardHeader>
+                          <div className="flex items-start justify-between mb-4">
+                            <Badge className={`${testimonial.serviceBadge} border-current`}>
+                              {testimonial.service}
+                            </Badge>
+                            <div className="flex gap-0.5">
+                              {[...Array(testimonial.rating)].map((_, i) => (
+                                <Star key={i} className="w-4 h-4 fill-yellow-500 text-yellow-500" />
+                              ))}
+                            </div>
+                          </div>
+                          <CardDescription className="text-base leading-relaxed text-foreground/80 mb-4">
+                            "{testimonial.comment}"
+                          </CardDescription>
+                          <div className="mt-auto pt-4 border-t">
+                            <p className="font-semibold text-foreground">{testimonial.name}</p>
+                            <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                          </div>
+                        </CardHeader>
+                      </Card>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                <CarouselPrevious className="-left-12" />
+                <CarouselNext className="-right-12" />
+              </Carousel>
+            </div>
+
+            <div className="text-center mt-12">
+              <div className="inline-flex items-center gap-2 text-muted-foreground">
+                <Users className="w-5 h-5" />
+                <span className="text-lg font-medium">
+                  Más de 10,000 clientes satisfechos en toda América
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Mini Calculadora - Solo Casillero */}
+        <section
           ref={calculatorAnimation.ref}
           className={`py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 transition-all duration-700 delay-200 ${
             calculatorAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
