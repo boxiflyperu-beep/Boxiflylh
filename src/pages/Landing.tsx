@@ -15,7 +15,7 @@ import {
   Star,
   Facebook,
   Instagram,
-  Twitter,
+  Music,
   Mail,
   Phone,
   MapPin
@@ -473,27 +473,27 @@ const Landing = () => {
             <div>
               <img src={logoFull} alt="Boxifly" className="h-10 mb-4 brightness-0 invert" />
               <p className="text-sm text-white/70">
-                Tu solución logística para envíos USA - Perú. Rápido, seguro y económico.
+                Tu solución logística para envíos de Estados Unidos a Perú. Rápido, seguro y sin complicaciones.
               </p>
             </div>
             
             <div>
               <h3 className="font-semibold mb-4">Servicios</h3>
               <ul className="space-y-2 text-sm text-white/70">
-                <li><a href="#" className="hover:text-white transition-colors">Casillero Miami</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Consolidación</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Envío Express</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Aliado Comercial B2B</a></li>
+                <li><a href="/casillero" className="hover:text-white transition-colors">Casillero</a></li>
+                <li><a href="/personal-shopper" className="hover:text-white transition-colors">Personal Shopper</a></li>
+                <li><a href="/viajero" className="hover:text-white transition-colors">Viajero</a></li>
+                <li><a href="/b2b" className="hover:text-white transition-colors">Aliado comercial B2B</a></li>
               </ul>
             </div>
 
             <div>
               <h3 className="font-semibold mb-4">Empresa</h3>
               <ul className="space-y-2 text-sm text-white/70">
-                <li><a href="#" className="hover:text-white transition-colors">Nosotros</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Afiliados</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Términos y condiciones</a></li>
+                <li><a href="/nosotros" className="hover:text-white transition-colors">Nosotros</a></li>
+                <li><a href="/blog" className="hover:text-white transition-colors">Blog</a></li>
+                <li><a href="/afiliados" className="hover:text-white transition-colors">Afiliados</a></li>
+                <li><a href="/terminos-y-condiciones" className="hover:text-white transition-colors">Términos y condiciones</a></li>
               </ul>
             </div>
 
@@ -506,7 +506,7 @@ const Landing = () => {
                 </li>
                 <li className="flex items-center gap-2">
                   <Phone className="w-4 h-4" />
-                  <span>+51 999 888 777</span>
+                  <span>+51 951 314 150</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
@@ -514,14 +514,14 @@ const Landing = () => {
                 </li>
               </ul>
               <div className="flex gap-3 mt-4">
-                <a href="#" className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                <a href="https://facebook.com/boxifly.pe" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
                   <Facebook className="w-4 h-4" />
                 </a>
-                <a href="#" className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                <a href="https://instagram.com/boxifly" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
                   <Instagram className="w-4 h-4" />
                 </a>
-                <a href="#" className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
-                  <Twitter className="w-4 h-4" />
+                <a href="https://tiktok.com/@boxifly" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                  <Music className="w-4 h-4" />
                 </a>
               </div>
             </div>
