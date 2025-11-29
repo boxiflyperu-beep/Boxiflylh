@@ -40,7 +40,6 @@ import { ChatWidget } from '@/components/ChatWidget';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { calculatePackageTariff, type TariffCalculation } from '@/lib/tariffCalculator';
 import logoFull from '@/assets/logo-boxifly-full.png';
-import libroReclamaciones from '/libro-reclamaciones.jpg';
 
 const Landing2 = () => {
   const navigate = useNavigate();
@@ -954,12 +953,19 @@ const Landing2 = () => {
           <div className="container mx-auto px-4">
             <div className="grid md:grid-cols-4 gap-8 mb-8">
               {/* Company info */}
-              <div className="md:col-span-1">
-                <img src={logoFull} alt="Boxifly" className="h-14 mb-4" />
+              <div className="md:col-span-1 space-y-4">
+                <img src={logoFull} alt="Boxifly" className="h-14 brightness-0 invert" />
                 <p className="text-white/70 text-sm leading-relaxed">
                   Tu solución logística para envíos de Estados Unidos a Perú. 
                   Rápido, seguro y sin complicaciones.
                 </p>
+                <a href="/libro-de-reclamaciones" className="hidden md:inline-block hover:opacity-90 transition-opacity">
+                  <img 
+                    alt="Libro de Reclamaciones" 
+                    src="/lovable-uploads/d323548f-c093-4d62-82b4-e971b100271e.png" 
+                    className="h-12 w-auto object-contain" 
+                  />
+                </a>
               </div>
 
               {/* Services */}
@@ -993,16 +999,8 @@ const Landing2 = () => {
                   <li><a href="/terminos-y-condiciones" className="text-white/70 hover:text-white transition-colors">Términos y condiciones</a></li>
                   <li><a href="/politica-privacidad" className="text-white/70 hover:text-white transition-colors">Política de privacidad</a></li>
                   <li><a href="/politica-cambios-devoluciones" className="text-white/70 hover:text-white transition-colors">Cambios y devoluciones</a></li>
+                  <li className="md:hidden"><a href="/libro-de-reclamaciones" className="text-white/70 hover:text-white transition-colors">Libro de Reclamaciones</a></li>
                 </ul>
-                <div className="mt-4 hidden md:block">
-                  <a href="/libro-de-reclamaciones">
-                    <img 
-                      src={libroReclamaciones} 
-                      alt="Libro de Reclamaciones" 
-                      className="h-12 hover:opacity-80 transition-opacity cursor-pointer"
-                    />
-                  </a>
-                </div>
               </div>
             </div>
 

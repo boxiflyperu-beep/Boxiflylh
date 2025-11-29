@@ -191,7 +191,7 @@ const PoliticaCambiosDevoluciones = () => {
                   <a href="/contacto" className="btn-primary">
                     Contactar Soporte
                   </a>
-                  <a href="/ayuda" className="btn-secondary">
+                  <a href="/centro-de-ayuda" className="btn-secondary">
                     Ver Preguntas Frecuentes
                   </a>
                 </div>
