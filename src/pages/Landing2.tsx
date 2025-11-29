@@ -959,13 +959,6 @@ const Landing2 = () => {
                   Tu solución logística para envíos de Estados Unidos a Perú. 
                   Rápido, seguro y sin complicaciones.
                 </p>
-                <a href="/libro-de-reclamaciones" className="hidden md:inline-block hover:opacity-90 transition-opacity">
-                  <img 
-                    alt="Libro de Reclamaciones" 
-                    src="/lovable-uploads/d323548f-c093-4d62-82b4-e971b100271e.png" 
-                    className="h-12 w-auto object-contain" 
-                  />
-                </a>
               </div>
 
               {/* Services */}
@@ -999,7 +992,7 @@ const Landing2 = () => {
                   <li><a href="/terminos-y-condiciones" className="text-white/70 hover:text-white transition-colors">Términos y condiciones</a></li>
                   <li><a href="/politica-privacidad" className="text-white/70 hover:text-white transition-colors">Política de privacidad</a></li>
                   <li><a href="/politica-cambios-devoluciones" className="text-white/70 hover:text-white transition-colors">Cambios y devoluciones</a></li>
-                  <li className="md:hidden"><a href="/libro-de-reclamaciones" className="text-white/70 hover:text-white transition-colors">Libro de Reclamaciones</a></li>
+                  <li className="hidden md:list-item"><a href="/libro-de-reclamaciones" className="text-white/70 hover:text-white transition-colors">Libro de Reclamaciones</a></li>
                 </ul>
               </div>
             </div>
