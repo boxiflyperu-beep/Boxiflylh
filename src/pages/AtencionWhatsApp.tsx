@@ -9,7 +9,7 @@ const AtencionWhatsApp = () => {
   const { ref: contentRef, isVisible: contentVisible } = useScrollAnimation();
 
   const handleWhatsAppClick = () => {
-    window.open("https://wa.me/51987654321", "_blank");
+    window.open("https://wa.me/51951314150", "_blank");
   };
 
   return (

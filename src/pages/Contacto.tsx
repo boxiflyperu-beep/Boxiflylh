@@ -314,7 +314,7 @@ const Contacto = () => {
               <Button
                 size="lg"
                 className="bg-white text-success hover:bg-white/95 text-lg px-10 py-6 h-auto shadow-2xl font-semibold gap-2"
-                onClick={() => window.open('https://wa.me/51999888777', '_blank')}
+                onClick={() => window.open('https://wa.me/51951314150', '_blank')}
               >
                 <MessageCircle className="w-5 h-5" />
                 Abrir WhatsApp
