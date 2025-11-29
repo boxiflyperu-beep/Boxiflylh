@@ -71,6 +71,7 @@ import Blog from "./pages/Blog";
 import Nosotros from "./pages/Nosotros";
 import TerminosCondiciones from "./pages/TerminosCondiciones";
 import Contacto from "./pages/Contacto";
+import Afiliados from "./pages/Afiliados";
 
 const queryClient = new QueryClient();
 
@@ -101,10 +102,11 @@ function AppContent() {
         <Route path="/personal-shopper" element={<PersonalShopper />} />
         <Route path="/viajero" element={<Viajero />} />
         <Route path="/b2b" element={<B2B />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/nosotros" element={<Nosotros />} />
-        <Route path="/terminos-y-condiciones" element={<TerminosCondiciones />} />
-        <Route path="/contacto" element={<Contacto />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/nosotros" element={<Nosotros />} />
+          <Route path="/terminos-y-condiciones" element={<TerminosCondiciones />} />
+          <Route path="/contacto" element={<Contacto />} />
+          <Route path="/afiliados" element={<Afiliados />} />
         <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/dashboard" element={<Index />} />
         <Route path="/cliente/dashboard" element={<Index />} />
