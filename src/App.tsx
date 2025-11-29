@@ -76,6 +76,12 @@ import LibroReclamaciones from "./pages/LibroReclamaciones";
 import PoliticaCambiosDevoluciones from "./pages/PoliticaCambiosDevoluciones";
 import PoliticaPrivacidad from "./pages/PoliticaPrivacidad";
 import Ayuda from "./pages/Ayuda";
+import TiposEntrega from "./pages/TiposEntrega";
+import Legales from "./pages/Legales";
+import AtencionWhatsApp from "./pages/AtencionWhatsApp";
+import BoxiflyPuntos from "./pages/BoxiflyPuntos";
+import GuiasCompras from "./pages/GuiasCompras";
+import GanadoresConcursos from "./pages/GanadoresConcursos";
 
 const queryClient = new QueryClient();
 
@@ -112,9 +118,15 @@ function AppContent() {
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/afiliados" element={<Afiliados />} />
         <Route path="/libro-de-reclamaciones" element={<LibroReclamaciones />} />
-        <Route path="/politica-cambios-devoluciones" element={<PoliticaCambiosDevoluciones />} />
-        <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
-        <Route path="/ayuda" element={<Ayuda />} />
+          <Route path="/politica-cambios-devoluciones" element={<PoliticaCambiosDevoluciones />} />
+          <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
+          <Route path="/ayuda" element={<Ayuda />} />
+          <Route path="/tipos-de-entrega" element={<TiposEntrega />} />
+          <Route path="/legales" element={<Legales />} />
+          <Route path="/atencion-por-whatsapp" element={<AtencionWhatsApp />} />
+          <Route path="/boxifly-puntos" element={<BoxiflyPuntos />} />
+          <Route path="/guias-de-compras" element={<GuiasCompras />} />
+          <Route path="/ganadores-de-concursos" element={<GanadoresConcursos />} />
         <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/dashboard" element={<Index />} />
         <Route path="/cliente/dashboard" element={<Index />} />
