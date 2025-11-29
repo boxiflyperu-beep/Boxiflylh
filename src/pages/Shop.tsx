@@ -234,12 +234,12 @@ export default function Shop({ onCartOpen }: ShopProps) {
   const handleAddToCart = async (productId: string) => {
     await addToCart.mutateAsync({ productId, quantity: 1 });
     
-    // Abrir carrito automáticamente con animación suave
+    // Abrir carrito automáticamente después de que los datos se actualicen
     setTimeout(() => {
       if (onCartOpen) {
         onCartOpen();
       }
-    }, 300);
+    }, 800);
   };
 
   return (
