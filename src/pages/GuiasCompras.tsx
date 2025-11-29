@@ -1,6 +1,8 @@
-import { BookOpen, Package, CreditCard, MapPin, Shield, TrendingUp } from "lucide-react";
+import { BookOpen, Package, CreditCard, MapPin, Shield, TrendingUp, Store } from "lucide-react";
+import { Link } from "react-router-dom";
 import { MainNavigation } from "@/components/MainNavigation";
 import { ChatWidget } from "@/components/ChatWidget";
+import { Button } from "@/components/ui/button";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 
 const GuiasCompras = () => {
@@ -158,6 +160,23 @@ const GuiasCompras = () => {
                   <li>• CVS - Farmacia y salud</li>
                 </ul>
               </div>
+            </div>
+
+            {/* Botón Ver Todas las Tiendas */}
+            <div className="mt-8 text-center">
+              <Button
+                asChild
+                size="lg"
+                className="group hover:scale-105 transition-transform duration-300"
+              >
+                <Link to="/tiendas-en-usa" className="flex items-center gap-2">
+                  <Store className="w-5 h-5" />
+                  Ver Todas las Tiendas
+                </Link>
+              </Button>
+              <p className="text-sm text-muted-foreground mt-3">
+                Explora nuestro catálogo completo con más de 200 tiendas estadounidenses
+              </p>
             </div>
           </div>
 
