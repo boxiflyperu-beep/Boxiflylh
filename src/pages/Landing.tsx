@@ -410,7 +410,7 @@ const Landing = () => {
                 Tu solución logística para envíos de Estados Unidos a Perú. Rápido, seguro y sin complicaciones.
               </p>
               <a href="/libro-de-reclamaciones" className="hidden md:inline-block mt-2 opacity-80 hover:opacity-100 transition-opacity">
-                <img alt="Libro de Reclamaciones" className="h-12 w-auto object-contain" src="/lovable-uploads/d323548f-c093-4d62-82b4-e971b100271e.png" />
+                <img alt="Libro de Reclamaciones" src="/lovable-uploads/d323548f-c093-4d62-82b4-e971b100271e.png" className="h-16 w-auto object-contain opacity-95" />
               </a>
             </div>
             
