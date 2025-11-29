@@ -4,22 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { 
-  Package, 
-  Plane, 
-  Truck, 
-  CheckCircle, 
-  DollarSign, 
-  Clock, 
-  Shield,
-  Star,
-  Facebook,
-  Instagram,
-  Youtube,
-  Mail,
-  Phone,
-  MapPin
-} from 'lucide-react';
+import { Package, Plane, Truck, CheckCircle, DollarSign, Clock, Shield, Star, Facebook, Instagram, Youtube, Mail, Phone, MapPin } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import logoFull from '@/assets/logo-boxifly-full.png';
 import { TestimonialsSection } from '@/components/TestimonialsSection';
@@ -29,10 +14,13 @@ import { MainNavigation } from '@/components/MainNavigation';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { useAuth } from '@/lib/auth';
 import { calculatePackageTariff, type TariffCalculation } from '@/lib/tariffCalculator';
-
 const Landing = () => {
   const navigate = useNavigate();
-  const { user, userRole, loading } = useAuth();
+  const {
+    user,
+    userRole,
+    loading
+  } = useAuth();
   const [trackingCode, setTrackingCode] = useState('');
   const [calcWeight, setCalcWeight] = useState('');
   const [calcValue, setCalcValue] = useState('');
@@ -46,37 +34,43 @@ const Landing = () => {
   }, [user, userRole, loading, navigate]);
 
   // Scroll animations
-  const howItWorks = useScrollAnimation({ threshold: 0.2 });
-  const calculator = useScrollAnimation({ threshold: 0.2 });
-  const benefits = useScrollAnimation({ threshold: 0.2 });
-  const faq = useScrollAnimation({ threshold: 0.2 });
-  const cta = useScrollAnimation({ threshold: 0.3 });
-  
+  const howItWorks = useScrollAnimation({
+    threshold: 0.2
+  });
+  const calculator = useScrollAnimation({
+    threshold: 0.2
+  });
+  const benefits = useScrollAnimation({
+    threshold: 0.2
+  });
+  const faq = useScrollAnimation({
+    threshold: 0.2
+  });
+  const cta = useScrollAnimation({
+    threshold: 0.3
+  });
+
   // Force mobile cache refresh
   useEffect(() => {
     sessionStorage.setItem('landing-cache-v3', Date.now().toString());
   }, []);
-
   const calculateCost = async () => {
     if (!calcWeight || !calcValue) return;
     const weight = parseFloat(calcWeight);
     const value = parseFloat(calcValue);
-    
+
     // Usar las tarifas Boxifly
     const result = await calculatePackageTariff(weight, value, 'pickup', '', true, false);
     if (result) {
       setCalculation(result);
     }
   };
-
   const handleTrackPackage = () => {
     if (trackingCode.trim()) {
       navigate(`/tracking/${trackingCode}`);
     }
   };
-
-  return (
-    <>
+  return <>
       <ChatWidget />
       <div className="min-h-screen bg-background">
       {/* Main Navigation */}
@@ -105,19 +99,10 @@ const Landing = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-stretch sm:items-center px-4 sm:px-0">
-              <Button 
-                size="lg" 
-                className="bg-white text-primary hover:bg-white/95 hover-scale-sm hover:shadow-2xl transition-all text-base sm:text-lg px-6 sm:px-10 py-5 sm:py-6 h-auto shadow-2xl font-semibold w-full sm:w-auto"
-                onClick={() => navigate('/auth')}
-              >
+              <Button size="lg" className="bg-white text-primary hover:bg-white/95 hover-scale-sm hover:shadow-2xl transition-all text-base sm:text-lg px-6 sm:px-10 py-5 sm:py-6 h-auto shadow-2xl font-semibold w-full sm:w-auto" onClick={() => navigate('/auth')}>
                 Empezar ahora - Es gratis
               </Button>
-              <Button 
-                size="lg" 
-                variant="ghost"
-                className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white hover-scale-sm text-base sm:text-lg px-6 sm:px-10 py-5 sm:py-6 h-auto backdrop-blur-sm w-full sm:w-auto transition-all"
-                onClick={() => navigate('/tariffs')}
-              >
+              <Button size="lg" variant="ghost" className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white hover-scale-sm text-base sm:text-lg px-6 sm:px-10 py-5 sm:py-6 h-auto backdrop-blur-sm w-full sm:w-auto transition-all" onClick={() => navigate('/tariffs')}>
                 Ver tarifas
               </Button>
             </div>
@@ -142,10 +127,7 @@ const Landing = () => {
       </section>
 
       {/* How It Works Section */}
-      <section 
-        id="como-funciona" 
-        className="py-16 sm:py-20 md:py-24 bg-white animate-fade-in"
-      >
+      <section id="como-funciona" className="py-16 sm:py-20 md:py-24 bg-white animate-fade-in">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16 sm:mb-20">
             <span className="text-secondary font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2 sm:mb-3 block">Proceso simple</span>
@@ -156,33 +138,27 @@ const Landing = () => {
           </div>
 
           <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto px-4 sm:px-0">
-            {[
-              {
-                icon: Package,
-                step: '01',
-                title: 'Regístrate',
-                description: 'Crea tu cuenta gratis y obtén tu casillero exclusivo en Miami'
-              },
-              {
-                icon: Plane,
-                step: '02',
-                title: 'Compra',
-                description: 'Usa tu dirección Boxifly en cualquier tienda online de USA'
-              },
-              {
-                icon: Truck,
-                step: '03',
-                title: 'Consolidamos',
-                description: 'Agrupamos tus paquetes para maximizar el ahorro'
-              },
-              {
-                icon: CheckCircle,
-                step: '04',
-                title: 'Recibe',
-                description: 'Entrega rápida y segura directo a tu puerta'
-              }
-            ].map((item, index) => (
-              <div key={index} className="relative group">
+            {[{
+              icon: Package,
+              step: '01',
+              title: 'Regístrate',
+              description: 'Crea tu cuenta gratis y obtén tu casillero exclusivo en Miami'
+            }, {
+              icon: Plane,
+              step: '02',
+              title: 'Compra',
+              description: 'Usa tu dirección Boxifly en cualquier tienda online de USA'
+            }, {
+              icon: Truck,
+              step: '03',
+              title: 'Consolidamos',
+              description: 'Agrupamos tus paquetes para maximizar el ahorro'
+            }, {
+              icon: CheckCircle,
+              step: '04',
+              title: 'Recibe',
+              description: 'Entrega rápida y segura directo a tu puerta'
+            }].map((item, index) => <div key={index} className="relative group">
                 <div className="bg-gradient-to-br from-primary/5 to-secondary/5 rounded-2xl p-6 sm:p-8 h-full border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 hover-glow">
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center mb-4 sm:mb-6 shadow-lg hover-scale-md">
                     <item.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
@@ -191,20 +167,14 @@ const Landing = () => {
                   <h3 className="text-lg sm:text-xl font-bold mb-2 sm:mb-3">{item.title}</h3>
                   <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">{item.description}</p>
                 </div>
-                {index < 3 && (
-                  <div className="hidden md:block absolute top-1/2 -right-3 w-6 h-0.5 bg-gradient-to-r from-primary/30 to-transparent" />
-                )}
-              </div>
-            ))}
+                {index < 3 && <div className="hidden md:block absolute top-1/2 -right-3 w-6 h-0.5 bg-gradient-to-r from-primary/30 to-transparent" />}
+              </div>)}
           </div>
         </div>
       </section>
 
       {/* Tariff Calculator */}
-      <section 
-        id="calculadora" 
-        className="py-16 sm:py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 animate-fade-in"
-      >
+      <section id="calculadora" className="py-16 sm:py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 animate-fade-in">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-8 sm:mb-12">
@@ -223,14 +193,7 @@ const Landing = () => {
                     <div className="space-y-2 sm:space-y-3">
                       <Label htmlFor="weight" className="text-sm sm:text-base font-semibold">Peso aproximado</Label>
                       <div className="relative">
-                        <Input 
-                          id="weight" 
-                          type="number" 
-                          placeholder="0.0"
-                          className="text-base sm:text-lg h-12 sm:h-14 pr-12"
-                          value={calcWeight}
-                          onChange={(e) => setCalcWeight(e.target.value)}
-                        />
+                        <Input id="weight" type="number" placeholder="0.0" className="text-base sm:text-lg h-12 sm:h-14 pr-12" value={calcWeight} onChange={e => setCalcWeight(e.target.value)} />
                         <span className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium text-sm sm:text-base">kg</span>
                       </div>
                     </div>
@@ -238,14 +201,7 @@ const Landing = () => {
                       <Label htmlFor="value" className="text-sm sm:text-base font-semibold">Valor declarado</Label>
                       <div className="relative">
                         <span className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium text-sm sm:text-base">$</span>
-                        <Input 
-                          id="value" 
-                          type="number" 
-                          placeholder="0.00"
-                          className="text-base sm:text-lg h-12 sm:h-14 pl-8"
-                          value={calcValue}
-                          onChange={(e) => setCalcValue(e.target.value)}
-                        />
+                        <Input id="value" type="number" placeholder="0.00" className="text-base sm:text-lg h-12 sm:h-14 pl-8" value={calcValue} onChange={e => setCalcValue(e.target.value)} />
                       </div>
                     </div>
                     <Button className="w-full h-12 sm:h-14 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all" size="lg" onClick={calculateCost}>
@@ -255,8 +211,7 @@ const Landing = () => {
                 </div>
 
                 <div className="p-6 sm:p-8 md:p-10 lg:p-12 bg-white flex flex-col justify-center">
-                  {calculation !== null ? (
-                    <div className="text-center animate-in fade-in zoom-in duration-500">
+                  {calculation !== null ? <div className="text-center animate-in fade-in zoom-in duration-500">
                       <div className="mb-6">
                         <div className="inline-flex items-center gap-2 bg-success/10 text-success rounded-full px-4 py-2 mb-4">
                           <CheckCircle className="w-5 h-5" />
@@ -301,13 +256,10 @@ const Landing = () => {
                       <p className="text-xs text-muted-foreground mt-4">
                         Tarifas basadas en el modelo Aeropost
                       </p>
-                    </div>
-                  ) : (
-                    <div className="text-center text-muted-foreground">
+                    </div> : <div className="text-center text-muted-foreground">
                       <Package className="w-16 h-16 mx-auto mb-4 opacity-20" />
                       <p className="text-lg">Ingresa los datos de tu paquete para obtener una cotización instantánea</p>
-                    </div>
-                  )}
+                    </div>}
                 </div>
               </div>
             </div>
@@ -316,10 +268,7 @@ const Landing = () => {
       </section>
 
       {/* Benefits Section */}
-      <section 
-        id="beneficios" 
-        className="py-16 sm:py-20 md:py-24 bg-white animate-fade-in"
-      >
+      <section id="beneficios" className="py-16 sm:py-20 md:py-24 bg-white animate-fade-in">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16 sm:mb-20">
             <span className="text-secondary font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2 sm:mb-3 block">Ventajas únicas</span>
@@ -330,33 +279,28 @@ const Landing = () => {
           </div>
 
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto px-4 sm:px-0">
-            {[
-              {
-                icon: DollarSign,
-                title: 'Ahorra hasta 60%',
-                description: 'Consolidación inteligente de paquetes. Transparencia total en costos, sin cargos ocultos.',
-                gradient: 'from-success/10 to-success/5',
-                iconBg: 'bg-success/10',
-                iconColor: 'text-success'
-              },
-              {
-                icon: Clock,
-                title: 'Entrega en 7-10 días',
-                description: 'Proceso optimizado y tracking en tiempo real. Sabrás dónde está tu paquete en todo momento.',
-                gradient: 'from-primary/10 to-primary/5',
-                iconBg: 'bg-primary/10',
-                iconColor: 'text-primary'
-              },
-              {
-                icon: Shield,
-                title: '100% Seguro',
-                description: 'Warehouse certificado, seguro incluido y soporte 24/7. Tu tranquilidad es nuestra prioridad.',
-                gradient: 'from-secondary/10 to-secondary/5',
-                iconBg: 'bg-secondary/10',
-                iconColor: 'text-secondary'
-              }
-            ].map((benefit, index) => (
-              <div key={index} className="group">
+            {[{
+              icon: DollarSign,
+              title: 'Ahorra hasta 60%',
+              description: 'Consolidación inteligente de paquetes. Transparencia total en costos, sin cargos ocultos.',
+              gradient: 'from-success/10 to-success/5',
+              iconBg: 'bg-success/10',
+              iconColor: 'text-success'
+            }, {
+              icon: Clock,
+              title: 'Entrega en 7-10 días',
+              description: 'Proceso optimizado y tracking en tiempo real. Sabrás dónde está tu paquete en todo momento.',
+              gradient: 'from-primary/10 to-primary/5',
+              iconBg: 'bg-primary/10',
+              iconColor: 'text-primary'
+            }, {
+              icon: Shield,
+              title: '100% Seguro',
+              description: 'Warehouse certificado, seguro incluido y soporte 24/7. Tu tranquilidad es nuestra prioridad.',
+              gradient: 'from-secondary/10 to-secondary/5',
+              iconBg: 'bg-secondary/10',
+              iconColor: 'text-secondary'
+            }].map((benefit, index) => <div key={index} className="group">
                 <div className={`bg-gradient-to-br ${benefit.gradient} rounded-2xl sm:rounded-3xl p-6 sm:p-8 h-full border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover-lift hover-glow`}>
                   <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl ${benefit.iconBg} flex items-center justify-center mb-4 sm:mb-6 hover-scale-md`}>
                     <benefit.icon className={`w-8 h-8 sm:w-10 sm:h-10 ${benefit.iconColor}`} />
@@ -364,8 +308,7 @@ const Landing = () => {
                   <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">{benefit.title}</h3>
                   <p className="text-muted-foreground leading-relaxed text-base sm:text-lg">{benefit.description}</p>
                 </div>
-              </div>
-            ))}
+              </div>)}
           </div>
         </div>
       </section>
@@ -377,10 +320,7 @@ const Landing = () => {
       <GuaranteeSection />
 
       {/* FAQ Section */}
-      <section 
-        id="faq" 
-        className="py-16 sm:py-20 bg-muted/30 animate-fade-in"
-      >
+      <section id="faq" className="py-16 sm:py-20 bg-muted/30 animate-fade-in">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-8 sm:mb-12">
@@ -439,9 +379,7 @@ const Landing = () => {
       </section>
 
       {/* CTA Section */}
-      <section 
-        className="py-16 sm:py-20 md:py-24 relative overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/90 animate-fade-in"
-      >
+      <section className="py-16 sm:py-20 md:py-24 relative overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/90 animate-fade-in">
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(245,166,35,0.2),transparent_50%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_30%,rgba(255,255,255,0.1),transparent_50%)]" />
@@ -454,11 +392,7 @@ const Landing = () => {
             Únete a más de 10,000 peruanos que ya están comprando en USA con Boxifly
           </p>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-stretch sm:items-center px-4 sm:px-0">
-            <Button 
-              size="lg" 
-              className="bg-white text-primary hover:bg-white/95 hover-scale-sm hover:shadow-2xl transition-all text-base sm:text-lg px-8 sm:px-12 py-5 sm:py-6 h-auto shadow-2xl font-semibold w-full sm:w-auto"
-              onClick={() => navigate('/auth')}
-            >
+            <Button size="lg" className="bg-white text-primary hover:bg-white/95 hover-scale-sm hover:shadow-2xl transition-all text-base sm:text-lg px-8 sm:px-12 py-5 sm:py-6 h-auto shadow-2xl font-semibold w-full sm:w-auto" onClick={() => navigate('/auth')}>
               Crear mi cuenta gratis
             </Button>
             <p className="text-xs sm:text-sm text-white/70">No requiere tarjeta de crédito</p>
@@ -475,15 +409,8 @@ const Landing = () => {
               <p className="text-sm text-white/70">
                 Tu solución logística para envíos de Estados Unidos a Perú. Rápido, seguro y sin complicaciones.
               </p>
-              <a 
-                href="/libro-de-reclamaciones"
-                className="hidden md:inline-block mt-2 opacity-80 hover:opacity-100 transition-opacity"
-              >
-                <img 
-                  src="/libro-reclamaciones.jpg" 
-                  alt="Libro de Reclamaciones" 
-                  className="h-12 w-auto object-contain"
-                />
+              <a href="/libro-de-reclamaciones" className="hidden md:inline-block mt-2 opacity-80 hover:opacity-100 transition-opacity">
+                <img alt="Libro de Reclamaciones" className="h-12 w-auto object-contain" src="/lovable-uploads/d323548f-c093-4d62-82b4-e971b100271e.png" />
               </a>
             </div>
             
@@ -543,8 +470,6 @@ const Landing = () => {
         </div>
       </footer>
     </div>
-    </>
-  );
+    </>;
 };
-
 export default Landing;
