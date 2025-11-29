@@ -226,7 +226,7 @@ export function MainNavigation() {
               <SheetContent side="right" className="w-full p-0 animate-slide-in-right">
                 <SheetHeader className="p-6 pb-4 border-b animate-fade-in">
                   <SheetTitle>
-                    <img src={logoFull} alt="Boxifly" className="h-8" />
+                    <img src={logoFull} alt="Boxifly" className="h-12 md:h-14" />
                   </SheetTitle>
                 </SheetHeader>
                 
