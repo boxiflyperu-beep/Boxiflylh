@@ -13,7 +13,7 @@ import { ProductVariantSelector } from "@/components/ProductVariantSelector";
 import { ChatWidget } from "@/components/ChatWidget";
 import { ProductReviewForm } from "@/components/ProductReviewForm";
 import { ProductReviews } from "@/components/ProductReviews";
-import { useCart } from "@/hooks/useCart";
+import { useCartContext } from "@/context/CartContext";
 
 import { ShopHeader } from "@/components/ShopHeader";
 import { AddToCartAnimation } from "@/components/AddToCartAnimation";
@@ -30,7 +30,7 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const { addToCart } = useCartContext();
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedVariant, setSelectedVariant] = useState<string | null>(null);

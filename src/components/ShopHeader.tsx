@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { useCart } from "@/hooks/useCart";
+import { useCartContext } from "@/context/CartContext";
 
 interface ShopHeaderProps {
   onSearch?: (query: string) => void;
@@ -17,7 +17,7 @@ interface ShopHeaderProps {
 }
 
 export function ShopHeader({ onSearch, onCategorySelect, categories, onCartOpen }: ShopHeaderProps) {
-  const { cartCount } = useCart();
+  const { cartCount } = useCartContext();
   const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);

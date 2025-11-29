@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNavigate } from "react-router-dom";
-import { useCart } from "@/hooks/useCart";
+import { useCartContext } from "@/context/CartContext";
 
 interface CartDrawerProps {
   open: boolean;
@@ -21,7 +21,7 @@ interface CartDrawerProps {
 
 export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
   const navigate = useNavigate();
-  const { cartItems, cartCount, total, updateQuantity, removeItem, isLoading } = useCart();
+  const { cartItems, cartCount, total, updateQuantity, removeItem, isLoading } = useCartContext();
 
   const handleCheckout = () => {
     onOpenChange(false);
