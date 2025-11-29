@@ -63,6 +63,14 @@ import LoyaltyAnalytics from "./pages/admin/LoyaltyAnalytics";
 import UpdateProductImage from "./pages/admin/UpdateProductImage";
 import { CartProvider } from "@/context/CartContext";
 import GenerateProfileImages from "./pages/admin/GenerateProfileImages";
+import Casillero from "./pages/Casillero";
+import PersonalShopper from "./pages/PersonalShopper";
+import Viajero from "./pages/Viajero";
+import B2B from "./pages/B2B";
+import Blog from "./pages/Blog";
+import Nosotros from "./pages/Nosotros";
+import TerminosCondiciones from "./pages/TerminosCondiciones";
+import Contacto from "./pages/Contacto";
 
 const queryClient = new QueryClient();
 
@@ -87,6 +95,16 @@ function AppContent() {
         <Route path="/calculator" element={<ShippingCalculator />} />
         <Route path="/tariffs" element={<Tariffs />} />
         <Route path="/restricted-products" element={<RestrictedProducts />} />
+        
+        {/* New Pages */}
+        <Route path="/casillero" element={<Casillero />} />
+        <Route path="/personal-shopper" element={<PersonalShopper />} />
+        <Route path="/viajero" element={<Viajero />} />
+        <Route path="/b2b" element={<B2B />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/nosotros" element={<Nosotros />} />
+        <Route path="/terminos-y-condiciones" element={<TerminosCondiciones />} />
+        <Route path="/contacto" element={<Contacto />} />
         <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/dashboard" element={<Index />} />
         <Route path="/cliente/dashboard" element={<Index />} />
