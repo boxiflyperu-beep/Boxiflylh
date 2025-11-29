@@ -477,17 +477,13 @@ const Landing = () => {
               </p>
               <a 
                 href="/libro-de-reclamaciones"
-                className="hidden md:flex flex-col items-start mt-3 group"
+                className="hidden md:block mt-4"
               >
                 <img 
                   src="/libro-reclamaciones.jpg" 
                   alt="Libro de Reclamaciones" 
-                  className="h-14 object-contain group-hover:opacity-80 transition-opacity rounded mb-1"
-                  style={{ mixBlendMode: 'multiply' }}
+                  className="h-24 w-auto object-contain hover:opacity-80 transition-opacity"
                 />
-                <span className="text-xs text-white/70 group-hover:text-white transition-colors">
-                  Libro de Reclamaciones
-                </span>
               </a>
             </div>
             
