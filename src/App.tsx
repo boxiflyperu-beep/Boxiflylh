@@ -77,6 +77,7 @@ import LibroReclamaciones from "./pages/LibroReclamaciones";
 import PoliticaCambiosDevoluciones from "./pages/PoliticaCambiosDevoluciones";
 import PoliticaPrivacidad from "./pages/PoliticaPrivacidad";
 import Ayuda from "./pages/Ayuda";
+import PreguntasFrecuentes from "./pages/PreguntasFrecuentes";
 import TiposEntrega from "./pages/TiposEntrega";
 import Legales from "./pages/Legales";
 import AtencionWhatsApp from "./pages/AtencionWhatsApp";
@@ -124,6 +125,7 @@ function AppContent() {
           <Route path="/politica-cambios-devoluciones" element={<PoliticaCambiosDevoluciones />} />
           <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
           <Route path="/centro-de-ayuda" element={<Ayuda />} />
+          <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentes />} />
           <Route path="/tipos-de-entrega" element={<TiposEntrega />} />
           <Route path="/legales" element={<Legales />} />
           <Route path="/atencion-por-whatsapp" element={<AtencionWhatsApp />} />

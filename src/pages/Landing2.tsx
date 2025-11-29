@@ -35,6 +35,12 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { MainNavigation } from '@/components/MainNavigation';
 import { ChatWidget } from '@/components/ChatWidget';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
@@ -887,6 +893,81 @@ const Landing2 = () => {
           </div>
         </section>
 
+        {/* FAQs Destacadas */}
+        <section className="py-20 bg-white">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                Preguntas Frecuentes
+              </h2>
+              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+                Encuentra respuestas rápidas a las preguntas más comunes
+              </p>
+            </div>
+
+            <div className="max-w-4xl mx-auto space-y-4">
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="item-1" className="border rounded-lg px-6">
+                  <AccordionTrigger className="text-left text-lg font-medium hover:text-primary">
+                    ¿Cómo obtengo mi casillero en Miami?
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground leading-relaxed">
+                    Al registrarte en Boxifly, automáticamente recibes una dirección exclusiva en Miami (tu casillero virtual). Usa esta dirección al hacer compras online en cualquier tienda de USA.
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="item-2" className="border rounded-lg px-6">
+                  <AccordionTrigger className="text-left text-lg font-medium hover:text-primary">
+                    ¿Cuánto tiempo demora el envío desde Miami?
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground leading-relaxed">
+                    El tiempo estimado de entrega es de 7 a 10 días hábiles desde que tu paquete llega a nuestro warehouse en Miami y es procesado para envío internacional.
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="item-3" className="border rounded-lg px-6">
+                  <AccordionTrigger className="text-left text-lg font-medium hover:text-primary">
+                    ¿Qué métodos de pago aceptan?
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground leading-relaxed">
+                    Aceptamos tarjetas de crédito/débito (Visa, Mastercard, American Express, Diners Club), Yape, Plin, transferencia bancaria y pagos en efectivo en puntos autorizados.
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="item-4" className="border rounded-lg px-6">
+                  <AccordionTrigger className="text-left text-lg font-medium hover:text-primary">
+                    ¿Cuándo se cobran impuestos aduaneros?
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground leading-relaxed">
+                    Los impuestos se aplican si el valor CIF (producto + transporte + seguro) supera los $200 USD. En ese caso, se cobra 18% de IGV + arancel según tipo de producto.
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="item-5" className="border rounded-lg px-6">
+                  <AccordionTrigger className="text-left text-lg font-medium hover:text-primary">
+                    ¿Ofrecen seguro para los paquetes?
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground leading-relaxed">
+                    El seguro básico está incluido (cubre pérdida o daño por manejo). Puedes contratar seguro extendido al 3% del valor declarado para cobertura total.
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+
+              <div className="text-center mt-10">
+                <Button 
+                  size="lg"
+                  variant="outline"
+                  onClick={() => navigate('/preguntas-frecuentes')}
+                  className="text-lg px-8 py-6 h-auto"
+                >
+                  Ver todas las preguntas frecuentes
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* CTA Final */}
         <section 
           ref={ctaAnimation.ref}
@@ -992,8 +1073,14 @@ const Landing2 = () => {
                   <li><a href="/terminos-y-condiciones" className="text-white/70 hover:text-white transition-colors">Términos y condiciones</a></li>
                   <li><a href="/politica-privacidad" className="text-white/70 hover:text-white transition-colors">Política de privacidad</a></li>
                   <li><a href="/politica-cambios-devoluciones" className="text-white/70 hover:text-white transition-colors">Cambios y devoluciones</a></li>
-                  <li className="hidden md:list-item"><a href="/libro-de-reclamaciones" className="text-white/70 hover:text-white transition-colors">Libro de Reclamaciones</a></li>
                 </ul>
+                <a href="/libro-de-reclamaciones" className="hidden md:inline-block hover:opacity-90 transition-opacity mt-4">
+                  <img 
+                    alt="Libro de Reclamaciones" 
+                    src="/lovable-uploads/d323548f-c093-4d62-82b4-e971b100271e.png" 
+                    className="h-12 w-auto object-contain" 
+                  />
+                </a>
               </div>
             </div>
 
@@ -1018,6 +1105,38 @@ const Landing2 = () => {
                   <p className="text-white/70">
                     <strong className="text-white">Warehouse Miami:</strong> 7800 NW 46th St, Doral, FL 33166
                   </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Payment methods */}
+            <div className="border-t border-white/20 pt-8 mb-8">
+              <h3 className="font-semibold mb-4 text-center">Medios de pago aceptados</h3>
+              <div className="flex flex-wrap justify-center items-center gap-6">
+                <div className="bg-white rounded-lg p-3 h-12 flex items-center justify-center min-w-[80px]">
+                  <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="32" rx="4" fill="#1434CB"/>
+                    <text x="24" y="20" fontSize="10" fontWeight="bold" fill="white" textAnchor="middle">VISA</text>
+                  </svg>
+                </div>
+                <div className="bg-white rounded-lg p-3 h-12 flex items-center justify-center min-w-[80px]">
+                  <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="32" rx="4" fill="#EB001B"/>
+                    <circle cx="18" cy="16" r="9" fill="#FF5F00"/>
+                    <circle cx="30" cy="16" r="9" fill="#F79E1B"/>
+                  </svg>
+                </div>
+                <div className="bg-white rounded-lg p-3 h-12 flex items-center justify-center min-w-[80px]">
+                  <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="32" rx="4" fill="#006FCF"/>
+                    <text x="24" y="20" fontSize="8" fontWeight="bold" fill="white" textAnchor="middle">AMEX</text>
+                  </svg>
+                </div>
+                <div className="bg-white rounded-lg p-3 h-12 flex items-center justify-center min-w-[80px]">
+                  <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="32" rx="4" fill="#0079BE"/>
+                    <text x="24" y="20" fontSize="7" fontWeight="bold" fill="white" textAnchor="middle">DINERS</text>
+                  </svg>
                 </div>
               </div>
             </div>
