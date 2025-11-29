@@ -471,17 +471,20 @@ const Landing = () => {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
-              <img src={logoFull} alt="Boxifly" className="h-10 mb-4 brightness-0 invert" />
+              <img src={logoFull} alt="Boxifly" className="h-12 mb-4 brightness-0 invert" />
               <p className="text-sm text-white/70">
                 Tu solución logística para envíos de Estados Unidos a Perú. Rápido, seguro y sin complicaciones.
               </p>
               <a 
-                href="https://www.reclamos.pe/empresa/boxifly" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="hidden md:inline-block mt-3 text-xs text-white/60 hover:text-white transition-colors underline"
+                href="/libro-de-reclamaciones"
+                className="hidden md:block mt-3"
               >
-                Libro de Reclamaciones
+                <img 
+                  src="/libro-reclamaciones.jpg" 
+                  alt="Libro de Reclamaciones" 
+                  className="h-16 object-contain hover:opacity-80 transition-opacity rounded"
+                  style={{ mixBlendMode: 'multiply' }}
+                />
               </a>
             </div>
             
