@@ -72,6 +72,7 @@ import Nosotros from "./pages/Nosotros";
 import TerminosCondiciones from "./pages/TerminosCondiciones";
 import Contacto from "./pages/Contacto";
 import Afiliados from "./pages/Afiliados";
+import LibroReclamaciones from "./pages/LibroReclamaciones";
 
 const queryClient = new QueryClient();
 
@@ -107,6 +108,7 @@ function AppContent() {
           <Route path="/terminos-y-condiciones" element={<TerminosCondiciones />} />
           <Route path="/contacto" element={<Contacto />} />
           <Route path="/afiliados" element={<Afiliados />} />
+          <Route path="/libro-de-reclamaciones" element={<LibroReclamaciones />} />
         <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/dashboard" element={<Index />} />
         <Route path="/cliente/dashboard" element={<Index />} />
