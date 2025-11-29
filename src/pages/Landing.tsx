@@ -405,7 +405,7 @@ const Landing = () => {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
-              <img src={logoFull} alt="Boxifly" className="h-12 mb-4 brightness-0 invert" />
+              <img src={logoFull} alt="Boxifly" className="h-16 mb-4 brightness-0 invert" />
               <p className="text-sm text-white/70">
                 Tu solución logística para envíos de Estados Unidos a Perú. Rápido, seguro y sin complicaciones.
               </p>
