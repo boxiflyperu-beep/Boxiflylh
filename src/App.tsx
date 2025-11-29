@@ -123,7 +123,7 @@ function AppContent() {
         <Route path="/libro-de-reclamaciones" element={<LibroReclamaciones />} />
           <Route path="/politica-cambios-devoluciones" element={<PoliticaCambiosDevoluciones />} />
           <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
-          <Route path="/ayuda" element={<Ayuda />} />
+          <Route path="/centro-de-ayuda" element={<Ayuda />} />
           <Route path="/tipos-de-entrega" element={<TiposEntrega />} />
           <Route path="/legales" element={<Legales />} />
           <Route path="/atencion-por-whatsapp" element={<AtencionWhatsApp />} />
