@@ -1,7 +1,7 @@
 import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useCart } from "@/hooks/useCart";
+import { useCartContext } from "@/context/CartContext";
 
 interface CartButtonProps {
   variant?: "default" | "ghost" | "outline";
@@ -16,7 +16,7 @@ export function CartButton({
   showText = true,
   onCartClick 
 }: CartButtonProps) {
-  const { cartCount } = useCart();
+  const { cartCount } = useCartContext();
 
   return (
     <Button

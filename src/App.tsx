@@ -60,6 +60,7 @@ import LoyaltyPoints from "./pages/customer/LoyaltyPoints";
 import Profile from "./pages/customer/Profile";
 import VIPBenefits from "./pages/customer/VIPBenefits";
 import LoyaltyAnalytics from "./pages/admin/LoyaltyAnalytics";
+import { CartProvider } from "@/context/CartContext";
 import GenerateProfileImages from "./pages/admin/GenerateProfileImages";
 
 const queryClient = new QueryClient();
@@ -336,7 +337,9 @@ const App = () => {
 
         <BrowserRouter>
           <AuthProvider>
-            <AppContent />
+            <CartProvider>
+              <AppContent />
+            </CartProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

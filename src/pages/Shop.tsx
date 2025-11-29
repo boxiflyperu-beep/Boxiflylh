@@ -10,7 +10,7 @@ import { ShoppingCart, Package, Filter, X, SlidersHorizontal, TrendingUp, Flame 
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { ChatWidget } from "@/components/ChatWidget";
 import { GuaranteeSection } from "@/components/GuaranteeSection";
-import { useCart } from "@/hooks/useCart";
+import { useCartContext } from "@/context/CartContext";
 import { ShopHeader } from "@/components/ShopHeader";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
@@ -24,7 +24,7 @@ interface ShopProps {
 }
 
 export default function Shop({ onCartOpen }: ShopProps) {
-  const { addToCart } = useCart();
+  const { addToCart } = useCartContext();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
