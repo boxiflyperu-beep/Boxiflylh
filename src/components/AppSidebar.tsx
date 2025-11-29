@@ -173,6 +173,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
               { title: "WhatsApp", url: "/admin/whatsapp", icon: MessageSquare },
               { title: "Historial WA", url: "/admin/whatsapp-history", icon: MessageSquare },
               { title: "Generar Fotos", url: "/admin/generate-profile-images", icon: ImagePlus },
+              { title: "Actualizar Imagen", url: "/admin/update-product-image", icon: Upload },
             ]
           }
         ];
