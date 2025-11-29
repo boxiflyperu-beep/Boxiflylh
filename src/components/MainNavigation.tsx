@@ -118,8 +118,8 @@ export function MainNavigation() {
           <div className="hidden lg:flex items-center gap-1 xl:gap-4 flex-1 justify-center">
             <Button 
               variant="ghost" 
-              onClick={() => navigate('/cliente/dashboard')}
-              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/cliente/dashboard') ? 'text-primary' : ''}`}
+              onClick={() => navigate('/casillero')}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/casillero') ? 'text-primary' : ''}`}
             >
               <Package className="h-4 w-4 transition-transform group-hover:rotate-12" />
               Casillero
@@ -127,8 +127,8 @@ export function MainNavigation() {
 
             <Button 
               variant="ghost" 
-              onClick={() => navigate('/cliente/shopping-requests')}
-              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/cliente/shopping-requests') ? 'text-primary' : ''}`}
+              onClick={() => navigate('/personal-shopper')}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/personal-shopper') ? 'text-primary' : ''}`}
             >
               <ShoppingBag className="h-4 w-4 transition-transform group-hover:rotate-12" />
               Personal Shopper
@@ -136,8 +136,8 @@ export function MainNavigation() {
 
             <Button 
               variant="ghost" 
-              onClick={() => navigate('/traveler/dashboard')}
-              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/traveler/dashboard') ? 'text-primary' : ''}`}
+              onClick={() => navigate('/viajero')}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/viajero') ? 'text-primary' : ''}`}
             >
               <Plane className="h-4 w-4 transition-transform group-hover:rotate-12" />
               Viajero
@@ -145,8 +145,8 @@ export function MainNavigation() {
 
             <Button 
               variant="ghost" 
-              onClick={() => navigate('/b2b/dashboard')}
-              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/b2b/dashboard') ? 'text-primary' : ''}`}
+              onClick={() => navigate('/b2b')}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/b2b') ? 'text-primary' : ''}`}
             >
               <Building2 className="h-4 w-4 transition-transform group-hover:rotate-12" />
               B2B
@@ -235,11 +235,11 @@ export function MainNavigation() {
                   <div className="p-6 space-y-3">
                     <button
                       onClick={() => {
-                        navigate('/cliente/dashboard');
+                        navigate('/casillero');
                         setMobileOpen(false);
                       }}
                       className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
-                        isActive('/cliente/dashboard') ? 'text-primary bg-primary/10' : ''
+                        isActive('/casillero') ? 'text-primary bg-primary/10' : ''
                       }`}
                       style={{ animationDelay: '0.1s', animationFillMode: 'backwards' }}
                     >
@@ -251,11 +251,11 @@ export function MainNavigation() {
 
                     <button
                       onClick={() => {
-                        navigate('/cliente/shopping-requests');
+                        navigate('/personal-shopper');
                         setMobileOpen(false);
                       }}
                       className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
-                        isActive('/cliente/shopping-requests') ? 'text-primary bg-primary/10' : ''
+                        isActive('/personal-shopper') ? 'text-primary bg-primary/10' : ''
                       }`}
                       style={{ animationDelay: '0.15s', animationFillMode: 'backwards' }}
                     >
@@ -267,11 +267,11 @@ export function MainNavigation() {
 
                     <button
                       onClick={() => {
-                        navigate('/traveler/dashboard');
+                        navigate('/viajero');
                         setMobileOpen(false);
                       }}
                       className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
-                        isActive('/traveler/dashboard') ? 'text-primary bg-primary/10' : ''
+                        isActive('/viajero') ? 'text-primary bg-primary/10' : ''
                       }`}
                       style={{ animationDelay: '0.2s', animationFillMode: 'backwards' }}
                     >
@@ -283,11 +283,11 @@ export function MainNavigation() {
 
                     <button
                       onClick={() => {
-                        navigate('/b2b/dashboard');
+                        navigate('/b2b');
                         setMobileOpen(false);
                       }}
                       className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
-                        isActive('/b2b/dashboard') ? 'text-primary bg-primary/10' : ''
+                        isActive('/b2b') ? 'text-primary bg-primary/10' : ''
                       }`}
                       style={{ animationDelay: '0.25s', animationFillMode: 'backwards' }}
                     >
