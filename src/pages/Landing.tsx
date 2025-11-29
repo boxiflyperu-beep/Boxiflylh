@@ -477,12 +477,12 @@ const Landing = () => {
               </p>
               <a 
                 href="/libro-de-reclamaciones"
-                className="hidden md:block mt-4"
+                className="hidden md:inline-block mt-2 opacity-80 hover:opacity-100 transition-opacity"
               >
                 <img 
                   src="/libro-reclamaciones.jpg" 
                   alt="Libro de Reclamaciones" 
-                  className="h-24 w-auto object-contain hover:opacity-80 transition-opacity"
+                  className="h-12 w-auto object-contain"
                 />
               </a>
             </div>
