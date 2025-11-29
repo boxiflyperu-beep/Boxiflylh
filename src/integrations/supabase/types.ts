@@ -245,6 +245,36 @@ export type Database = {
           },
         ]
       }
+      favorite_stores: {
+        Row: {
+          category: string
+          created_at: string | null
+          id: string
+          store_domain: string
+          store_name: string
+          store_url: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          id?: string
+          store_domain: string
+          store_name: string
+          store_url: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          id?: string
+          store_domain?: string
+          store_name?: string
+          store_url?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       kyc_documents: {
         Row: {
           created_at: string | null
