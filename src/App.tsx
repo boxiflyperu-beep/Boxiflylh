@@ -82,6 +82,7 @@ import AtencionWhatsApp from "./pages/AtencionWhatsApp";
 import BoxiflyPuntos from "./pages/BoxiflyPuntos";
 import GuiasCompras from "./pages/GuiasCompras";
 import GanadoresConcursos from "./pages/GanadoresConcursos";
+import TiendasEnUSA from "./pages/TiendasEnUSA";
 
 const queryClient = new QueryClient();
 
@@ -127,6 +128,7 @@ function AppContent() {
           <Route path="/boxifly-puntos" element={<BoxiflyPuntos />} />
           <Route path="/guias-de-compras" element={<GuiasCompras />} />
           <Route path="/ganadores-de-concursos" element={<GanadoresConcursos />} />
+          <Route path="/tiendas-en-usa" element={<TiendasEnUSA />} />
         <Route path="/shop" element={<Shop onCartOpen={() => setCartOpen(true)} />} />
         <Route path="/dashboard" element={<Index />} />
         <Route path="/cliente/dashboard" element={<Index />} />
