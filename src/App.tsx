@@ -60,6 +60,7 @@ import LoyaltyPoints from "./pages/customer/LoyaltyPoints";
 import Profile from "./pages/customer/Profile";
 import VIPBenefits from "./pages/customer/VIPBenefits";
 import LoyaltyAnalytics from "./pages/admin/LoyaltyAnalytics";
+import UpdateProductImage from "./pages/admin/UpdateProductImage";
 import { CartProvider } from "@/context/CartContext";
 import GenerateProfileImages from "./pages/admin/GenerateProfileImages";
 
@@ -144,6 +145,11 @@ function AppContent() {
         <Route path="/admin/generate-profile-images" element={
           <ProtectedRoute requiredRole="admin">
             <GenerateProfileImages />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/update-product-image" element={
+          <ProtectedRoute requiredRole="admin">
+            <UpdateProductImage />
           </ProtectedRoute>
         } />
         <Route path="/admin/users" element={

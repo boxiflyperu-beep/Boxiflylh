@@ -89,12 +89,12 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                       className="flex gap-4 p-4 rounded-lg border bg-card hover:shadow-md transition-all animate-fade-in hover-lift"
                       style={{ animationDelay: `${cartItems.indexOf(item) * 0.05}s` }}
                     >
-                      <div className="relative w-20 h-20 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                      <div className="relative w-20 h-20 rounded-md overflow-hidden flex-shrink-0 bg-gradient-to-br from-background to-muted/20">
                         {primaryImage ? (
                           <img
                             src={primaryImage.image_url}
                             alt={product?.name}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain p-2"
                             loading="lazy"
                           />
                         ) : (

@@ -224,7 +224,7 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
           {/* Image Gallery with Zoom & Video */}
           <div className="space-y-4 animate-fade-in">
             <Card className="overflow-hidden shadow-xl hover:shadow-2xl transition-shadow relative group">
-              <div className="relative aspect-square bg-gradient-to-br from-muted/50 to-muted">
+              <div className="relative aspect-square bg-gradient-to-br from-background to-muted/30">
                 {!showVideo ? (
                   <>
                     {selectedImage || images[0] ? (
@@ -233,7 +233,7 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
                           src={selectedImage || images[0]?.image_url}
                           alt={product.name}
                           loading="eager"
-                          className="w-full h-full object-cover cursor-zoom-in"
+                          className="w-full h-full object-contain p-8 cursor-zoom-in"
                         />
                       </Zoom>
                     ) : (
@@ -290,19 +290,19 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
                   }`}
                   style={{ animationDelay: `${0.3 + index * 0.05}s` }}
                   onClick={() => {
-                    setShowVideo(false);
-                    setSelectedImage(img.image_url);
-                  }}
-                >
-                  <div className="aspect-square">
-                    <img
-                      src={img.image_url}
-                      alt={`${product.name} - Vista ${img.display_order + 1}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                </Card>
+                  setShowVideo(false);
+                  setSelectedImage(img.image_url);
+                }}
+              >
+                <div className="aspect-square bg-gradient-to-br from-background to-muted/20">
+                  <img
+                    src={img.image_url}
+                    alt={`${product.name} - Vista ${img.display_order + 1}`}
+                    loading="lazy"
+                    className="w-full h-full object-contain p-2"
+                  />
+                </div>
+              </Card>
               ))}
             </div>
           </div>
@@ -543,16 +543,16 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
                     className="group overflow-hidden hover:shadow-2xl transition-all hover:-translate-y-2 animate-slide-up border-2 border-transparent hover:border-primary/20"
                     style={{ animationDelay: `${index * 0.1}s` }}
                   >
-                    <Link to={`/product/${relatedProduct.id}`}>
-                      <div className="aspect-square overflow-hidden relative">
-                        {primaryImage ? (
-                          <img
-                            src={primaryImage}
-                            alt={relatedProduct.name}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                          />
-                        ) : (
+                  <Link to={`/product/${relatedProduct.id}`}>
+                    <div className="aspect-square overflow-hidden relative bg-gradient-to-br from-background to-muted/20">
+                      {primaryImage ? (
+                        <img
+                          src={primaryImage}
+                          alt={relatedProduct.name}
+                          loading="lazy"
+                          className="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform duration-700"
+                        />
+                      ) : (
                           <div className="w-full h-full bg-muted flex items-center justify-center">
                             <Package className="h-10 md:h-12 w-10 md:w-12 text-muted-foreground" />
                           </div>
@@ -611,12 +611,12 @@ export default function ProductDetail({ onCartOpen }: ProductDetailProps) {
           <div className="container mx-auto px-4 py-3">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-3 flex-1">
-                <div className="w-12 h-12 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                <div className="w-12 h-12 rounded-md overflow-hidden flex-shrink-0 bg-gradient-to-br from-background to-muted/20">
                   {images[0] ? (
                     <img
                       src={images[0].image_url}
                       alt={product.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain p-1"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">

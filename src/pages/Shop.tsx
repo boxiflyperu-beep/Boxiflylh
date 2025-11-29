@@ -384,21 +384,21 @@ export default function Shop({ onCartOpen }: ShopProps) {
                       >
                         <CardHeader className="p-0 relative overflow-hidden">
                           <Link to={`/product/${product.id}`}>
-                            <div className="relative h-48 sm:h-56 overflow-hidden">
+                            <div className="relative h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-background to-muted/30">
                               {primaryImage ? (
                                 <>
                                   <img
                                     src={primaryImage}
                                     alt={product.name}
                                     loading="lazy"
-                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                    className="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform duration-500"
                                   />
                                   {allImages[1] && (
                                     <img
                                       src={allImages[1].image_url}
                                       alt={product.name}
                                       loading="lazy"
-                                      className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                                      className="absolute inset-0 w-full h-full object-contain p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                                     />
                                   )}
                                 </>
