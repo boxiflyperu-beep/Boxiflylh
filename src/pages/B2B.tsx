@@ -239,9 +239,7 @@ const B2B = () => {
                   <Building2 className="w-5 h-5 mr-2" />
                   Solicitar Cuenta B2B
                 </Button>
-                <Button size="lg" variant="ghost" className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white text-lg px-10 py-6 h-auto" onClick={() => navigate('/contacto')}>
-                  Hablar con Ventas
-                </Button>
+                
               </div>
             </div>
           </div>
