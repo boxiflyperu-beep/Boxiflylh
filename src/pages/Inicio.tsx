@@ -288,21 +288,22 @@ const Inicio = () => {
 
   // Blog posts (mock data)
   const blogPosts = [{
-    title: 'Guía completa: Cómo comprar en Amazon USA desde Perú',
-    excerpt: 'Todo lo que necesitas saber para aprovechar las mejores ofertas...',
-    image: '/images/products/macbook-lifestyle-1.jpg',
+    title: 'Black Friday & Cyber Monday 2025: Guía Completa',
+    excerpt: 'Estrategias probadas, mejores tiendas, cupones exclusivos y fechas clave para ahorrar hasta 70%...',
+    image: 'https://images.unsplash.com/photo-1607083206869-4c7672e72a8a?w=800&q=80',
+    category: 'E-commerce'
+  }, {
+    title: 'Calculadora de Aranceles 2025 con Ejemplos Reales',
+    excerpt: 'Entiende exactamente cuánto pagarás en aduanas. Incluye calculadora interactiva y tips...',
+    image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=80',
     category: 'Guías'
   }, {
-    title: 'Top 10 tiendas online para comprar tecnología en USA',
-    excerpt: 'Descubre las mejores tiendas americanas para productos tech...',
-    image: '/images/products/iphone-lifestyle-1.jpg',
-    category: 'Recomendaciones'
-  }, {
-    title: 'Ahorra dinero: Consejos para consolidar tus paquetes',
-    excerpt: 'Estrategias probadas para reducir tus costos de envío...',
-    image: '/images/products/nike-lifestyle-1.jpg',
+    title: 'Las 25 Mejores Tiendas Online USA 2025',
+    excerpt: 'Directorio completo de las tiendas más confiables con cupones y tips de compra...',
+    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&q=80',
     category: 'Tips'
   }];
+
   return <>
       <ChatWidget />
       <div className="min-h-screen bg-background">
