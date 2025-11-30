@@ -4,49 +4,15 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { 
-  Package, 
-  Plane, 
-  Truck, 
-  CheckCircle, 
-  DollarSign, 
-  Clock, 
-  Shield, 
-  Star,
-  ShoppingBag,
-  Users,
-  Building2,
-  Store,
-  TrendingUp,
-  Globe,
-  Zap,
-  Award,
-  HeadphonesIcon,
-  ArrowRight,
-  ChevronRight,
-  Sparkles,
-  Calculator
-} from 'lucide-react';
+import { Package, Plane, Truck, CheckCircle, DollarSign, Clock, Shield, Star, ShoppingBag, Users, Building2, Store, TrendingUp, Globe, Zap, Award, HeadphonesIcon, ArrowRight, ChevronRight, Sparkles, Calculator } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MainNavigation } from '@/components/MainNavigation';
 import { ChatWidget } from '@/components/ChatWidget';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { calculatePackageTariff, type TariffCalculation } from '@/lib/tariffCalculator';
 import logoFull from '@/assets/logo-boxifly-full.png';
-
 const Inicio = () => {
   const navigate = useNavigate();
   const [calcWeight, setCalcWeight] = useState('');
@@ -54,15 +20,30 @@ const Inicio = () => {
   const [calculation, setCalculation] = useState<TariffCalculation | null>(null);
 
   // Scroll animations
-  const heroAnimation = useScrollAnimation({ threshold: 0.1 });
-  const servicesAnimation = useScrollAnimation({ threshold: 0.2 });
-  const testimonialsAnimation = useScrollAnimation({ threshold: 0.2 });
-  const calculatorAnimation = useScrollAnimation({ threshold: 0.2 });
-  const howItWorksAnimation = useScrollAnimation({ threshold: 0.2 });
-  const benefitsAnimation = useScrollAnimation({ threshold: 0.2 });
-  const storeAnimation = useScrollAnimation({ threshold: 0.2 });
-  const ctaAnimation = useScrollAnimation({ threshold: 0.2 });
-
+  const heroAnimation = useScrollAnimation({
+    threshold: 0.1
+  });
+  const servicesAnimation = useScrollAnimation({
+    threshold: 0.2
+  });
+  const testimonialsAnimation = useScrollAnimation({
+    threshold: 0.2
+  });
+  const calculatorAnimation = useScrollAnimation({
+    threshold: 0.2
+  });
+  const howItWorksAnimation = useScrollAnimation({
+    threshold: 0.2
+  });
+  const benefitsAnimation = useScrollAnimation({
+    threshold: 0.2
+  });
+  const storeAnimation = useScrollAnimation({
+    threshold: 0.2
+  });
+  const ctaAnimation = useScrollAnimation({
+    threshold: 0.2
+  });
   const calculateCost = async () => {
     if (!calcWeight || !calcValue) return;
     const weight = parseFloat(calcWeight);
@@ -74,309 +55,262 @@ const Inicio = () => {
   };
 
   // Services data
-  const services = [
-    {
-      icon: Package,
-      title: 'Casillero',
-      description: 'Tu dirección exclusiva en Miami. Compra en cualquier tienda online de USA y recibe en Perú.',
-      gradient: 'from-blue-500/10 to-blue-600/5',
-      iconBg: 'bg-blue-500/10',
-      iconColor: 'text-blue-600',
-      href: '/casillero',
-      benefits: ['Consolidación gratis', 'Tracking 24/7', 'Entrega 7-10 días']
-    },
-    {
-      icon: ShoppingBag,
-      title: 'Personal Shopper',
-      description: '¿No puedes comprar en USA? Nuestros shoppers compran por ti y gestionan todo el envío.',
-      gradient: 'from-purple-500/10 to-purple-600/5',
-      iconBg: 'bg-purple-500/10',
-      iconColor: 'text-purple-600',
-      href: '/personal-shopper',
-      benefits: ['Compras seguras', 'Sin comisiones ocultas', 'Asesoría experta']
-    },
-    {
-      icon: Plane,
-      title: 'Viajero',
-      description: '¿Viajas a USA? Gana dinero trayendo paquetes de forma segura y legal.',
-      gradient: 'from-sky-500/10 to-sky-600/5',
-      iconBg: 'bg-sky-500/10',
-      iconColor: 'text-sky-600',
-      href: '/viajero',
-      benefits: ['Comisiones atractivas', 'Seguimiento total', 'Declaración jurada']
-    },
-    {
-      icon: Building2,
-      title: 'Aliado Comercial B2B',
-      description: 'Soluciones corporativas para empresas que importan. Tarifas preferenciales y atención prioritaria.',
-      gradient: 'from-orange-500/10 to-orange-600/5',
-      iconBg: 'bg-orange-500/10',
-      iconColor: 'text-orange-600',
-      href: '/b2b',
-      benefits: ['Tarifas corporativas', 'Dashboard exclusivo', 'Soporte dedicado']
-    },
-    {
-      icon: Store,
-      title: 'Tienda Online',
-      description: 'Productos seleccionados listos para comprar. Sin preocuparte por el envío internacional.',
-      gradient: 'from-green-500/10 to-green-600/5',
-      iconBg: 'bg-green-500/10',
-      iconColor: 'text-green-600',
-      href: '/shop',
-      benefits: ['Stock disponible', 'Pago seguro', 'Entrega rápida en Perú']
-    }
-  ];
+  const services = [{
+    icon: Package,
+    title: 'Casillero',
+    description: 'Tu dirección exclusiva en Miami. Compra en cualquier tienda online de USA y recibe en Perú.',
+    gradient: 'from-blue-500/10 to-blue-600/5',
+    iconBg: 'bg-blue-500/10',
+    iconColor: 'text-blue-600',
+    href: '/casillero',
+    benefits: ['Consolidación gratis', 'Tracking 24/7', 'Entrega 7-10 días']
+  }, {
+    icon: ShoppingBag,
+    title: 'Personal Shopper',
+    description: '¿No puedes comprar en USA? Nuestros shoppers compran por ti y gestionan todo el envío.',
+    gradient: 'from-purple-500/10 to-purple-600/5',
+    iconBg: 'bg-purple-500/10',
+    iconColor: 'text-purple-600',
+    href: '/personal-shopper',
+    benefits: ['Compras seguras', 'Sin comisiones ocultas', 'Asesoría experta']
+  }, {
+    icon: Plane,
+    title: 'Viajero',
+    description: '¿Viajas a USA? Gana dinero trayendo paquetes de forma segura y legal.',
+    gradient: 'from-sky-500/10 to-sky-600/5',
+    iconBg: 'bg-sky-500/10',
+    iconColor: 'text-sky-600',
+    href: '/viajero',
+    benefits: ['Comisiones atractivas', 'Seguimiento total', 'Declaración jurada']
+  }, {
+    icon: Building2,
+    title: 'Aliado Comercial B2B',
+    description: 'Soluciones corporativas para empresas que importan. Tarifas preferenciales y atención prioritaria.',
+    gradient: 'from-orange-500/10 to-orange-600/5',
+    iconBg: 'bg-orange-500/10',
+    iconColor: 'text-orange-600',
+    href: '/b2b',
+    benefits: ['Tarifas corporativas', 'Dashboard exclusivo', 'Soporte dedicado']
+  }, {
+    icon: Store,
+    title: 'Tienda Online',
+    description: 'Productos seleccionados listos para comprar. Sin preocuparte por el envío internacional.',
+    gradient: 'from-green-500/10 to-green-600/5',
+    iconBg: 'bg-green-500/10',
+    iconColor: 'text-green-600',
+    href: '/shop',
+    benefits: ['Stock disponible', 'Pago seguro', 'Entrega rápida en Perú']
+  }];
 
   // How it works steps
-  const steps = [
-    {
-      icon: Package,
-      number: '01',
-      title: 'Regístrate gratis',
-      description: 'Obtén tu casillero exclusivo en Miami en segundos'
-    },
-    {
-      icon: Globe,
-      number: '02',
-      title: 'Compra en USA',
-      description: 'Usa tu dirección Boxifly en tus tiendas favoritas'
-    },
-    {
-      icon: Truck,
-      number: '03',
-      title: 'Consolidamos',
-      description: 'Agrupamos tus paquetes para maximizar el ahorro'
-    },
-    {
-      icon: CheckCircle,
-      number: '04',
-      title: 'Recibe en casa',
-      description: 'Entrega segura directo a tu puerta en 7-10 días'
-    }
-  ];
+  const steps = [{
+    icon: Package,
+    number: '01',
+    title: 'Regístrate gratis',
+    description: 'Obtén tu casillero exclusivo en Miami en segundos'
+  }, {
+    icon: Globe,
+    number: '02',
+    title: 'Compra en USA',
+    description: 'Usa tu dirección Boxifly en tus tiendas favoritas'
+  }, {
+    icon: Truck,
+    number: '03',
+    title: 'Consolidamos',
+    description: 'Agrupamos tus paquetes para maximizar el ahorro'
+  }, {
+    icon: CheckCircle,
+    number: '04',
+    title: 'Recibe en casa',
+    description: 'Entrega segura directo a tu puerta en 7-10 días'
+  }];
 
   // Benefits
-  const benefits = [
-    {
-      icon: DollarSign,
-      title: 'Ahorra hasta 60%',
-      description: 'Consolidación inteligente y tarifas transparentes sin cargos ocultos',
-      color: 'text-green-600',
-      bg: 'bg-green-500/10'
-    },
-    {
-      icon: Clock,
-      title: 'Entrega 7-10 días',
-      description: 'Proceso optimizado y tracking en tiempo real',
-      color: 'text-blue-600',
-      bg: 'bg-blue-500/10'
-    },
-    {
-      icon: Shield,
-      title: '100% Seguro',
-      description: 'Warehouse certificado con seguro incluido y soporte 24/7',
-      color: 'text-orange-600',
-      bg: 'bg-orange-500/10'
-    },
-    {
-      icon: Zap,
-      title: 'Proceso rápido',
-      description: 'Gestión aduanal eficiente sin complicaciones',
-      color: 'text-purple-600',
-      bg: 'bg-purple-500/10'
-    },
-    {
-      icon: Award,
-      title: 'Programa VIP',
-      description: 'Acumula puntos y accede a beneficios exclusivos',
-      color: 'text-yellow-600',
-      bg: 'bg-yellow-500/10'
-    },
-    {
-      icon: HeadphonesIcon,
-      title: 'Soporte dedicado',
-      description: 'Atención personalizada por WhatsApp, email y teléfono',
-      color: 'text-pink-600',
-      bg: 'bg-pink-500/10'
-    }
-  ];
+  const benefits = [{
+    icon: DollarSign,
+    title: 'Ahorra hasta 60%',
+    description: 'Consolidación inteligente y tarifas transparentes sin cargos ocultos',
+    color: 'text-green-600',
+    bg: 'bg-green-500/10'
+  }, {
+    icon: Clock,
+    title: 'Entrega 7-10 días',
+    description: 'Proceso optimizado y tracking en tiempo real',
+    color: 'text-blue-600',
+    bg: 'bg-blue-500/10'
+  }, {
+    icon: Shield,
+    title: '100% Seguro',
+    description: 'Warehouse certificado con seguro incluido y soporte 24/7',
+    color: 'text-orange-600',
+    bg: 'bg-orange-500/10'
+  }, {
+    icon: Zap,
+    title: 'Proceso rápido',
+    description: 'Gestión aduanal eficiente sin complicaciones',
+    color: 'text-purple-600',
+    bg: 'bg-purple-500/10'
+  }, {
+    icon: Award,
+    title: 'Programa VIP',
+    description: 'Acumula puntos y accede a beneficios exclusivos',
+    color: 'text-yellow-600',
+    bg: 'bg-yellow-500/10'
+  }, {
+    icon: HeadphonesIcon,
+    title: 'Soporte dedicado',
+    description: 'Atención personalizada por WhatsApp, email y teléfono',
+    color: 'text-pink-600',
+    bg: 'bg-pink-500/10'
+  }];
 
   // Featured products (mock data - replace with real data later)
-  const featuredProducts = [
-    {
-      id: 1,
-      name: 'Nintendo Switch OLED',
-      price: 1106.00,
-      image: '/images/products/nintendo-switch.jpg'
-    },
-    {
-      id: 2,
-      name: 'PlayStation 5 Digital',
-      price: 1846.00,
-      image: '/images/products/playstation-5.jpg'
-    },
-    {
-      id: 3,
-      name: 'MacBook Pro M3',
-      price: 5916.00,
-      image: '/images/products/macbook-m3.jpg'
-    },
-    {
-      id: 4,
-      name: 'iPhone 17 Pro Max',
-      price: 4920.00,
-      image: '/images/products/iphone-17-pro-max.jpg'
-    }
-  ];
+  const featuredProducts = [{
+    id: 1,
+    name: 'Nintendo Switch OLED',
+    price: 1106.00,
+    image: '/images/products/nintendo-switch.jpg'
+  }, {
+    id: 2,
+    name: 'PlayStation 5 Digital',
+    price: 1846.00,
+    image: '/images/products/playstation-5.jpg'
+  }, {
+    id: 3,
+    name: 'MacBook Pro M3',
+    price: 5916.00,
+    image: '/images/products/macbook-m3.jpg'
+  }, {
+    id: 4,
+    name: 'iPhone 17 Pro Max',
+    price: 4920.00,
+    image: '/images/products/iphone-17-pro-max.jpg'
+  }];
 
   // Testimonials by service
-  const testimonials = [
-    {
-      service: 'Casillero',
-      name: 'María González',
-      role: 'Cliente frecuente',
-      rating: 5,
-      comment: 'Excelente servicio de casillero. Mis paquetes llegan en perfecto estado y el seguimiento es en tiempo real. Ya he realizado más de 15 envíos sin problemas.',
-      serviceColor: 'bg-blue-500/10',
-      serviceBadge: 'bg-blue-500 text-white'
-    },
-    {
-      service: 'Personal Shopper',
-      name: 'Carlos Ramírez',
-      role: 'Empresario',
-      rating: 5,
-      comment: 'El servicio de Personal Shopper es increíble. Compraron exactamente lo que necesitaba y me asesoraron en todo el proceso. Muy profesionales.',
-      serviceColor: 'bg-purple-500/10',
-      serviceBadge: 'bg-purple-500 text-white'
-    },
-    {
-      service: 'Viajero',
-      name: 'Ana Martínez',
-      role: 'Viajera frecuente',
-      rating: 5,
-      comment: 'Como viajera, el programa de Boxifly me permite ganar dinero extra mientras viajo. El proceso es seguro, rápido y la declaración jurada me da tranquilidad.',
-      serviceColor: 'bg-sky-500/10',
-      serviceBadge: 'bg-sky-500 text-white'
-    },
-    {
-      service: 'B2B',
-      name: 'Roberto Salazar',
-      role: 'Gerente de Importaciones',
-      rating: 5,
-      comment: 'Las tarifas corporativas son muy competitivas. El dashboard B2B nos permite gestionar todas nuestras importaciones de manera eficiente. Altamente recomendado.',
-      serviceColor: 'bg-orange-500/10',
-      serviceBadge: 'bg-orange-500 text-white'
-    },
-    {
-      service: 'Tienda',
-      name: 'Lucía Torres',
-      role: 'Clienta online',
-      rating: 5,
-      comment: 'La tienda online de Boxifly es perfecta. Productos de calidad, buenos precios y la entrega en Perú es rápida y segura. Ya no tengo que preocuparme por el envío internacional.',
-      serviceColor: 'bg-green-500/10',
-      serviceBadge: 'bg-green-500 text-white'
-    },
-    {
-      service: 'Casillero',
-      name: 'Pedro Díaz',
-      role: 'Cliente VIP',
-      rating: 5,
-      comment: 'Consolidar mis paquetes me ha ahorrado muchísimo dinero. El programa de puntos VIP es un plus increíble. Definitivamente la mejor opción para importar.',
-      serviceColor: 'bg-blue-500/10',
-      serviceBadge: 'bg-blue-500 text-white'
-    },
-    {
-      service: 'Personal Shopper',
-      name: 'Sofía Mendoza',
-      role: 'Diseñadora',
-      rating: 5,
-      comment: 'Necesitaba materiales específicos de USA y el Personal Shopper los encontró todos. La atención es personalizada y muy eficiente. 100% recomendado.',
-      serviceColor: 'bg-purple-500/10',
-      serviceBadge: 'bg-purple-500 text-white'
-    },
-    {
-      service: 'Viajero',
-      name: 'Miguel Ángel Castro',
-      role: 'Ejecutivo',
-      rating: 5,
-      comment: 'Viajo frecuentemente por trabajo y traer paquetes con Boxifly es súper fácil. Las comisiones son justas y el soporte es excelente. Gran oportunidad.',
-      serviceColor: 'bg-sky-500/10',
-      serviceBadge: 'bg-sky-500 text-white'
-    },
-    {
-      service: 'B2B',
-      name: 'Isabel Rojas',
-      role: 'Directora Comercial',
-      rating: 5,
-      comment: 'Boxifly nos ayudó a optimizar nuestros procesos de importación. El soporte dedicado y las tarifas preferenciales son impresionantes. Verdaderos aliados comerciales.',
-      serviceColor: 'bg-orange-500/10',
-      serviceBadge: 'bg-orange-500 text-white'
-    },
-    {
-      service: 'Tienda',
-      name: 'Fernando Vega',
-      role: 'Gamer',
-      rating: 5,
-      comment: 'Compré mi consola y accesorios en la tienda Boxifly. Llegó perfectamente empaquetado y en tiempo récord. Precios competitivos y stock disponible.',
-      serviceColor: 'bg-green-500/10',
-      serviceBadge: 'bg-green-500 text-white'
-    },
-    {
-      service: 'Casillero',
-      name: 'Gabriela Paredes',
-      role: 'Compradora online',
-      rating: 5,
-      comment: 'He probado varios casilleros y Boxifly es el mejor. Rápido, confiable y con excelente atención al cliente. Mis compras de Black Friday llegaron perfectas.',
-      serviceColor: 'bg-blue-500/10',
-      serviceBadge: 'bg-blue-500 text-white'
-    },
-    {
-      service: 'Personal Shopper',
-      name: 'Diego Vargas',
-      role: 'Coleccionista',
-      rating: 5,
-      comment: 'Colecciono artículos exclusivos y el Personal Shopper me ha conseguido piezas imposibles de encontrar en Perú. Servicio de primera, totalmente confiable.',
-      serviceColor: 'bg-purple-500/10',
-      serviceBadge: 'bg-purple-500 text-white'
-    }
-  ];
+  const testimonials = [{
+    service: 'Casillero',
+    name: 'María González',
+    role: 'Cliente frecuente',
+    rating: 5,
+    comment: 'Excelente servicio de casillero. Mis paquetes llegan en perfecto estado y el seguimiento es en tiempo real. Ya he realizado más de 15 envíos sin problemas.',
+    serviceColor: 'bg-blue-500/10',
+    serviceBadge: 'bg-blue-500 text-white'
+  }, {
+    service: 'Personal Shopper',
+    name: 'Carlos Ramírez',
+    role: 'Empresario',
+    rating: 5,
+    comment: 'El servicio de Personal Shopper es increíble. Compraron exactamente lo que necesitaba y me asesoraron en todo el proceso. Muy profesionales.',
+    serviceColor: 'bg-purple-500/10',
+    serviceBadge: 'bg-purple-500 text-white'
+  }, {
+    service: 'Viajero',
+    name: 'Ana Martínez',
+    role: 'Viajera frecuente',
+    rating: 5,
+    comment: 'Como viajera, el programa de Boxifly me permite ganar dinero extra mientras viajo. El proceso es seguro, rápido y la declaración jurada me da tranquilidad.',
+    serviceColor: 'bg-sky-500/10',
+    serviceBadge: 'bg-sky-500 text-white'
+  }, {
+    service: 'B2B',
+    name: 'Roberto Salazar',
+    role: 'Gerente de Importaciones',
+    rating: 5,
+    comment: 'Las tarifas corporativas son muy competitivas. El dashboard B2B nos permite gestionar todas nuestras importaciones de manera eficiente. Altamente recomendado.',
+    serviceColor: 'bg-orange-500/10',
+    serviceBadge: 'bg-orange-500 text-white'
+  }, {
+    service: 'Tienda',
+    name: 'Lucía Torres',
+    role: 'Clienta online',
+    rating: 5,
+    comment: 'La tienda online de Boxifly es perfecta. Productos de calidad, buenos precios y la entrega en Perú es rápida y segura. Ya no tengo que preocuparme por el envío internacional.',
+    serviceColor: 'bg-green-500/10',
+    serviceBadge: 'bg-green-500 text-white'
+  }, {
+    service: 'Casillero',
+    name: 'Pedro Díaz',
+    role: 'Cliente VIP',
+    rating: 5,
+    comment: 'Consolidar mis paquetes me ha ahorrado muchísimo dinero. El programa de puntos VIP es un plus increíble. Definitivamente la mejor opción para importar.',
+    serviceColor: 'bg-blue-500/10',
+    serviceBadge: 'bg-blue-500 text-white'
+  }, {
+    service: 'Personal Shopper',
+    name: 'Sofía Mendoza',
+    role: 'Diseñadora',
+    rating: 5,
+    comment: 'Necesitaba materiales específicos de USA y el Personal Shopper los encontró todos. La atención es personalizada y muy eficiente. 100% recomendado.',
+    serviceColor: 'bg-purple-500/10',
+    serviceBadge: 'bg-purple-500 text-white'
+  }, {
+    service: 'Viajero',
+    name: 'Miguel Ángel Castro',
+    role: 'Ejecutivo',
+    rating: 5,
+    comment: 'Viajo frecuentemente por trabajo y traer paquetes con Boxifly es súper fácil. Las comisiones son justas y el soporte es excelente. Gran oportunidad.',
+    serviceColor: 'bg-sky-500/10',
+    serviceBadge: 'bg-sky-500 text-white'
+  }, {
+    service: 'B2B',
+    name: 'Isabel Rojas',
+    role: 'Directora Comercial',
+    rating: 5,
+    comment: 'Boxifly nos ayudó a optimizar nuestros procesos de importación. El soporte dedicado y las tarifas preferenciales son impresionantes. Verdaderos aliados comerciales.',
+    serviceColor: 'bg-orange-500/10',
+    serviceBadge: 'bg-orange-500 text-white'
+  }, {
+    service: 'Tienda',
+    name: 'Fernando Vega',
+    role: 'Gamer',
+    rating: 5,
+    comment: 'Compré mi consola y accesorios en la tienda Boxifly. Llegó perfectamente empaquetado y en tiempo récord. Precios competitivos y stock disponible.',
+    serviceColor: 'bg-green-500/10',
+    serviceBadge: 'bg-green-500 text-white'
+  }, {
+    service: 'Casillero',
+    name: 'Gabriela Paredes',
+    role: 'Compradora online',
+    rating: 5,
+    comment: 'He probado varios casilleros y Boxifly es el mejor. Rápido, confiable y con excelente atención al cliente. Mis compras de Black Friday llegaron perfectas.',
+    serviceColor: 'bg-blue-500/10',
+    serviceBadge: 'bg-blue-500 text-white'
+  }, {
+    service: 'Personal Shopper',
+    name: 'Diego Vargas',
+    role: 'Coleccionista',
+    rating: 5,
+    comment: 'Colecciono artículos exclusivos y el Personal Shopper me ha conseguido piezas imposibles de encontrar en Perú. Servicio de primera, totalmente confiable.',
+    serviceColor: 'bg-purple-500/10',
+    serviceBadge: 'bg-purple-500 text-white'
+  }];
 
   // Blog posts (mock data)
-  const blogPosts = [
-    {
-      title: 'Guía completa: Cómo comprar en Amazon USA desde Perú',
-      excerpt: 'Todo lo que necesitas saber para aprovechar las mejores ofertas...',
-      image: '/images/products/macbook-lifestyle-1.jpg',
-      category: 'Guías'
-    },
-    {
-      title: 'Top 10 tiendas online para comprar tecnología en USA',
-      excerpt: 'Descubre las mejores tiendas americanas para productos tech...',
-      image: '/images/products/iphone-lifestyle-1.jpg',
-      category: 'Recomendaciones'
-    },
-    {
-      title: 'Ahorra dinero: Consejos para consolidar tus paquetes',
-      excerpt: 'Estrategias probadas para reducir tus costos de envío...',
-      image: '/images/products/nike-lifestyle-1.jpg',
-      category: 'Tips'
-    }
-  ];
-
-  return (
-    <>
+  const blogPosts = [{
+    title: 'Guía completa: Cómo comprar en Amazon USA desde Perú',
+    excerpt: 'Todo lo que necesitas saber para aprovechar las mejores ofertas...',
+    image: '/images/products/macbook-lifestyle-1.jpg',
+    category: 'Guías'
+  }, {
+    title: 'Top 10 tiendas online para comprar tecnología en USA',
+    excerpt: 'Descubre las mejores tiendas americanas para productos tech...',
+    image: '/images/products/iphone-lifestyle-1.jpg',
+    category: 'Recomendaciones'
+  }, {
+    title: 'Ahorra dinero: Consejos para consolidar tus paquetes',
+    excerpt: 'Estrategias probadas para reducir tus costos de envío...',
+    image: '/images/products/nike-lifestyle-1.jpg',
+    category: 'Tips'
+  }];
+  return <>
       <ChatWidget />
       <div className="min-h-screen bg-background">
         {/* Main Navigation */}
         <MainNavigation />
 
         {/* Hero Section */}
-        <section 
-          ref={heroAnimation.ref}
-          className={`relative overflow-hidden bg-gradient-to-br from-primary via-primary to-navy py-20 md:py-32 lg:py-40 transition-all duration-700 ${
-            heroAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
+        <section ref={heroAnimation.ref} className={`relative overflow-hidden bg-gradient-to-br from-primary via-primary to-navy py-20 md:py-32 lg:py-40 transition-all duration-700 ${heroAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <div className="absolute inset-0">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(245,166,35,0.15),transparent_50%)]" />
@@ -401,20 +335,11 @@ const Inicio = () => {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
-                <Button 
-                  size="lg" 
-                  className="bg-white text-primary hover:bg-white/95 hover:scale-105 transition-all text-lg px-10 py-6 h-auto shadow-2xl font-semibold"
-                  onClick={() => navigate('/auth')}
-                >
+                <Button size="lg" className="bg-white text-primary hover:bg-white/95 hover:scale-105 transition-all text-lg px-10 py-6 h-auto shadow-2xl font-semibold" onClick={() => navigate('/auth')}>
                   Comienza ahora - Es gratis
                   <ChevronRight className="ml-2 w-5 h-5" />
                 </Button>
-                <Button 
-                  size="lg" 
-                  variant="ghost" 
-                  className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white text-lg px-10 py-6 h-auto backdrop-blur-sm"
-                  onClick={() => navigate('/calculator')}
-                >
+                <Button size="lg" variant="ghost" className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white text-lg px-10 py-6 h-auto backdrop-blur-sm" onClick={() => navigate('/calculator')}>
                   <Calculator className="mr-2 w-5 h-5" />
                   Cotiza tu envío
                 </Button>
@@ -440,12 +365,7 @@ const Inicio = () => {
         </section>
 
         {/* Nuestros Servicios */}
-        <section 
-          ref={servicesAnimation.ref}
-          className={`py-20 md:py-24 bg-white transition-all duration-700 delay-100 ${
-            servicesAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
+        <section ref={servicesAnimation.ref} className={`py-20 md:py-24 bg-white transition-all duration-700 delay-100 ${servicesAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <Badge className="mb-4 text-xs uppercase tracking-wider">Nuestros servicios</Badge>
@@ -459,12 +379,7 @@ const Inicio = () => {
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-              {services.map((service, index) => (
-                <Card 
-                  key={index}
-                  className={`group hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 cursor-pointer border-2 hover:border-primary/20 bg-gradient-to-br ${service.gradient}`}
-                  onClick={() => navigate(service.href)}
-                >
+              {services.map((service, index) => <Card key={index} className={`group hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 cursor-pointer border-2 hover:border-primary/20 bg-gradient-to-br ${service.gradient}`} onClick={() => navigate(service.href)}>
                   <CardHeader>
                     <div className={`w-16 h-16 rounded-2xl ${service.iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
                       <service.icon className={`w-8 h-8 ${service.iconColor}`} />
@@ -476,31 +391,23 @@ const Inicio = () => {
                   </CardHeader>
                   <CardContent>
                     <ul className="space-y-2 mb-4">
-                      {service.benefits.map((benefit, idx) => (
-                        <li key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
+                      {service.benefits.map((benefit, idx) => <li key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
                           <CheckCircle className="w-4 h-4 text-green-600" />
                           {benefit}
-                        </li>
-                      ))}
+                        </li>)}
                     </ul>
                     <Button variant="ghost" className="w-full group-hover:bg-primary group-hover:text-white transition-all">
                       Saber más
                       <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </Button>
                   </CardContent>
-                </Card>
-              ))}
+                </Card>)}
             </div>
           </div>
         </section>
 
         {/* Testimonios Carousel */}
-        <section 
-          ref={testimonialsAnimation.ref}
-          className={`py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 transition-all duration-700 delay-150 ${
-            testimonialsAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
+        <section ref={testimonialsAnimation.ref} className={`py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 transition-all duration-700 delay-150 ${testimonialsAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <Badge className="mb-4 text-xs uppercase tracking-wider">Testimonios reales</Badge>
@@ -513,16 +420,12 @@ const Inicio = () => {
             </div>
 
             <div className="max-w-6xl mx-auto px-12">
-              <Carousel
-                opts={{
-                  align: "start",
-                  loop: true,
-                }}
-                className="w-full"
-              >
+              <Carousel opts={{
+              align: "start",
+              loop: true
+            }} className="w-full">
                 <CarouselContent>
-                  {testimonials.map((testimonial, index) => (
-                    <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+                  {testimonials.map((testimonial, index) => <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
                       <Card className={`h-full ${testimonial.serviceColor} border-2 hover:shadow-xl transition-all duration-300`}>
                         <CardHeader>
                           <div className="flex items-start justify-between mb-4">
@@ -530,9 +433,7 @@ const Inicio = () => {
                               {testimonial.service}
                             </Badge>
                             <div className="flex gap-0.5">
-                              {[...Array(testimonial.rating)].map((_, i) => (
-                                <Star key={i} className="w-4 h-4 fill-yellow-500 text-yellow-500" />
-                              ))}
+                              {[...Array(testimonial.rating)].map((_, i) => <Star key={i} className="w-4 h-4 fill-yellow-500 text-yellow-500" />)}
                             </div>
                           </div>
                           <CardDescription className="text-base leading-relaxed text-foreground/80 mb-4">
@@ -544,8 +445,7 @@ const Inicio = () => {
                           </div>
                         </CardHeader>
                       </Card>
-                    </CarouselItem>
-                  ))}
+                    </CarouselItem>)}
                 </CarouselContent>
                 <CarouselPrevious className="-left-12" />
                 <CarouselNext className="-right-12" />
@@ -556,7 +456,7 @@ const Inicio = () => {
               <div className="inline-flex items-center gap-2 text-muted-foreground">
                 <Users className="w-5 h-5" />
                 <span className="text-lg font-medium">
-                  Más de 10,000 clientes satisfechos en toda América
+                  Más de 10,000 clientes satisfechos 
                 </span>
               </div>
             </div>
@@ -564,12 +464,7 @@ const Inicio = () => {
         </section>
 
         {/* Mini Calculadora - Solo Casillero */}
-        <section
-          ref={calculatorAnimation.ref}
-          className={`py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 transition-all duration-700 delay-200 ${
-            calculatorAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
+        <section ref={calculatorAnimation.ref} className={`py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 transition-all duration-700 delay-200 ${calculatorAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-12">
@@ -590,14 +485,7 @@ const Inicio = () => {
                       <div className="space-y-3">
                         <Label htmlFor="weight" className="text-base font-semibold">Peso aproximado</Label>
                         <div className="relative">
-                          <Input 
-                            id="weight" 
-                            type="number" 
-                            placeholder="0.0" 
-                            className="text-lg h-14 pr-12" 
-                            value={calcWeight}
-                            onChange={(e) => setCalcWeight(e.target.value)}
-                          />
+                          <Input id="weight" type="number" placeholder="0.0" className="text-lg h-14 pr-12" value={calcWeight} onChange={e => setCalcWeight(e.target.value)} />
                           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">kg</span>
                         </div>
                       </div>
@@ -605,28 +493,17 @@ const Inicio = () => {
                         <Label htmlFor="value" className="text-base font-semibold">Valor declarado</Label>
                         <div className="relative">
                           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">$</span>
-                          <Input 
-                            id="value" 
-                            type="number" 
-                            placeholder="0.00" 
-                            className="text-lg h-14 pl-8"
-                            value={calcValue}
-                            onChange={(e) => setCalcValue(e.target.value)}
-                          />
+                          <Input id="value" type="number" placeholder="0.00" className="text-lg h-14 pl-8" value={calcValue} onChange={e => setCalcValue(e.target.value)} />
                         </div>
                       </div>
-                      <Button 
-                        className="w-full h-14 text-lg font-semibold shadow-lg hover:shadow-xl transition-all"
-                        onClick={calculateCost}
-                      >
+                      <Button className="w-full h-14 text-lg font-semibold shadow-lg hover:shadow-xl transition-all" onClick={calculateCost}>
                         Calcular ahora
                       </Button>
                     </div>
                   </div>
 
                   <div className="p-8 md:p-10 bg-white flex flex-col justify-center">
-                    {calculation ? (
-                      <div className="text-center animate-in fade-in zoom-in duration-500">
+                    {calculation ? <div className="text-center animate-in fade-in zoom-in duration-500">
                         <div className="mb-6">
                           <Badge className="bg-green-500/10 text-green-700 border-green-500/20">
                             <CheckCircle className="w-4 h-4 mr-1" />
@@ -639,21 +516,14 @@ const Inicio = () => {
                             ${calculation.final_cost.toFixed(2)}
                           </p>
                         </div>
-                        <Button 
-                          variant="outline" 
-                          className="w-full"
-                          onClick={() => navigate('/calculator')}
-                        >
+                        <Button variant="outline" className="w-full" onClick={() => navigate('/calculator')}>
                           Ver desglose completo
                           <ArrowRight className="ml-2 w-4 h-4" />
                         </Button>
-                      </div>
-                    ) : (
-                      <div className="text-center text-muted-foreground">
+                      </div> : <div className="text-center text-muted-foreground">
                         <Calculator className="w-16 h-16 mx-auto mb-4 opacity-20" />
                         <p className="text-lg">Ingresa los datos para ver tu cotización</p>
-                      </div>
-                    )}
+                      </div>}
                   </div>
                 </div>
               </Card>
@@ -663,22 +533,13 @@ const Inicio = () => {
                   ¿Buscas otros servicios?
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">
-                  <Button 
-                    variant="outline" 
-                    onClick={() => navigate('/personal-shopper')}
-                  >
+                  <Button variant="outline" onClick={() => navigate('/personal-shopper')}>
                     Personal Shopper
                   </Button>
-                  <Button 
-                    variant="outline"
-                    onClick={() => navigate('/viajero')}
-                  >
+                  <Button variant="outline" onClick={() => navigate('/viajero')}>
                     Viajero
                   </Button>
-                  <Button 
-                    variant="outline"
-                    onClick={() => navigate('/b2b')}
-                  >
+                  <Button variant="outline" onClick={() => navigate('/b2b')}>
                     Soluciones B2B
                   </Button>
                 </div>
@@ -688,12 +549,7 @@ const Inicio = () => {
         </section>
 
         {/* Cómo funciona */}
-        <section 
-          ref={howItWorksAnimation.ref}
-          className={`py-20 md:py-24 bg-white transition-all duration-700 delay-300 ${
-            howItWorksAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
+        <section ref={howItWorksAnimation.ref} className={`py-20 md:py-24 bg-white transition-all duration-700 delay-300 ${howItWorksAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <Badge className="mb-4 text-xs uppercase tracking-wider">Proceso simple</Badge>
@@ -706,8 +562,7 @@ const Inicio = () => {
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
-              {steps.map((step, index) => (
-                <div key={index} className="relative group">
+              {steps.map((step, index) => <div key={index} className="relative group">
                   <Card className="h-full hover:shadow-xl transition-all duration-300 hover:-translate-y-2 bg-gradient-to-br from-primary/5 to-secondary/5 border-2">
                     <CardHeader>
                       <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform">
@@ -720,22 +575,14 @@ const Inicio = () => {
                       </CardDescription>
                     </CardHeader>
                   </Card>
-                  {index < 3 && (
-                    <div className="hidden lg:block absolute top-1/2 -right-3 w-6 h-0.5 bg-gradient-to-r from-primary/30 to-transparent" />
-                  )}
-                </div>
-              ))}
+                  {index < 3 && <div className="hidden lg:block absolute top-1/2 -right-3 w-6 h-0.5 bg-gradient-to-r from-primary/30 to-transparent" />}
+                </div>)}
             </div>
           </div>
         </section>
 
         {/* Beneficios */}
-        <section 
-          ref={benefitsAnimation.ref}
-          className={`py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 transition-all duration-700 delay-400 ${
-            benefitsAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
+        <section ref={benefitsAnimation.ref} className={`py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 transition-all duration-700 delay-400 ${benefitsAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <Badge className="mb-4 text-xs uppercase tracking-wider">Ventajas únicas</Badge>
@@ -748,11 +595,7 @@ const Inicio = () => {
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-              {benefits.map((benefit, index) => (
-                <Card 
-                  key={index}
-                  className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border-2 hover:border-primary/20"
-                >
+              {benefits.map((benefit, index) => <Card key={index} className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border-2 hover:border-primary/20">
                   <CardHeader>
                     <div className={`w-16 h-16 rounded-2xl ${benefit.bg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                       <benefit.icon className={`w-8 h-8 ${benefit.color}`} />
@@ -762,19 +605,13 @@ const Inicio = () => {
                       {benefit.description}
                     </CardDescription>
                   </CardHeader>
-                </Card>
-              ))}
+                </Card>)}
             </div>
           </div>
         </section>
 
         {/* Tienda Destacada */}
-        <section 
-          ref={storeAnimation.ref}
-          className={`py-20 md:py-24 bg-white transition-all duration-700 delay-500 ${
-            storeAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
+        <section ref={storeAnimation.ref} className={`py-20 md:py-24 bg-white transition-all duration-700 delay-500 ${storeAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <Badge className="mb-4 text-xs uppercase tracking-wider">Tienda online</Badge>
@@ -787,18 +624,9 @@ const Inicio = () => {
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto mb-10">
-              {featuredProducts.map((product) => (
-                <Card 
-                  key={product.id}
-                  className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-pointer border-2 hover:border-primary/20"
-                  onClick={() => navigate('/shop')}
-                >
+              {featuredProducts.map(product => <Card key={product.id} className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-pointer border-2 hover:border-primary/20" onClick={() => navigate('/shop')}>
                   <div className="aspect-square bg-gradient-to-br from-muted/50 to-muted/30 rounded-t-lg overflow-hidden p-4">
-                    <img 
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
-                    />
+                    <img src={product.image} alt={product.name} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300" />
                   </div>
                   <CardHeader>
                     <CardTitle className="text-lg line-clamp-2">{product.name}</CardTitle>
@@ -811,16 +639,11 @@ const Inicio = () => {
                       </Badge>
                     </div>
                   </CardHeader>
-                </Card>
-              ))}
+                </Card>)}
             </div>
 
             <div className="text-center">
-              <Button 
-                size="lg"
-                onClick={() => navigate('/shop')}
-                className="shadow-lg hover:shadow-xl transition-all"
-              >
+              <Button size="lg" onClick={() => navigate('/shop')} className="shadow-lg hover:shadow-xl transition-all">
                 Ver toda la tienda
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
@@ -842,18 +665,9 @@ const Inicio = () => {
             </div>
 
             <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-10">
-              {blogPosts.map((post, index) => (
-                <Card 
-                  key={index}
-                  className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-pointer border-2 hover:border-primary/20 overflow-hidden"
-                  onClick={() => navigate('/blog')}
-                >
+              {blogPosts.map((post, index) => <Card key={index} className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-pointer border-2 hover:border-primary/20 overflow-hidden" onClick={() => navigate('/blog')}>
                   <div className="aspect-video bg-gradient-to-br from-primary/10 to-secondary/10 overflow-hidden">
-                    <img 
-                      src={post.image}
-                      alt={post.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
+                    <img src={post.image} alt={post.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
                   </div>
                   <CardHeader>
                     <Badge className="w-fit mb-2 text-xs">{post.category}</Badge>
@@ -866,16 +680,11 @@ const Inicio = () => {
                       <ArrowRight className="ml-2 w-4 h-4" />
                     </Button>
                   </CardHeader>
-                </Card>
-              ))}
+                </Card>)}
             </div>
 
             <div className="text-center space-y-4">
-              <Button 
-                variant="outline"
-                size="lg"
-                onClick={() => navigate('/blog')}
-              >
+              <Button variant="outline" size="lg" onClick={() => navigate('/blog')}>
                 Ver todos los artículos
               </Button>
               <div className="flex flex-wrap justify-center gap-3">
@@ -954,12 +763,7 @@ const Inicio = () => {
               </Accordion>
 
               <div className="text-center mt-10">
-                <Button 
-                  size="lg"
-                  variant="outline"
-                  onClick={() => navigate('/preguntas-frecuentes')}
-                  className="text-lg px-8 py-6 h-auto"
-                >
+                <Button size="lg" variant="outline" onClick={() => navigate('/preguntas-frecuentes')} className="text-lg px-8 py-6 h-auto">
                   Ver todas las preguntas frecuentes
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
@@ -969,12 +773,7 @@ const Inicio = () => {
         </section>
 
         {/* CTA Final */}
-        <section 
-          ref={ctaAnimation.ref}
-          className={`py-20 md:py-24 bg-gradient-to-br from-primary to-navy relative overflow-hidden transition-all duration-700 ${
-            ctaAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
+        <section ref={ctaAnimation.ref} className={`py-20 md:py-24 bg-gradient-to-br from-primary to-navy relative overflow-hidden transition-all duration-700 ${ctaAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <div className="absolute inset-0">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(245,166,35,0.15),transparent_50%)]" />
@@ -990,20 +789,11 @@ const Inicio = () => {
                 tu casillero exclusivo en Miami hoy mismo.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Button 
-                  size="lg" 
-                  className="bg-white text-primary hover:bg-white/95 hover:scale-105 transition-all text-lg px-10 py-6 h-auto shadow-2xl font-semibold"
-                  onClick={() => navigate('/auth')}
-                >
+                <Button size="lg" className="bg-white text-primary hover:bg-white/95 hover:scale-105 transition-all text-lg px-10 py-6 h-auto shadow-2xl font-semibold" onClick={() => navigate('/auth')}>
                   Crear cuenta gratis
                   <ChevronRight className="ml-2 w-5 h-5" />
                 </Button>
-                <Button 
-                  size="lg" 
-                  variant="ghost" 
-                  className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white text-lg px-10 py-6 h-auto backdrop-blur-sm"
-                  onClick={() => navigate('/contacto')}
-                >
+                <Button size="lg" variant="ghost" className="border-2 border-white/50 text-white hover:bg-white/10 hover:border-white text-lg px-10 py-6 h-auto backdrop-blur-sm" onClick={() => navigate('/contacto')}>
                   Contactar soporte
                 </Button>
               </div>
@@ -1075,11 +865,7 @@ const Inicio = () => {
                   <li><a href="/politica-cambios-devoluciones" className="text-white/70 hover:text-white transition-colors">Cambios y devoluciones</a></li>
                 </ul>
                 <a href="/libro-de-reclamaciones" className="hidden md:inline-block hover:opacity-90 transition-opacity mt-4">
-                  <img 
-                    alt="Libro de Reclamaciones" 
-                    src="/lovable-uploads/d323548f-c093-4d62-82b4-e971b100271e.png" 
-                    className="h-12 w-auto object-contain" 
-                  />
+                  <img alt="Libro de Reclamaciones" src="/lovable-uploads/d323548f-c093-4d62-82b4-e971b100271e.png" className="h-12 w-auto object-contain" />
                 </a>
               </div>
             </div>
@@ -1115,26 +901,26 @@ const Inicio = () => {
               <div className="flex flex-wrap justify-center items-center gap-6">
                 <div className="bg-white rounded-lg p-3 h-12 flex items-center justify-center min-w-[80px]">
                   <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="48" height="32" rx="4" fill="#1434CB"/>
+                    <rect width="48" height="32" rx="4" fill="#1434CB" />
                     <text x="24" y="20" fontSize="10" fontWeight="bold" fill="white" textAnchor="middle">VISA</text>
                   </svg>
                 </div>
                 <div className="bg-white rounded-lg p-3 h-12 flex items-center justify-center min-w-[80px]">
                   <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="48" height="32" rx="4" fill="#EB001B"/>
-                    <circle cx="18" cy="16" r="9" fill="#FF5F00"/>
-                    <circle cx="30" cy="16" r="9" fill="#F79E1B"/>
+                    <rect width="48" height="32" rx="4" fill="#EB001B" />
+                    <circle cx="18" cy="16" r="9" fill="#FF5F00" />
+                    <circle cx="30" cy="16" r="9" fill="#F79E1B" />
                   </svg>
                 </div>
                 <div className="bg-white rounded-lg p-3 h-12 flex items-center justify-center min-w-[80px]">
                   <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="48" height="32" rx="4" fill="#006FCF"/>
+                    <rect width="48" height="32" rx="4" fill="#006FCF" />
                     <text x="24" y="20" fontSize="8" fontWeight="bold" fill="white" textAnchor="middle">AMEX</text>
                   </svg>
                 </div>
                 <div className="bg-white rounded-lg p-3 h-12 flex items-center justify-center min-w-[80px]">
                   <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="48" height="32" rx="4" fill="#0079BE"/>
+                    <rect width="48" height="32" rx="4" fill="#0079BE" />
                     <text x="24" y="20" fontSize="7" fontWeight="bold" fill="white" textAnchor="middle">DINERS</text>
                   </svg>
                 </div>
@@ -1161,8 +947,6 @@ const Inicio = () => {
           </div>
         </footer>
       </div>
-    </>
-  );
+    </>;
 };
-
 export default Inicio;
