@@ -5,24 +5,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
-import { 
-  Users, 
-  DollarSign, 
-  TrendingUp, 
-  Gift, 
-  Target,
-  CheckCircle2,
-  Share2,
-  Wallet,
-  BarChart3,
-  MessageSquare,
-  HelpCircle,
-  Mail
-} from "lucide-react";
+import { Users, DollarSign, TrendingUp, Gift, Target, CheckCircle2, Share2, Wallet, BarChart3, MessageSquare, HelpCircle, Mail } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useState } from "react";
 import { toast } from "sonner";
-
 const Afiliados = () => {
   const heroAnimation = useScrollAnimation();
   const howItWorksAnimation = useScrollAnimation();
@@ -30,9 +16,7 @@ const Afiliados = () => {
   const stepsAnimation = useScrollAnimation();
   const registrationAnimation = useScrollAnimation();
   const faqAnimation = useScrollAnimation();
-
   const [email, setEmail] = useState("");
-
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
@@ -42,108 +26,77 @@ const Afiliados = () => {
     toast.success("¡Registro exitoso! Te contactaremos pronto.");
     setEmail("");
   };
-
-  const benefits = [
-    {
-      icon: <DollarSign className="h-8 w-8 text-primary" />,
-      title: "Comisiones Atractivas",
-      description: "Gana hasta 15% de comisión por cada cliente referido que realice una compra o envío"
-    },
-    {
-      icon: <TrendingUp className="h-8 w-8 text-primary" />,
-      title: "Ingresos Recurrentes",
-      description: "Continúa ganando comisiones mientras tus referidos sigan usando nuestros servicios"
-    },
-    {
-      icon: <Gift className="h-8 w-8 text-primary" />,
-      title: "Bonos Especiales",
-      description: "Bonificaciones extra por alcanzar metas mensuales de referidos activos"
-    },
-    {
-      icon: <BarChart3 className="h-8 w-8 text-primary" />,
-      title: "Dashboard Completo",
-      description: "Panel de control con métricas en tiempo real de tus referidos y ganancias"
-    },
-    {
-      icon: <Share2 className="h-8 w-8 text-primary" />,
-      title: "Material de Marketing",
-      description: "Acceso a banners, imágenes y contenido promocional para compartir"
-    },
-    {
-      icon: <MessageSquare className="h-8 w-8 text-primary" />,
-      title: "Soporte Dedicado",
-      description: "Asesor personal para ayudarte a maximizar tus conversiones y resolver dudas"
-    }
-  ];
-
-  const steps = [
-    {
-      number: "01",
-      title: "Regístrate Gratis",
-      description: "Completa el formulario de registro y espera la aprobación de tu cuenta de afiliado",
-      icon: <Users className="h-6 w-6" />
-    },
-    {
-      number: "02",
-      title: "Obtén tu Link Único",
-      description: "Recibe tu código de referido personal y accede a tu dashboard de afiliado",
-      icon: <Target className="h-6 w-6" />
-    },
-    {
-      number: "03",
-      title: "Comparte y Promociona",
-      description: "Difunde tu link en redes sociales, blog, WhatsApp o cualquier canal digital",
-      icon: <Share2 className="h-6 w-6" />
-    },
-    {
-      number: "04",
-      title: "Gana Comisiones",
-      description: "Recibe pagos mensuales por cada cliente referido que use nuestros servicios",
-      icon: <Wallet className="h-6 w-6" />
-    }
-  ];
-
-  const faqs = [
-    {
-      question: "¿Cómo funciona el programa de afiliados?",
-      answer: "Te registras, obtienes un link único, lo compartes con tu audiencia, y ganas comisiones cada vez que alguien usa tu link para contratar nuestros servicios. Es así de simple."
-    },
-    {
-      question: "¿Cuánto puedo ganar como afiliado?",
-      answer: "Las comisiones varían entre 10% y 15% dependiendo del servicio contratado. Además, puedes ganar bonos extra por alcanzar metas mensuales. No hay límite de ganancias."
-    },
-    {
-      question: "¿Cuándo y cómo recibo mis pagos?",
-      answer: "Los pagos se realizan mensualmente mediante transferencia bancaria, PayPal o Yape. El pago se efectúa los primeros 5 días hábiles de cada mes por las comisiones del mes anterior."
-    },
-    {
-      question: "¿Necesito experiencia previa en marketing?",
-      answer: "No, cualquier persona puede ser afiliado. Te proporcionamos todo el material de marketing y soporte necesario para que tengas éxito desde el primer día."
-    },
-    {
-      question: "¿Hay algún costo por registrarme?",
-      answer: "No, el programa de afiliados es completamente gratuito. No hay costos ocultos ni tarifas de inscripción. Solo necesitas registrarte y comenzar a compartir tu link."
-    },
-    {
-      question: "¿Puedo rastrear mis referidos y comisiones?",
-      answer: "Sí, tendrás acceso a un dashboard completo donde podrás ver en tiempo real tus referidos, conversiones, comisiones ganadas y estadísticas detalladas de rendimiento."
-    }
-  ];
-
-  return (
-    <div className="min-h-screen bg-background">
+  const benefits = [{
+    icon: <DollarSign className="h-8 w-8 text-primary" />,
+    title: "Comisiones Atractivas",
+    description: "Gana hasta 15% de comisión por cada cliente referido que realice una compra o envío"
+  }, {
+    icon: <TrendingUp className="h-8 w-8 text-primary" />,
+    title: "Ingresos Recurrentes",
+    description: "Continúa ganando comisiones mientras tus referidos sigan usando nuestros servicios"
+  }, {
+    icon: <Gift className="h-8 w-8 text-primary" />,
+    title: "Bonos Especiales",
+    description: "Bonificaciones extra por alcanzar metas mensuales de referidos activos"
+  }, {
+    icon: <BarChart3 className="h-8 w-8 text-primary" />,
+    title: "Dashboard Completo",
+    description: "Panel de control con métricas en tiempo real de tus referidos y ganancias"
+  }, {
+    icon: <Share2 className="h-8 w-8 text-primary" />,
+    title: "Material de Marketing",
+    description: "Acceso a banners, imágenes y contenido promocional para compartir"
+  }, {
+    icon: <MessageSquare className="h-8 w-8 text-primary" />,
+    title: "Soporte Dedicado",
+    description: "Asesor personal para ayudarte a maximizar tus conversiones y resolver dudas"
+  }];
+  const steps = [{
+    number: "01",
+    title: "Regístrate Gratis",
+    description: "Completa el formulario de registro y espera la aprobación de tu cuenta de afiliado",
+    icon: <Users className="h-6 w-6" />
+  }, {
+    number: "02",
+    title: "Obtén tu Link Único",
+    description: "Recibe tu código de referido personal y accede a tu dashboard de afiliado",
+    icon: <Target className="h-6 w-6" />
+  }, {
+    number: "03",
+    title: "Comparte y Promociona",
+    description: "Difunde tu link en redes sociales, blog, WhatsApp o cualquier canal digital",
+    icon: <Share2 className="h-6 w-6" />
+  }, {
+    number: "04",
+    title: "Gana Comisiones",
+    description: "Recibe pagos mensuales por cada cliente referido que use nuestros servicios",
+    icon: <Wallet className="h-6 w-6" />
+  }];
+  const faqs = [{
+    question: "¿Cómo funciona el programa de afiliados?",
+    answer: "Te registras, obtienes un link único, lo compartes con tu audiencia, y ganas comisiones cada vez que alguien usa tu link para contratar nuestros servicios. Es así de simple."
+  }, {
+    question: "¿Cuánto puedo ganar como afiliado?",
+    answer: "Las comisiones varían entre 10% y 15% dependiendo del servicio contratado. Además, puedes ganar bonos extra por alcanzar metas mensuales. No hay límite de ganancias."
+  }, {
+    question: "¿Cuándo y cómo recibo mis pagos?",
+    answer: "Los pagos se realizan mensualmente mediante transferencia bancaria, PayPal o Yape. El pago se efectúa los primeros 5 días hábiles de cada mes por las comisiones del mes anterior."
+  }, {
+    question: "¿Necesito experiencia previa en marketing?",
+    answer: "No, cualquier persona puede ser afiliado. Te proporcionamos todo el material de marketing y soporte necesario para que tengas éxito desde el primer día."
+  }, {
+    question: "¿Hay algún costo por registrarme?",
+    answer: "No, el programa de afiliados es completamente gratuito. No hay costos ocultos ni tarifas de inscripción. Solo necesitas registrarte y comenzar a compartir tu link."
+  }, {
+    question: "¿Puedo rastrear mis referidos y comisiones?",
+    answer: "Sí, tendrás acceso a un dashboard completo donde podrás ver en tiempo real tus referidos, conversiones, comisiones ganadas y estadísticas detalladas de rendimiento."
+  }];
+  return <div className="min-h-screen bg-background">
       <MainNavigation />
       
       {/* Hero Section */}
       <section className="relative pt-24 pb-16 md:pt-32 md:pb-24 bg-gradient-to-br from-primary/5 via-background to-secondary/5">
-        <div 
-          ref={heroAnimation.ref}
-          className={`container mx-auto px-4 transition-all duration-1000 ${
-            heroAnimation.isVisible 
-              ? "opacity-100 translate-y-0" 
-              : "opacity-0 translate-y-10"
-          }`}
-        >
+        <div ref={heroAnimation.ref} className={`container mx-auto px-4 transition-all duration-1000 ${heroAnimation.isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
           <div className="max-w-4xl mx-auto text-center">
             <Badge className="mb-4 text-sm px-4 py-1" variant="secondary">
               Programa de Afiliados
@@ -157,30 +110,21 @@ const Afiliados = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="text-lg px-8" onClick={() => {
-                const form = document.getElementById("registro-form");
-                form?.scrollIntoView({ behavior: "smooth" });
-              }}>
+              const form = document.getElementById("registro-form");
+              form?.scrollIntoView({
+                behavior: "smooth"
+              });
+            }}>
                 Registrarse Ahora
               </Button>
-              <Button size="lg" variant="outline" className="text-lg px-8" onClick={() => {
-                window.location.href = "/contacto";
-              }}>
-                Más Información
-              </Button>
+              
             </div>
           </div>
         </div>
       </section>
 
       {/* How It Works Section */}
-      <section 
-        ref={howItWorksAnimation.ref}
-        className={`py-16 md:py-24 transition-all duration-1000 ${
-          howItWorksAnimation.isVisible 
-            ? "opacity-100 translate-y-0" 
-            : "opacity-0 translate-y-10"
-        }`}
-      >
+      <section ref={howItWorksAnimation.ref} className={`py-16 md:py-24 transition-all duration-1000 ${howItWorksAnimation.isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">¿Cómo Funciona?</h2>
@@ -190,11 +134,7 @@ const Afiliados = () => {
           </div>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-            {steps.map((step, index) => (
-              <Card 
-                key={index} 
-                className="relative overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-2"
-              >
+            {steps.map((step, index) => <Card key={index} className="relative overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-2">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full" />
                 <CardHeader>
                   <div className="flex items-start justify-between mb-3">
@@ -210,21 +150,13 @@ const Afiliados = () => {
                 <CardContent>
                   <p className="text-muted-foreground">{step.description}</p>
                 </CardContent>
-              </Card>
-            ))}
+              </Card>)}
           </div>
         </div>
       </section>
 
       {/* Benefits Section */}
-      <section 
-        ref={benefitsAnimation.ref}
-        className={`py-16 md:py-24 bg-muted/30 transition-all duration-1000 ${
-          benefitsAnimation.isVisible 
-            ? "opacity-100 translate-y-0" 
-            : "opacity-0 translate-y-10"
-        }`}
-      >
+      <section ref={benefitsAnimation.ref} className={`py-16 md:py-24 bg-muted/30 transition-all duration-1000 ${benefitsAnimation.isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Beneficios del Programa</h2>
@@ -234,11 +166,7 @@ const Afiliados = () => {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {benefits.map((benefit, index) => (
-              <Card 
-                key={index}
-                className="hover:shadow-lg transition-all duration-300 hover:-translate-y-2"
-              >
+            {benefits.map((benefit, index) => <Card key={index} className="hover:shadow-lg transition-all duration-300 hover:-translate-y-2">
                 <CardHeader>
                   <div className="mb-3">{benefit.icon}</div>
                   <CardTitle className="text-xl">{benefit.title}</CardTitle>
@@ -246,21 +174,13 @@ const Afiliados = () => {
                 <CardContent>
                   <p className="text-muted-foreground">{benefit.description}</p>
                 </CardContent>
-              </Card>
-            ))}
+              </Card>)}
           </div>
         </div>
       </section>
 
       {/* Commission Structure */}
-      <section 
-        ref={stepsAnimation.ref}
-        className={`py-16 md:py-24 transition-all duration-1000 ${
-          stepsAnimation.isVisible 
-            ? "opacity-100 translate-y-0" 
-            : "opacity-0 translate-y-10"
-        }`}
-      >
+      <section ref={stepsAnimation.ref} className={`py-16 md:py-24 transition-all duration-1000 ${stepsAnimation.isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-12">
@@ -367,15 +287,7 @@ const Afiliados = () => {
       </section>
 
       {/* Registration Form */}
-      <section 
-        ref={registrationAnimation.ref}
-        id="registro-form"
-        className={`py-16 md:py-24 bg-muted/30 transition-all duration-1000 ${
-          registrationAnimation.isVisible 
-            ? "opacity-100 translate-y-0" 
-            : "opacity-0 translate-y-10"
-        }`}
-      >
+      <section ref={registrationAnimation.ref} id="registro-form" className={`py-16 md:py-24 bg-muted/30 transition-all duration-1000 ${registrationAnimation.isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto">
             <Card className="border-2 border-primary/20">
@@ -391,14 +303,7 @@ const Afiliados = () => {
                     <label className="text-sm font-medium mb-2 block">
                       Email *
                     </label>
-                    <Input
-                      type="email"
-                      placeholder="tu@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      className="w-full"
-                    />
+                    <Input type="email" placeholder="tu@email.com" value={email} onChange={e => setEmail(e.target.value)} required className="w-full" />
                   </div>
                   
                   <div className="bg-primary/5 rounded-lg p-4 text-sm text-muted-foreground">
@@ -429,14 +334,7 @@ const Afiliados = () => {
       </section>
 
       {/* FAQ Section */}
-      <section 
-        ref={faqAnimation.ref}
-        className={`py-16 md:py-24 transition-all duration-1000 ${
-          faqAnimation.isVisible 
-            ? "opacity-100 translate-y-0" 
-            : "opacity-0 translate-y-10"
-        }`}
-      >
+      <section ref={faqAnimation.ref} className={`py-16 md:py-24 transition-all duration-1000 ${faqAnimation.isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-12">
@@ -448,16 +346,14 @@ const Afiliados = () => {
             </div>
 
             <Accordion type="single" collapsible className="w-full">
-              {faqs.map((faq, index) => (
-                <AccordionItem key={index} value={`item-${index}`}>
+              {faqs.map((faq, index) => <AccordionItem key={index} value={`item-${index}`}>
                   <AccordionTrigger className="text-left">
                     {faq.question}
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
                     {faq.answer}
                   </AccordionContent>
-                </AccordionItem>
-              ))}
+                </AccordionItem>)}
             </Accordion>
 
             <Card className="mt-8 bg-gradient-to-br from-primary/5 to-secondary/5">
@@ -483,23 +379,18 @@ const Afiliados = () => {
           <p className="text-lg md:text-xl mb-8 max-w-2xl mx-auto opacity-90">
             Únete a cientos de afiliados que ya están ganando dinero recomendando Boxifly
           </p>
-          <Button 
-            size="lg" 
-            variant="secondary"
-            className="text-lg px-8"
-            onClick={() => {
-              const form = document.getElementById("registro-form");
-              form?.scrollIntoView({ behavior: "smooth" });
-            }}
-          >
+          <Button size="lg" variant="secondary" className="text-lg px-8" onClick={() => {
+          const form = document.getElementById("registro-form");
+          form?.scrollIntoView({
+            behavior: "smooth"
+          });
+        }}>
             Comenzar Ahora
           </Button>
         </div>
       </section>
 
       <ChatWidget />
-    </div>
-  );
+    </div>;
 };
-
 export default Afiliados;
