@@ -12,10 +12,15 @@ import { MainNavigation } from "@/components/MainNavigation";
 import { ChatWidget } from "@/components/ChatWidget";
 import logoFull from "@/assets/logo-boxifly-full.png";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
-
 const LibroReclamaciones = () => {
-  const { ref: animatedRef } = useScrollAnimation({ threshold: 0.2 });
-  const { toast } = useToast();
+  const {
+    ref: animatedRef
+  } = useScrollAnimation({
+    threshold: 0.2
+  });
+  const {
+    toast
+  } = useToast();
   const [formData, setFormData] = useState({
     tipo: "reclamo",
     nombres: "",
@@ -27,14 +32,13 @@ const LibroReclamaciones = () => {
     direccion: "",
     servicio: "",
     detalleReclamo: "",
-    pedido: "",
+    pedido: ""
   });
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     toast({
       title: "Reclamo registrado",
-      description: "Nos pondremos en contacto contigo dentro de las próximas 48 horas.",
+      description: "Nos pondremos en contacto contigo dentro de las próximas 48 horas."
     });
     // Reset form
     setFormData({
@@ -48,16 +52,16 @@ const LibroReclamaciones = () => {
       direccion: "",
       servicio: "",
       detalleReclamo: "",
-      pedido: "",
+      pedido: ""
     });
   };
-
   const handleChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
-
-  return (
-    <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background">
       <MainNavigation />
       <ChatWidget />
 
@@ -83,33 +87,7 @@ const LibroReclamaciones = () => {
       {/* Information Section */}
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            <Card ref={animatedRef} className="opacity-0">
-              <CardHeader>
-                <FileText className="w-10 h-10 text-primary mb-4" />
-                <CardTitle>¿Qué es un reclamo?</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  Un reclamo es la manifestación de disconformidad relacionada con los servicios prestados o 
-                  el incumplimiento de lo ofrecido por Boxifly.
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card ref={animatedRef} className="opacity-0">
-              <CardHeader>
-                <FileText className="w-10 h-10 text-secondary mb-4" />
-                <CardTitle>¿Qué es una queja?</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  Una queja es la manifestación de insatisfacción no relacionada directamente con el servicio, 
-                  sino con la atención al cliente o los procesos de la empresa.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+          
         </div>
       </section>
 
@@ -128,10 +106,7 @@ const LibroReclamaciones = () => {
                 {/* Tipo de solicitud */}
                 <div className="space-y-3">
                   <Label>Tipo de solicitud *</Label>
-                  <RadioGroup
-                    value={formData.tipo}
-                    onValueChange={(value) => handleChange("tipo", value)}
-                  >
+                  <RadioGroup value={formData.tipo} onValueChange={value => handleChange("tipo", value)}>
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="reclamo" id="reclamo" />
                       <Label htmlFor="reclamo" className="font-normal cursor-pointer">
@@ -151,36 +126,18 @@ const LibroReclamaciones = () => {
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="nombres">Nombres *</Label>
-                    <Input
-                      id="nombres"
-                      value={formData.nombres}
-                      onChange={(e) => handleChange("nombres", e.target.value)}
-                      required
-                      placeholder="Ingresa tus nombres"
-                    />
+                    <Input id="nombres" value={formData.nombres} onChange={e => handleChange("nombres", e.target.value)} required placeholder="Ingresa tus nombres" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="apellidos">Apellidos *</Label>
-                    <Input
-                      id="apellidos"
-                      value={formData.apellidos}
-                      onChange={(e) => handleChange("apellidos", e.target.value)}
-                      required
-                      placeholder="Ingresa tus apellidos"
-                    />
+                    <Input id="apellidos" value={formData.apellidos} onChange={e => handleChange("apellidos", e.target.value)} required placeholder="Ingresa tus apellidos" />
                   </div>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="tipoDocumento">Tipo de documento *</Label>
-                    <select
-                      id="tipoDocumento"
-                      value={formData.tipoDocumento}
-                      onChange={(e) => handleChange("tipoDocumento", e.target.value)}
-                      className="w-full px-3 py-2 border rounded-md"
-                      required
-                    >
+                    <select id="tipoDocumento" value={formData.tipoDocumento} onChange={e => handleChange("tipoDocumento", e.target.value)} className="w-full px-3 py-2 border rounded-md" required>
                       <option value="dni">DNI</option>
                       <option value="ce">Carnet de Extranjería</option>
                       <option value="pasaporte">Pasaporte</option>
@@ -189,62 +146,30 @@ const LibroReclamaciones = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="numeroDocumento">Número de documento *</Label>
-                    <Input
-                      id="numeroDocumento"
-                      value={formData.numeroDocumento}
-                      onChange={(e) => handleChange("numeroDocumento", e.target.value)}
-                      required
-                      placeholder="Ingresa tu número de documento"
-                    />
+                    <Input id="numeroDocumento" value={formData.numeroDocumento} onChange={e => handleChange("numeroDocumento", e.target.value)} required placeholder="Ingresa tu número de documento" />
                   </div>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="email">Email *</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => handleChange("email", e.target.value)}
-                      required
-                      placeholder="tu@email.com"
-                    />
+                    <Input id="email" type="email" value={formData.email} onChange={e => handleChange("email", e.target.value)} required placeholder="tu@email.com" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="telefono">Teléfono *</Label>
-                    <Input
-                      id="telefono"
-                      type="tel"
-                      value={formData.telefono}
-                      onChange={(e) => handleChange("telefono", e.target.value)}
-                      required
-                      placeholder="+51 999 999 999"
-                    />
+                    <Input id="telefono" type="tel" value={formData.telefono} onChange={e => handleChange("telefono", e.target.value)} required placeholder="+51 999 999 999" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="direccion">Dirección *</Label>
-                  <Input
-                    id="direccion"
-                    value={formData.direccion}
-                    onChange={(e) => handleChange("direccion", e.target.value)}
-                    required
-                    placeholder="Ingresa tu dirección completa"
-                  />
+                  <Input id="direccion" value={formData.direccion} onChange={e => handleChange("direccion", e.target.value)} required placeholder="Ingresa tu dirección completa" />
                 </div>
 
                 {/* Detalles del reclamo */}
                 <div className="space-y-2">
                   <Label htmlFor="servicio">Servicio relacionado *</Label>
-                  <select
-                    id="servicio"
-                    value={formData.servicio}
-                    onChange={(e) => handleChange("servicio", e.target.value)}
-                    className="w-full px-3 py-2 border rounded-md"
-                    required
-                  >
+                  <select id="servicio" value={formData.servicio} onChange={e => handleChange("servicio", e.target.value)} className="w-full px-3 py-2 border rounded-md" required>
                     <option value="">Selecciona un servicio</option>
                     <option value="casillero">Casillero</option>
                     <option value="personal-shopper">Personal Shopper</option>
@@ -257,24 +182,12 @@ const LibroReclamaciones = () => {
 
                 <div className="space-y-2">
                   <Label htmlFor="pedido">Número de pedido o tracking (opcional)</Label>
-                  <Input
-                    id="pedido"
-                    value={formData.pedido}
-                    onChange={(e) => handleChange("pedido", e.target.value)}
-                    placeholder="Ej: BXFLY-12345"
-                  />
+                  <Input id="pedido" value={formData.pedido} onChange={e => handleChange("pedido", e.target.value)} placeholder="Ej: BXFLY-12345" />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="detalleReclamo">Detalle del reclamo o queja *</Label>
-                  <Textarea
-                    id="detalleReclamo"
-                    value={formData.detalleReclamo}
-                    onChange={(e) => handleChange("detalleReclamo", e.target.value)}
-                    required
-                    rows={6}
-                    placeholder="Describe tu reclamo o queja de manera detallada"
-                  />
+                  <Textarea id="detalleReclamo" value={formData.detalleReclamo} onChange={e => handleChange("detalleReclamo", e.target.value)} required rows={6} placeholder="Describe tu reclamo o queja de manera detallada" />
                 </div>
 
                 <div className="bg-muted/50 p-4 rounded-md text-sm text-muted-foreground">
@@ -346,8 +259,6 @@ const LibroReclamaciones = () => {
           </div>
         </div>
       </footer>
-    </div>
-  );
+    </div>;
 };
-
 export default LibroReclamaciones;
