@@ -104,7 +104,7 @@ const Contacto = () => {
         {/* Contact Info Cards */}
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+            <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
               {contactInfo.map((info, index) => <Card key={index} className="p-6 text-center hover:shadow-xl transition-all hover:-translate-y-2">
                   <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center mx-auto mb-4">
                     <info.icon className="w-8 h-8 text-primary" />
