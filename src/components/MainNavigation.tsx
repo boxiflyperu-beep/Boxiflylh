@@ -136,8 +136,8 @@ export function MainNavigation() {
 
             <Button 
               variant="ghost" 
-              onClick={() => navigate('/viajero')}
-              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/viajero') ? 'text-primary' : ''}`}
+              onClick={() => navigate('/viajeros')}
+              className={`text-sm font-medium h-10 px-4 flex items-center gap-2 transition-all hover:scale-105 ${isActive('/viajeros') ? 'text-primary' : ''}`}
             >
               <Plane className="h-4 w-4 transition-transform group-hover:rotate-12" />
               Viajero
@@ -267,11 +267,11 @@ export function MainNavigation() {
 
                     <button
                       onClick={() => {
-                        navigate('/viajero');
+                        navigate('/viajeros');
                         setMobileOpen(false);
                       }}
                       className={`group w-full flex items-center gap-4 text-left px-6 py-4 text-base font-medium rounded-xl hover:bg-primary/10 active:scale-95 transition-all animate-fade-in ${
-                        isActive('/viajero') ? 'text-primary bg-primary/10' : ''
+                        isActive('/viajeros') ? 'text-primary bg-primary/10' : ''
                       }`}
                       style={{ animationDelay: '0.2s', animationFillMode: 'backwards' }}
                     >
