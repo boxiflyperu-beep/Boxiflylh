@@ -808,7 +808,7 @@ const Inicio = () => {
                 <ul className="space-y-2 text-sm">
                   <li><a href="/casillero" className="text-white/70 hover:text-white transition-colors">Casillero</a></li>
                   <li><a href="/personal-shopper" className="text-white/70 hover:text-white transition-colors">Personal Shopper</a></li>
-                  <li><a href="/viajero" className="text-white/70 hover:text-white transition-colors">Viajero</a></li>
+                  <li><a href="/viajeros" className="text-white/70 hover:text-white transition-colors">Viajero</a></li>
                   <li><a href="/b2b" className="text-white/70 hover:text-white transition-colors">Aliado Comercial B2B</a></li>
                   <li><a href="/shop" className="text-white/70 hover:text-white transition-colors">Tienda</a></li>
                 </ul>
