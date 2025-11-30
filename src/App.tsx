@@ -11,7 +11,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { useLoyaltyNotifications } from "@/hooks/useLoyaltyNotifications";
 import Index from "./pages/Index";
 import Landing from "./pages/Landing";
-import Landing2 from "./pages/Landing2";
+import Inicio from "./pages/Inicio";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import ShippingCalculator from "./pages/ShippingCalculator";
@@ -106,7 +106,7 @@ function AppContent() {
         {/* Main routes */}
         <Route path="/" element={<Landing />} />
         <Route path="/landing" element={<Landing />} />
-        <Route path="/landing2" element={<Landing2 />} />
+        <Route path="/inicio" element={<Inicio />} />
         <Route path="/calculator" element={<ShippingCalculator />} />
         <Route path="/tariffs" element={<Tariffs />} />
         <Route path="/restricted-products" element={<RestrictedProducts />} />

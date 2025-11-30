@@ -47,7 +47,7 @@ import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { calculatePackageTariff, type TariffCalculation } from '@/lib/tariffCalculator';
 import logoFull from '@/assets/logo-boxifly-full.png';
 
-const Landing2 = () => {
+const Inicio = () => {
   const navigate = useNavigate();
   const [calcWeight, setCalcWeight] = useState('');
   const [calcValue, setCalcValue] = useState('');
@@ -1165,4 +1165,4 @@ const Landing2 = () => {
   );
 };
 
-export default Landing2;
+export default Inicio;
