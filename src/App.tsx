@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { CartButton } from "@/components/CartButton";
@@ -90,13 +90,18 @@ const queryClient = new QueryClient();
 
 function AppContent() {
   const [cartOpen, setCartOpen] = useState(false);
-  const location = window.location;
+  const location = useLocation();
+  
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   
   // Enable real-time loyalty points notifications
   useLoyaltyNotifications();
   
   // Hide cart on landing page
-  const isLandingPage = location.pathname === '/landing' || location.pathname === '/';
+  const isLandingPage = location.pathname === '/landing' || location.pathname === '/' || location.pathname === '/inicio';
 
   return (
     <>

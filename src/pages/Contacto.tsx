@@ -48,18 +48,13 @@ const Contacto = () => {
   }, {
     icon: Phone,
     title: 'Teléfono',
-    value: '+51 999 888 777',
+    value: '+51 951 314 150',
     subtitle: 'Lun - Vie: 9am - 6pm'
-  }, {
-    icon: MessageCircle,
-    title: 'WhatsApp',
-    value: '+51 999 888 777',
-    subtitle: 'Atención 24/7'
   }, {
     icon: MapPin,
     title: 'Oficina Lima',
-    value: 'Av. Principal 123, San Isidro',
-    subtitle: 'Lima, Perú'
+    value: 'Av. Alfredo Benavides 501. Miraflores',
+    subtitle: 'Lima 15047, Perú'
   }];
   const offices = [{
     city: 'Miami, USA',
@@ -69,8 +64,8 @@ const Contacto = () => {
     emoji: '🇺🇸'
   }, {
     city: 'Lima, Perú',
-    address: 'Av. Principal 123',
-    zip: 'San Isidro 15073',
+    address: 'Av. Alfredo Benavides 501',
+    zip: 'Miraflores, Lima 15047',
     hours: 'Lun - Vie: 9am - 6pm PET',
     emoji: '🇵🇪'
   }];
