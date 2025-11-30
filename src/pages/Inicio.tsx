@@ -549,37 +549,7 @@ const Inicio = () => {
         </section>
 
         {/* Cómo funciona */}
-        <section ref={howItWorksAnimation.ref} className={`py-20 md:py-24 bg-white transition-all duration-700 delay-300 ${howItWorksAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <Badge className="mb-4 text-xs uppercase tracking-wider">Proceso simple</Badge>
-              <h2 className="text-4xl md:text-5xl font-bold mb-4">
-                Cómo funciona
-              </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                Solo 4 pasos para recibir tus compras de USA en tu casa
-              </p>
-            </div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
-              {steps.map((step, index) => <div key={index} className="relative group">
-                  <Card className="h-full hover:shadow-xl transition-all duration-300 hover:-translate-y-2 bg-gradient-to-br from-primary/5 to-secondary/5 border-2">
-                    <CardHeader>
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform">
-                        <step.icon className="w-8 h-8 text-white" />
-                      </div>
-                      <div className="text-6xl font-bold text-secondary/10 mb-2">{step.number}</div>
-                      <CardTitle className="text-xl">{step.title}</CardTitle>
-                      <CardDescription className="text-base leading-relaxed">
-                        {step.description}
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
-                  {index < 3 && <div className="hidden lg:block absolute top-1/2 -right-3 w-6 h-0.5 bg-gradient-to-r from-primary/30 to-transparent" />}
-                </div>)}
-            </div>
-          </div>
-        </section>
+        
 
         {/* Beneficios */}
         <section ref={benefitsAnimation.ref} className={`py-20 md:py-24 bg-gradient-to-br from-muted/50 to-muted/30 transition-all duration-700 delay-400 ${benefitsAnimation.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
