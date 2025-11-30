@@ -104,8 +104,8 @@ function AppContent() {
       
       <Routes>
         {/* Main routes */}
-        <Route path="/" element={<Landing />} />
-        <Route path="/landing" element={<Landing />} />
+        <Route path="/" element={<Inicio />} />
+        <Route path="/landing" element={<Inicio />} />
         <Route path="/inicio" element={<Inicio />} />
         <Route path="/calculator" element={<ShippingCalculator />} />
         <Route path="/tariffs" element={<Tariffs />} />
