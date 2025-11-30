@@ -238,7 +238,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'Excelente servicio de casillero. Mis paquetes llegan en perfecto estado y el seguimiento es en tiempo real. Ya he realizado más de 15 envíos sin problemas.',
       serviceColor: 'bg-blue-500/10',
-      serviceBadge: 'text-blue-600'
+      serviceBadge: 'bg-blue-500 text-white'
     },
     {
       service: 'Personal Shopper',
@@ -247,7 +247,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'El servicio de Personal Shopper es increíble. Compraron exactamente lo que necesitaba y me asesoraron en todo el proceso. Muy profesionales.',
       serviceColor: 'bg-purple-500/10',
-      serviceBadge: 'text-purple-600'
+      serviceBadge: 'bg-purple-500 text-white'
     },
     {
       service: 'Viajero',
@@ -256,7 +256,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'Como viajera, el programa de Boxifly me permite ganar dinero extra mientras viajo. El proceso es seguro, rápido y la declaración jurada me da tranquilidad.',
       serviceColor: 'bg-sky-500/10',
-      serviceBadge: 'text-sky-600'
+      serviceBadge: 'bg-sky-500 text-white'
     },
     {
       service: 'B2B',
@@ -265,7 +265,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'Las tarifas corporativas son muy competitivas. El dashboard B2B nos permite gestionar todas nuestras importaciones de manera eficiente. Altamente recomendado.',
       serviceColor: 'bg-orange-500/10',
-      serviceBadge: 'text-orange-600'
+      serviceBadge: 'bg-orange-500 text-white'
     },
     {
       service: 'Tienda',
@@ -274,7 +274,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'La tienda online de Boxifly es perfecta. Productos de calidad, buenos precios y la entrega en Perú es rápida y segura. Ya no tengo que preocuparme por el envío internacional.',
       serviceColor: 'bg-green-500/10',
-      serviceBadge: 'text-green-600'
+      serviceBadge: 'bg-green-500 text-white'
     },
     {
       service: 'Casillero',
@@ -283,7 +283,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'Consolidar mis paquetes me ha ahorrado muchísimo dinero. El programa de puntos VIP es un plus increíble. Definitivamente la mejor opción para importar.',
       serviceColor: 'bg-blue-500/10',
-      serviceBadge: 'text-blue-600'
+      serviceBadge: 'bg-blue-500 text-white'
     },
     {
       service: 'Personal Shopper',
@@ -292,7 +292,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'Necesitaba materiales específicos de USA y el Personal Shopper los encontró todos. La atención es personalizada y muy eficiente. 100% recomendado.',
       serviceColor: 'bg-purple-500/10',
-      serviceBadge: 'text-purple-600'
+      serviceBadge: 'bg-purple-500 text-white'
     },
     {
       service: 'Viajero',
@@ -301,7 +301,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'Viajo frecuentemente por trabajo y traer paquetes con Boxifly es súper fácil. Las comisiones son justas y el soporte es excelente. Gran oportunidad.',
       serviceColor: 'bg-sky-500/10',
-      serviceBadge: 'text-sky-600'
+      serviceBadge: 'bg-sky-500 text-white'
     },
     {
       service: 'B2B',
@@ -310,7 +310,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'Boxifly nos ayudó a optimizar nuestros procesos de importación. El soporte dedicado y las tarifas preferenciales son impresionantes. Verdaderos aliados comerciales.',
       serviceColor: 'bg-orange-500/10',
-      serviceBadge: 'text-orange-600'
+      serviceBadge: 'bg-orange-500 text-white'
     },
     {
       service: 'Tienda',
@@ -319,7 +319,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'Compré mi consola y accesorios en la tienda Boxifly. Llegó perfectamente empaquetado y en tiempo récord. Precios competitivos y stock disponible.',
       serviceColor: 'bg-green-500/10',
-      serviceBadge: 'text-green-600'
+      serviceBadge: 'bg-green-500 text-white'
     },
     {
       service: 'Casillero',
@@ -328,7 +328,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'He probado varios casilleros y Boxifly es el mejor. Rápido, confiable y con excelente atención al cliente. Mis compras de Black Friday llegaron perfectas.',
       serviceColor: 'bg-blue-500/10',
-      serviceBadge: 'text-blue-600'
+      serviceBadge: 'bg-blue-500 text-white'
     },
     {
       service: 'Personal Shopper',
@@ -337,7 +337,7 @@ const Inicio = () => {
       rating: 5,
       comment: 'Colecciono artículos exclusivos y el Personal Shopper me ha conseguido piezas imposibles de encontrar en Perú. Servicio de primera, totalmente confiable.',
       serviceColor: 'bg-purple-500/10',
-      serviceBadge: 'text-purple-600'
+      serviceBadge: 'bg-purple-500 text-white'
     }
   ];
 
@@ -526,7 +526,7 @@ const Inicio = () => {
                       <Card className={`h-full ${testimonial.serviceColor} border-2 hover:shadow-xl transition-all duration-300`}>
                         <CardHeader>
                           <div className="flex items-start justify-between mb-4">
-                            <Badge className={`${testimonial.serviceBadge} border-current`}>
+                            <Badge variant="default" className={`${testimonial.serviceBadge} font-semibold px-3 py-1`}>
                               {testimonial.service}
                             </Badge>
                             <div className="flex gap-0.5">
