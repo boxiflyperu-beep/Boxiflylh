@@ -85,6 +85,10 @@ import BoxiflyPuntos from "./pages/BoxiflyPuntos";
 import GuiasCompras from "./pages/GuiasCompras";
 import GanadoresConcursos from "./pages/GanadoresConcursos";
 import TiendasEnUSA from "./pages/TiendasEnUSA";
+import ViajerosIndex from "./pages/viajeros/Index";
+import ViajerosCliente from "./pages/viajeros/Cliente";
+import ViajerosViajero from "./pages/viajeros/Viajero";
+import ViajerosLegales from "./pages/viajeros/Legales";
 
 const queryClient = new QueryClient();
 
@@ -120,6 +124,10 @@ function AppContent() {
         <Route path="/casillero" element={<Casillero />} />
         <Route path="/personal-shopper" element={<PersonalShopper />} />
         <Route path="/viajero" element={<Viajero />} />
+        <Route path="/viajeros" element={<ViajerosIndex />} />
+        <Route path="/viajeros/cliente" element={<ViajerosCliente />} />
+        <Route path="/viajeros/viajero" element={<ViajerosViajero />} />
+        <Route path="/viajeros/legales" element={<ViajerosLegales />} />
         <Route path="/b2b" element={<B2B />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/nosotros" element={<Nosotros />} />
