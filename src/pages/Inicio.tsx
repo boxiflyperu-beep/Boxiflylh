@@ -303,7 +303,6 @@ const Inicio = () => {
     image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&q=80',
     category: 'Tips'
   }];
-
   return <>
       <ChatWidget />
       <div className="min-h-screen bg-background">
@@ -857,7 +856,7 @@ const Inicio = () => {
                 </div>
                 <div>
                   <p className="text-white/70 mb-2">
-                    <strong className="text-white">Oficina Lima:</strong> Av. Javier Prado Este 4200
+                    <strong className="text-white">Oficina Lima:</strong> Av. Alfredo Benavides 501. Miraflores, Lima 15047
                   </p>
                   <p className="text-white/70">
                     <strong className="text-white">Warehouse Miami:</strong> 7800 NW 46th St, Doral, FL 33166
