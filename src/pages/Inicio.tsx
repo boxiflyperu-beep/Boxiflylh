@@ -856,7 +856,7 @@ const Inicio = () => {
                 </div>
                 <div>
                   <p className="text-white/70 mb-2">
-                    <strong className="text-white">Oficina Lima:</strong> Av. Alfredo Benavides 501. Miraflores, Lima 15047
+                    <strong className="text-white">Oficina Lima:</strong> Av. Alfredo Benavides 501. Miraflores, 15047
                   </p>
                   <p className="text-white/70">
                     <strong className="text-white">Warehouse Miami:</strong> 7800 NW 46th St, Doral, FL 33166
